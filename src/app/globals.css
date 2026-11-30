@@ -14,8 +14,8 @@ body {
   outline: 2px solid rgb(var(--brand-900));
   outline-offset: 2px;
 }
-.bg-brand-900 :focus-visible {
-  outline-color: rgb(var(--surface-raised));
+.bg-band :focus-visible {
+  outline-color: rgb(255 255 255);
 }
 
 /* ---------- Palet, Tipografi, dan Sistem Gerak ----------
@@ -23,6 +23,7 @@ body {
    dan tema gelap (#62) cukup menimpa variabel :root.
    Token gerak dari referensi: impeccable animate.md, better-ui, MengTo animation-systems. */
 :root {
+  color-scheme: light;
   /* Palet utama */
   --surface: 248 250 250;
   --surface-raised: 255 255 255;
@@ -38,6 +39,8 @@ body {
   --brand-500: 79 167 161;
   --brand-700: 42 116 112;
   --brand-900: 31 78 75;
+  --on-brand: 255 255 255;
+  --band: 31 78 75;
 
   /* Palet mood (1-5) */
   --mood-1: 180 83 58;
@@ -77,6 +80,75 @@ body {
   --dur-state: 220ms; /* perubahan state rutin */
   --dur-enter: 300ms; /* elemen masuk */
   --dur-focal: 600ms; /* momen fokus yang disengaja */
+  --shadow-raised: 0 1px 2px rgb(var(--brand-900) / 0.06), 0 6px 16px -6px rgb(var(--brand-900) / 0.12), 0 18px 40px -20px rgb(var(--brand-900) / 0.18);
+}
+
+/* Mode gelap: ikuti sistem kecuali pengguna memilih terang, atau paksa gelap saat data-theme="dark".
+   Skala brand dibalik agar brand-700/900 tetap kontras >= 4.5:1 di permukaan gelap; --on-brand dan --band menjaga tombol & pita gelap. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: 15 22 22;
+    --surface-raised: 24 34 34;
+    --ink: 234 240 239;
+    --muted: 160 174 171;
+    --neutral: 122 136 133;
+    --negative: 232 131 104;
+    --negative-tint: 58 28 23;
+
+    --brand-50: 25 45 44;
+    --brand-100: 37 65 63;
+    --brand-200: 48 84 81;
+    --brand-500: 79 167 161;
+    --brand-700: 91 181 175;
+    --brand-900: 207 233 230;
+    --on-brand: 15 22 22;
+    --band: 21 52 50;
+
+    --mood-1: 232 131 104;
+    --mood-1-tint: 58 28 23;
+    --mood-2: 235 162 103;
+    --mood-2-tint: 58 39 22;
+    --mood-3: 218 186 86;
+    --mood-3-tint: 52 44 20;
+    --mood-4: 118 194 152;
+    --mood-4-tint: 24 51 37;
+    --mood-5: 91 181 175;
+    --mood-5-tint: 22 49 48;
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -8px rgb(0 0 0 / 0.55);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: 15 22 22;
+  --surface-raised: 24 34 34;
+  --ink: 234 240 239;
+  --muted: 160 174 171;
+  --neutral: 122 136 133;
+  --negative: 232 131 104;
+  --negative-tint: 58 28 23;
+
+  --brand-50: 25 45 44;
+  --brand-100: 37 65 63;
+  --brand-200: 48 84 81;
+  --brand-500: 79 167 161;
+  --brand-700: 91 181 175;
+  --brand-900: 207 233 230;
+  --on-brand: 15 22 22;
+  --band: 21 52 50;
+
+  --mood-1: 232 131 104;
+  --mood-1-tint: 58 28 23;
+  --mood-2: 235 162 103;
+  --mood-2-tint: 58 39 22;
+  --mood-3: 218 186 86;
+  --mood-3-tint: 52 44 20;
+  --mood-4: 118 194 152;
+  --mood-4-tint: 24 51 37;
+  --mood-5: 91 181 175;
+  --mood-5-tint: 22 49 48;
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -8px rgb(0 0 0 / 0.55);
 }
 
 @keyframes enter { from { opacity: 0; filter: blur(4px); transform: translateY(12px); } }
@@ -152,18 +224,18 @@ a { text-underline-offset: 3px; }
     margin-inline: auto;
   }
   .card {
-    @apply bg-white rounded-2xl border border-brand-100 p-5 sm:p-6;
+    @apply bg-surface-raised rounded-2xl border border-brand-100 p-5 sm:p-6;
   }
   /* Kartu bertingkat: bayangan berlapis untuk elevasi (better-ui: bayangan untuk kedalaman), border transparan
      tetap ada agar mode forced-colors masih menggambar tepi */
   .card-raised {
-    border-color: transparent;
-    box-shadow: 0 1px 2px rgb(var(--brand-900) / 0.06), 0 6px 16px -6px rgb(var(--brand-900) / 0.12), 0 18px 40px -20px rgb(var(--brand-900) / 0.18);
+    border-color: rgb(var(--brand-100) / 0.5);
+    box-shadow: var(--shadow-raised);
   }
   /* Ditekan: scale 0.96, 150ms ease-out; tombol nonaktif tidak mengecil (better-ui).
      Tailwind 3 menerapkan scale-* lewat `transform`, jadi transform yang ditransisikan. */
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-on-brand
       transition-[transform,background-color,border-color] duration-150 ease-out hover:bg-brand-900 enabled:active:scale-[0.96]
       disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:enabled:active:scale-100;
   }
@@ -171,7 +243,7 @@ a { text-underline-offset: 3px; }
     @apply btn bg-transparent text-brand-900 border border-brand-700 hover:bg-brand-50;
   }
   .field {
-    @apply min-h-11 w-full rounded-xl border border-brand-100 bg-white px-3 text-sm text-ink;
+    @apply min-h-11 w-full rounded-xl border border-brand-100 bg-surface-raised px-3 text-sm text-ink;
   }
   .label {
     @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted;
