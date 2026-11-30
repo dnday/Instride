@@ -77,7 +77,7 @@ export default function CampusDashboard() {
 
   return (
     <div className="min-h-screen">
-      <header className="bg-white border-b border-brand-100">
+      <header className="bg-surface-raised border-b border-brand-100">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-8 h-16">
           <Link href="/" className="font-serif text-2xl font-semibold text-brand-900">
             Instride <span className="font-sans text-sm font-medium text-muted">Unit Konseling</span>
@@ -109,11 +109,11 @@ export default function CampusDashboard() {
 
 function Notice({ title, message, action }: { title: string; message: string; action?: { href: string; label: string } }) {
   return (
-    <div role="alert" className="bg-white rounded-2xl border border-brand-100 p-8 text-center">
+    <div role="alert" className="bg-surface-raised rounded-2xl border border-brand-100 p-8 text-center">
       <h2 className="text-lg font-semibold text-ink">{title}</h2>
       <p className="mt-2 text-muted max-w-md mx-auto">{message}</p>
       {action && (
-        <Link href={action.href} className="inline-block mt-5 px-5 py-2.5 rounded-full bg-brand-700 text-white font-semibold hover:bg-brand-900">
+        <Link href={action.href} className="inline-block mt-5 px-5 py-2.5 rounded-full bg-brand-700 text-on-brand font-semibold hover:bg-brand-900">
           {action.label}
         </Link>
       )}
@@ -125,9 +125,9 @@ function Skeleton() {
   return (
     <div aria-busy="true" aria-label="Memuat data" className="space-y-4 animate-pulse">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {[0, 1, 2].map((i) => <div key={i} className="h-28 bg-white rounded-2xl border border-brand-100" />)}
+        {[0, 1, 2].map((i) => <div key={i} className="h-28 bg-surface-raised rounded-2xl border border-brand-100" />)}
       </div>
-      <div className="h-72 bg-white rounded-2xl border border-brand-100" />
+      <div className="h-72 bg-surface-raised rounded-2xl border border-brand-100" />
     </div>
   );
 }
@@ -135,7 +135,7 @@ function Skeleton() {
 function Overview({ stats }: { stats: Stat[] }) {
   if (stats.length === 0)
     return (
-      <div className="bg-white rounded-2xl border border-brand-100 p-8 text-center">
+      <div className="bg-surface-raised rounded-2xl border border-brand-100 p-8 text-center">
         <h2 className="text-lg font-semibold text-ink">Belum cukup data untuk ditampilkan</h2>
         <p className="mt-2 text-muted max-w-lg mx-auto">
           Statistik muncul setelah minimal 10 mahasiswa mencatat mood atau jurnal dalam satu minggu. Batas ini menjaga
@@ -162,13 +162,13 @@ function Overview({ stats }: { stats: Stat[] }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <section className="lg:col-span-2 bg-white rounded-2xl border border-brand-100 p-5 sm:p-6">
+        <section className="lg:col-span-2 bg-surface-raised rounded-2xl border border-brand-100 p-5 sm:p-6">
           <h2 className="font-semibold text-ink">Tren rata-rata mood mingguan</h2>
           <p className="text-sm text-muted">Skala 1 (sangat buruk) – 5 (sangat baik)</p>
           <TrendChart stats={stats} />
         </section>
 
-        <section className="bg-white rounded-2xl border border-brand-100 p-5 sm:p-6">
+        <section className="bg-surface-raised rounded-2xl border border-brand-100 p-5 sm:p-6">
           <h2 className="font-semibold text-ink">Distribusi sentimen jurnal</h2>
           <p className="text-sm text-muted">Hasil analisis AI minggu ini</p>
           {latest.positive_percentage == null ? (
@@ -204,7 +204,7 @@ function Overview({ stats }: { stats: Stat[] }) {
 
 function Kpi({ label, value, unit, note }: { label: string; value: string; unit?: string; note: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-brand-100 p-5">
+    <div className="bg-surface-raised rounded-2xl border border-brand-100 p-5">
       <p className="text-sm font-medium text-muted">{label}</p>
       <p className="mt-2 text-4xl font-semibold text-ink tabular-nums">
         {value} {unit && <span className="text-lg font-medium text-muted">{unit}</span>}
