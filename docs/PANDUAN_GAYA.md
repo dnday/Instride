@@ -103,3 +103,34 @@ Angka metrik, tanggal kalender, dan penghitung wajib memakai kelas `.tnum` (`fon
 - Nilai warna hex/rgb atau utilitas warna statis (`bg-white`, `text-red-600`, `bg-gray-50`, `bg-orange-50`) di komponen/halaman baru; gunakan token semantik Tailwind (`bg-surface-raised`, `text-on-brand`, `text-negative`, `bg-negative-tint`, `border-brand-100`) atau `rgb(var(--...))` agar mode terang dan gelap otomatis selaras.
 - Emoji sebagai ikon navigasi, status, atau tombol.
 - Tata letak kartu seragam berulang tanpa hierarki visual yang jelas (gunakan `.card` dan `.card-raised` sesuai tingkat kepentingan).
+
+## 6. Skeleton Loading
+
+- Gunakan komponen bersama `src/components/Skeleton.tsx` (`Skeleton`, `DashboardSkeleton`, `SummarySkeleton`, `HistorySkeleton`, `CampusSkeleton`, `ProfileSkeleton`) — dilarang menyalin markup skeleton di tiap halaman.
+- Bentuk dan tinggi skeleton harus menyerupai konten aslinya untuk mencegah lompatan tata letak saat data masuk.
+- Warna memakai token semantik (`bg-brand-100/60`) agar terbaca di mode terang maupun gelap.
+- Animasi kedip (`animate-pulse`) wajib dimatikan saat `prefers-reduced-motion: reduce` (`motion-reduce:animate-none`).
+
+## 7. Empty State
+
+- Setiap daftar, grafik, atau ringkasan yang dapat kosong wajib menampilkan empty state dengan tiga unsur:
+  1. Ilustrasi dari `src/components/Illustration.tsx`
+  2. Satu kalimat penjelas yang tenang, tidak menghakimi, dan berbahasa Indonesia
+  3. Satu tombol atau tautan aksi yang jelas (mis. menulis catatan, menghapus filter, atau memuat ulang data)
+
+## 8. Toast & Feedback Aksi
+
+- Gunakan mekanisme toast seragam dari `src/components/Toast.tsx` (`toast.success`, `toast.error`, dengan `<Toaster />` di `src/app/layout.tsx`).
+- Atribut aksesibilitas wajib:
+  - Toast sukses: `role="status"` dan `aria-live="polite"`, boleh auto-dismiss (~4,5 detik), dan tetap dapat ditutup manual.
+  - Toast error: `role="alert"` dan `aria-live="assertive"`, **dilarang** auto-dismiss agar pesan dapat dibaca hingga selesai.
+- Pesan error harus dapat ditindaklanjuti (jelaskan apa yang gagal dan langkah berikutnya), bukan pesan generik.
+- Posisi toast di layar ponsel (`bottom-20`) berada di atas bilah navigasi bawah agar tidak menutupi tombol navigasi.
+- Setiap aksi yang memanggil Supabase wajib memiliki state loading (tombol nonaktif dengan kontras terjaga + label proses), feedback sukses, dan feedback gagal.
+
+## 9. Animasi & Micro-interaction
+
+- Gunakan token CSS di `src/app/globals.css` (`--ease-out`, `--ease-in-out`, `--ease-exit`, `--dur-press`, `--dur-state`, `--dur-enter`, `--dur-focal`) dan helper di `src/components/Motion.tsx` (`PageEnter`, `pressMotion`, `springSoft`, `enterEase`).
+- Hormati `prefers-reduced-motion`: gerak spasial hanya aktif saat `no-preference`, sedangkan saat `reduce` tetap ada transisi `opacity` (diatur lewat `MotionConfig reducedMotion="user"` dan `globals.css`).
+- Micro-interaction tekan tombol memakai skala `0.96` dengan durasi `150ms` (`--dur-press`) dan `transition` agar dapat berbalik halus; tombol nonaktif tidak mengecil.
+- Batasi satu momen gerak fokus per halaman; jangan menganimasikan elemen yang sering berubah isinya.
