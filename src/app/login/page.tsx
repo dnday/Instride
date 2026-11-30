@@ -8,6 +8,8 @@ import { mapSignInError } from "@/lib/authErrors";
 import { type FieldErrors, validateLogin } from "@/lib/authValidation";
 import { destinationForRole } from "@/lib/constants";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import { PageEnter } from "@/components/Motion";
+import { toast } from "@/components/Toast";
 import { WarmGlow } from "@/components/WarmGlow";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
@@ -54,6 +56,7 @@ export default function LoginPage() {
       if (signInError) {
         const mapped = mapSignInError(signInError);
         setFormError(mapped.message);
+        toast.error(mapped.message);
         return;
       }
 
@@ -69,9 +72,12 @@ export default function LoginPage() {
           .single();
         role = (me?.role as string | null) ?? null;
       }
+      toast.success("Berhasil masuk.");
       router.push(destinationForRole(role));
     } catch {
-      setFormError("Terjadi kesalahan. Silakan coba lagi.");
+      const msg = "Gagal masuk. Periksa koneksi internet lalu coba lagi.";
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -80,8 +86,8 @@ export default function LoginPage() {
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-surface flex flex-col items-center justify-center px-4 py-10">
       <WarmGlow leftTop="25%" rightTop="65%" />
-      <Link href="/"className="mb-6 inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
-      <div className="w-full max-w-md card sm:p-8">
+      <Link href="/" className="mb-6 inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
+      <PageEnter className="w-full max-w-md card sm:p-8">
         <h1 className="font-serif text-3xl font-semibold text-center text-ink mb-6">
           Masuk ke Instride
         </h1>
@@ -157,7 +163,7 @@ export default function LoginPage() {
             Daftar
           </Link>
         </p>
-      </div>
+      </PageEnter>
     </div>
   );
 }
