@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Nunito } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { MotionProvider } from "@/components/Motion";
@@ -7,8 +7,8 @@ import { PwaManager } from "@/components/PwaManager";
 import { Toaster } from "@/components/Toast";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
-// Satu keluarga font saja. Plus Jakarta Sans dirancang oleh desainer Indonesia (Tokotype)
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// Satu keluarga font saja. Nunito: sans membulat yang hangat dan ramah, cocok untuk aplikasi wellbeing
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 const description = "Pantau wellbeing mahasiswa dengan mood tracker, jurnal, dan analisis sentimen AI.";
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -49,7 +49,7 @@ export default function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <body
-        className={`${jakarta.variable} antialiased`}
+        className={`${nunito.variable} antialiased`}
       >
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
