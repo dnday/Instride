@@ -35,6 +35,7 @@ const PATHS = {
   ear: "M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v6H4a1 1 0 0 1-1-1v-5Zm18 0h-3v6h2a1 1 0 0 0 1-1v-5Z",
   scent: "M12 3c-2 3-3 6-3 9a3 3 0 0 0 6 0c0-3-1-6-3-9Zm-5 16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2",
   taste: "M4 11h16a8 8 0 0 1-16 0Zm4-4c0-1 1-2 2-2m2 2c0-1 1-2 2-2",
+  bell: "M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0",
 } as const;
 
 export type IconName = keyof typeof PATHS;
