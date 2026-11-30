@@ -13,7 +13,8 @@ import { hasCrisisLanguage } from "@/lib/crisis";
 import { CrisisNotice } from "@/components/CrisisNotice";
 import { Icon, type IconName } from "@/components/Icon";
 import { MoodFace } from "@/components/MoodFace";
-import { enterEase, springSoft } from "@/components/Motion";
+import { enterEase, pressMotion, springSoft } from "@/components/Motion";
+import { toast } from "@/components/Toast";
 import { MOOD_COLORS, MOOD_LABELS } from "@/lib/mood";
 import { appendDictation, useDictation } from "@/lib/useDictation";
 
@@ -89,6 +90,7 @@ export default function DailyEntryForm({
         }
         // Isian tetap dipertahankan supaya pengguna tidak perlu mengetik ulang
         setFormError(mapped.message);
+        toast.error(mapped.message);
         return;
       }
       // Rujukan krisis dicek di perangkat saja; hasilnya tidak disimpan
@@ -102,9 +104,12 @@ export default function DailyEntryForm({
       setContent("");
       setFieldErrors({});
       setSavedNow(true);
+      toast.success("Catatan harian tersimpan.");
       onSaved?.();
     } catch {
-      setFormError("Gagal menyimpan. Silakan coba lagi.");
+      const msg = "Gagal menyimpan catatan. Periksa koneksi lalu coba lagi.";
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -213,7 +218,7 @@ export default function DailyEntryForm({
                   aria-checked={active}
                   aria-label={`Mood ${v} - ${MOOD_LABELS[v]}`}
                   onClick={() => setMood(v)}
-                  whileTap={{ scale: 0.94 }}
+                  {...pressMotion}
                   className="flex min-h-11 flex-col items-center gap-2 rounded-2xl py-1"
                 >
                   <m.span
