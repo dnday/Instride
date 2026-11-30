@@ -3,6 +3,7 @@
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
 
+import { Icon, type IconName } from "./Icon";
 import { enterEase } from "./Motion";
 
 // ---------------------------------------------------------------------------------------------------
@@ -73,7 +74,7 @@ export function BreathingExercise() {
           style={{ transform: `scale(${scale})`, transition: `transform ${running ? current.secs : 0.6}s var(--ease-in-out)` }}
         />
         <div className="tnum relative font-serif text-4xl font-semibold text-brand-900">
-          {running ? left : done ? <svg viewBox="0 0 24 24" aria-hidden="true" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : null}
+          {running ? left : done ? <Icon name="check" className="h-10 w-10" strokeWidth={2.2} /> : null}
         </div>
       </div>
 
@@ -93,12 +94,12 @@ export function BreathingExercise() {
 // Grounding 5-4-3-2-1: teknik grounding yang umum dipakai untuk meredakan cemas dengan mengarahkan
 // perhatian ke panca indra. Ditampilkan sebagai latihan mandiri, bukan terapi.
 // ---------------------------------------------------------------------------------------------------
-const SENSES = [
-  { n: 5, verb: "lihat", hint: "Sebut 5 benda yang bisa kamu lihat di sekitarmu.", icon: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" },
-  { n: 4, verb: "rasakan", hint: "Sebut 4 hal yang bisa kamu sentuh atau rasakan di kulit.", icon: "M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13a7 7 0 0 1-12.4 4.4L3 14.6a1.6 1.6 0 0 1 2.4-2L8 15" },
-  { n: 3, verb: "dengar", hint: "Sebut 3 suara yang bisa kamu dengar sekarang.", icon: "M3 14v-2a9 9 0 0 1 18 0v2M3 14h3v6H4a1 1 0 0 1-1-1v-5Zm18 0h-3v6h2a1 1 0 0 0 1-1v-5Z" },
-  { n: 2, verb: "cium", hint: "Sebut 2 aroma yang bisa kamu cium.", icon: "M12 3c-2 3-3 6-3 9a3 3 0 0 0 6 0c0-3-1-6-3-9Zm-5 16c1.5 1.3 3.2 2 5 2s3.5-.7 5-2" },
-  { n: 1, verb: "kecap", hint: "Sebut 1 rasa yang bisa kamu kecap di mulut.", icon: "M4 11h16a8 8 0 0 1-16 0Zm4-4c0-1 1-2 2-2m2 2c0-1 1-2 2-2" },
+const SENSES: { n: number; verb: string; hint: string; icon: IconName }[] = [
+  { n: 5, verb: "lihat", hint: "Sebut 5 benda yang bisa kamu lihat di sekitarmu.", icon: "eye" },
+  { n: 4, verb: "rasakan", hint: "Sebut 4 hal yang bisa kamu sentuh atau rasakan di kulit.", icon: "hand" },
+  { n: 3, verb: "dengar", hint: "Sebut 3 suara yang bisa kamu dengar sekarang.", icon: "ear" },
+  { n: 2, verb: "cium", hint: "Sebut 2 aroma yang bisa kamu cium.", icon: "scent" },
+  { n: 1, verb: "kecap", hint: "Sebut 1 rasa yang bisa kamu kecap di mulut.", icon: "taste" },
 ];
 
 export function GroundingExercise() {
@@ -144,9 +145,7 @@ export function GroundingExercise() {
         >
           <div className="flex items-center gap-4">
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d={s.icon} />
-              </svg>
+              <Icon name={s.icon} className="h-7 w-7" />
             </span>
             <div>
               <p className="font-serif text-3xl font-semibold text-ink">{s.n} <span className="text-xl">hal yang kamu {s.verb}</span></p>
@@ -170,9 +169,7 @@ export function GroundingExercise() {
                 }`}
               >
                 {i < taps ? (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
+                  <Icon name="check" className="h-5 w-5" strokeWidth={2.2} />
                 ) : (
                   i + 1
                 )}
