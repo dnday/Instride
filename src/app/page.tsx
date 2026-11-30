@@ -1,22 +1,10 @@
 import Link from "next/link";
 
+import { Icon } from "@/components/Icon";
 import { HeroBackdrop, Parallax } from "@/components/Parallax";
 
 const campusSees = ["Rata-rata mood mingguan seluruh kampus", "Persentase sentimen positif, netral, dan negatif", "Jumlah mahasiswa aktif per minggu"];
 const campusNeverSees = ["Nama, email, atau identitasmu", "Isi jurnal pribadimu", "Data minggu dengan kurang dari 10 mahasiswa"];
-
-const CHECK = "M5 12l5 5L20 7";
-const CROSS = "M6 6l12 12M18 6 6 18";
-const PHONE = "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z";
-
-function Icon({ d, className = "" }: { d: string; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  );
-}
 
 /** Pemilih mood seperti di aplikasi: lingkaran 1–5, satu terpilih. */
 function MoodRow({ active, small = false }: { active: number; small?: boolean }) {
@@ -37,7 +25,7 @@ function MoodRow({ active, small = false }: { active: number; small?: boolean })
 function Sparkline({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 200 50" preserveAspectRatio="none" className={className} aria-hidden="true">
-      <polyline fill="none" stroke="#2A7470" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
+      <polyline fill="none" stroke="rgb(var(--brand-700))" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
         strokeLinejoin="round" points="0,35 33,30 66,38 100,22 133,26 166,14 200,18" />
     </svg>
   );
@@ -82,7 +70,7 @@ const steps = [
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">Sentimen kampus minggu ini</p>
         <div className="mt-4 flex h-4 overflow-hidden rounded-full">
           <span className="w-[58%] bg-brand-700" />
-          <span className="w-[27%] bg-[#9AA5A2]" />
+          <span className="w-[27%] bg-neutral" />
           <span className="w-[15%] bg-negative" />
         </div>
         <div className="mt-3 flex justify-between text-xs font-medium text-ink">
@@ -155,7 +143,7 @@ export default function Home() {
                 <Sparkline className="mt-3 h-16 w-full" />
               </div>
               <p className="mt-5 flex items-center gap-2 text-sm font-medium text-ink">
-                <Icon d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4" className="w-5 h-5 text-brand-700" />
+                <Icon name="shieldCheck" className="w-5 h-5 text-brand-700" />
                 Jurnalmu hanya untukmu
               </p>
             </div>
@@ -203,20 +191,20 @@ export default function Home() {
                 aria-label="Diagram: jurnal pribadi banyak mahasiswa digabung menjadi statistik anonim sebelum sampai ke unit konseling">
                 {[20, 65, 110].map((y) => (
                   <g key={y}>
-                    <rect x="2" y={y} width="120" height="34" rx="10" fill="#2A7470" />
-                    <rect x="16" y={y + 14} width="70" height="6" rx="3" fill="#CFE9E6" />
-                    <path d={`M122 ${y + 17} C170 ${y + 17} 170 82 215 82`} fill="none" stroke="#4FA7A1" strokeWidth="2" />
+                    <rect x="2" y={y} width="120" height="34" rx="10" fill="rgb(var(--brand-700))" />
+                    <rect x="16" y={y + 14} width="70" height="6" rx="3" fill="rgb(var(--brand-100))" />
+                    <path d={`M122 ${y + 17} C170 ${y + 17} 170 82 215 82`} fill="none" stroke="rgb(var(--brand-500))" strokeWidth="2" />
                   </g>
                 ))}
-                <rect x="215" y="52" width="130" height="60" rx="14" fill="#F8FAFA" />
-                <text x="280" y="78" textAnchor="middle" fontSize="13" fontWeight="600" fill="#1F4E4B">Agregat anonim</text>
-                <text x="280" y="97" textAnchor="middle" fontSize="12" fill="#1F4E4B">min. 10 mahasiswa</text>
-                <path d="M345 82 H395" fill="none" stroke="#4FA7A1" strokeWidth="2" />
-                <rect x="395" y="52" width="122" height="60" rx="14" fill="#2A7470" />
-                <rect x="412" y="88" width="14" height="12" rx="2" fill="#CFE9E6" />
-                <rect x="432" y="76" width="14" height="24" rx="2" fill="#CFE9E6" />
-                <rect x="452" y="66" width="14" height="34" rx="2" fill="#CFE9E6" />
-                <rect x="472" y="80" width="14" height="20" rx="2" fill="#CFE9E6" />
+                <rect x="215" y="52" width="130" height="60" rx="14" fill="rgb(var(--surface))" />
+                <text x="280" y="78" textAnchor="middle" fontSize="13" fontWeight="600" fill="rgb(var(--brand-900))">Agregat anonim</text>
+                <text x="280" y="97" textAnchor="middle" fontSize="12" fill="rgb(var(--brand-900))">min. 10 mahasiswa</text>
+                <path d="M345 82 H395" fill="none" stroke="rgb(var(--brand-500))" strokeWidth="2" />
+                <rect x="395" y="52" width="122" height="60" rx="14" fill="rgb(var(--brand-700))" />
+                <rect x="412" y="88" width="14" height="12" rx="2" fill="rgb(var(--brand-100))" />
+                <rect x="432" y="76" width="14" height="24" rx="2" fill="rgb(var(--brand-100))" />
+                <rect x="452" y="66" width="14" height="34" rx="2" fill="rgb(var(--brand-100))" />
+                <rect x="472" y="80" width="14" height="20" rx="2" fill="rgb(var(--brand-100))" />
               </svg>
             </div>
             <div className="mt-14 grid gap-x-6 gap-y-8 md:grid-cols-2">
@@ -224,7 +212,7 @@ export default function Home() {
                 <h3 className="text-lg font-semibold">Data yang dilihat unit konseling</h3>
                 <ul className="mt-4 space-y-3">
                   {campusSees.map((t) => (
-                    <li key={t} className="flex gap-3"><Icon d={CHECK} className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
+                    <li key={t} className="flex gap-3"><Icon name="check" className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
                   ))}
                 </ul>
               </div>
@@ -232,7 +220,7 @@ export default function Home() {
                 <h3 className="text-lg font-semibold">Data yang tidak pernah dilihat</h3>
                 <ul className="mt-4 space-y-3">
                   {campusNeverSees.map((t) => (
-                    <li key={t} className="flex gap-3"><Icon d={CROSS} className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
+                    <li key={t} className="flex gap-3"><Icon name="cross" className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
                   ))}
                 </ul>
               </div>
@@ -276,7 +264,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-                <a href="tel:119" className="btn-ghost"><Icon d={PHONE} className="w-4 h-4" />Telepon 119 ext. 8</a>
+                <a href="tel:119" className="btn-ghost"><Icon name="phone" className="w-4 h-4" />Telepon 119 ext. 8</a>
                 <a href="https://healing119.id" target="_blank" rel="noopener noreferrer" className="btn-ghost">Buka healing119.id</a>
               </div>
             </div>
