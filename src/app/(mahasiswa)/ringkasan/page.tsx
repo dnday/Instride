@@ -13,7 +13,7 @@ import { enterEase } from "@/components/Motion";
 import { ErrorNote, Loading, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
 import { WarmGlow } from "@/components/WarmGlow";
 import { bestWeekday, type DayEntry, mergeEntries, monthGrid, streak, trendSeries, weekDelta, weeklySummary } from "@/lib/history";
-import { MOOD_COLORS, MOOD_LABELS, moodColor } from "@/lib/mood";
+import { MOOD_LABELS } from "@/lib/mood";
 
 // Recharts (~100 KB) dimuat setelah halaman tampil, supaya ringkasan & kalender tidak menunggu grafik
 const MoodTrendChart = dynamic(() => import("@/components/MoodTrendChart"), {
@@ -70,7 +70,7 @@ export default function PersonalDashboard() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: enterEase }}
-            className="rounded-2xl border border-brand-100 bg-white p-6 sm:p-8"
+            className="rounded-2xl border border-brand-100 bg-surface-raised p-6 sm:p-8"
           >
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
               {summary.averageMood != null ? (
@@ -105,7 +105,7 @@ export default function PersonalDashboard() {
 
           {/* Wawasan: dihitung dari datamu sendiri */}
           {(best || delta != null) && (
-            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-surface-raised sm:grid-cols-2 sm:divide-x sm:divide-y-0">
               {best && (
                 <Insight icon="sun" title="Hari terbaikmu" delay={0.08}>
                   Dalam 30 hari terakhir, mood-mu paling baik di hari <strong>{best.name}</strong> (rata-rata{" "}
@@ -159,7 +159,13 @@ export default function PersonalDashboard() {
                       style={{
                         ["--i" as string]: i,
                         ...(c.mood != null
-                          ? { background: moodColor(c.mood).tint, boxShadow: `inset 0 0 0 2px ${moodColor(c.mood).fill}` }
+                          ? (() => {
+                              const m = Math.min(5, Math.max(1, Math.round(c.mood)));
+                              return {
+                                background: `rgb(var(--mood-${m}-tint))`,
+                                boxShadow: `inset 0 0 0 2px rgb(var(--mood-${m}))`,
+                              };
+                            })()
                           : {}),
                       }}
                       className={`cell-in tnum flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-semibold leading-tight ${
@@ -176,7 +182,7 @@ export default function PersonalDashboard() {
               <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink" aria-label="Keterangan warna">
                 {[1, 2, 3, 4, 5].map((v) => (
                   <li key={v} className="flex items-center gap-1.5">
-                    <span aria-hidden="true" className="h-3 w-3 rounded" style={{ background: MOOD_COLORS[v].fill }} />
+                    <span aria-hidden="true" className="h-3 w-3 rounded" style={{ background: `rgb(var(--mood-${v}))` }} />
                     <span className="tnum font-semibold">{v}</span>
                     {MOOD_LABELS[v]}
                   </li>
@@ -225,7 +231,7 @@ export default function PersonalDashboard() {
               <div role="group" aria-label="Rentang grafik" className="flex gap-1 rounded-full bg-surface p-1">
                 {([7, 30] as const).map((r) => (
                   <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}
-                    className={`min-h-11 rounded-full px-4 text-sm font-medium transition-colors duration-150 ${range === r ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
+                    className={`min-h-11 rounded-full px-4 text-sm font-medium transition-colors duration-150 ${range === r ? "bg-surface-raised text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
                     {r} hari
                   </button>
                 ))}
@@ -246,7 +252,7 @@ export default function PersonalDashboard() {
 function Chip({ icon, tone = "plain", children }: { icon: IconName; tone?: "plain" | "warm"; children: React.ReactNode }) {
   return (
     <li className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium ${
-      tone === "warm" ? "bg-brand-50 text-brand-900 ring-1 ring-brand-100" : "bg-white/80 text-ink ring-1 ring-brand-100"
+      tone === "warm" ? "bg-brand-50 text-brand-900 ring-1 ring-brand-100" : "bg-surface-raised/80 text-ink ring-1 ring-brand-100"
     }`}>
       <Icon name={icon} className="h-4 w-4" />
       <span className="tnum">{children}</span>
