@@ -237,7 +237,7 @@ a { text-underline-offset: 3px; }
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-on-brand
       transition-[transform,background-color,border-color] duration-150 ease-out hover:bg-brand-900 enabled:active:scale-[0.96]
-      disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:enabled:active:scale-100;
+      disabled:cursor-not-allowed disabled:bg-brand-100 disabled:text-muted disabled:opacity-100 disabled:hover:bg-brand-100 motion-reduce:enabled:active:scale-100;
   }
   .btn-ghost {
     @apply btn bg-transparent text-brand-900 border border-brand-700 hover:bg-brand-50;
