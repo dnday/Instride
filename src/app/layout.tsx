@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Fraunces } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { MotionProvider } from "@/components/Motion";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -27,7 +29,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Instride", description, images: [`${base}/share.jpg`] },
 };
 
-export const viewport: Viewport = { themeColor: "#2A7470" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#2A7470" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1616" },
+  ],
+};
 
 export default function RootLayout({
   children,
@@ -35,10 +42,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
+    <html lang="id" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${fraunces.variable} antialiased`}
       >
+        <Script id="theme-init" strategy="beforeInteractive">
+          {THEME_INIT_SCRIPT}
+        </Script>
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
