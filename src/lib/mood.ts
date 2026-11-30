@@ -10,11 +10,11 @@ export const MOOD_LABELS: Record<number, string> = {
 };
 
 export const MOOD_COLORS: Record<number, { fill: string; tint: string }> = {
-  1: { fill: "#B4533A", tint: "#F6DED6" },
-  2: { fill: "#D98A4E", tint: "#F8E6D6" },
-  3: { fill: "#C7A43B", tint: "#F4EDD2" },
-  4: { fill: "#5FA67F", tint: "#DDEFE4" },
-  5: { fill: "#2A7470", tint: "#CFE9E6" },
+  1: { fill: "#E84C3D", tint: "#FCE2DE" },
+  2: { fill: "#4A86E8", tint: "#DEEAFC" },
+  3: { fill: "#9678E6", tint: "#ECE6FC" },
+  4: { fill: "#34A862", tint: "#DCF4E5" },
+  5: { fill: "#F7BE28", tint: "#FEF3D2" },
 };
 
 /** Warna untuk nilai mood rata-rata (1..5, boleh pecahan). */

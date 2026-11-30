@@ -10,7 +10,6 @@ import { destinationForRole } from "@/lib/constants";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { PageEnter } from "@/components/Motion";
 import { toast } from "@/components/Toast";
-import { WarmGlow } from "@/components/WarmGlow";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
 export default function LoginPage() {
@@ -85,7 +84,6 @@ export default function LoginPage() {
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-surface flex flex-col items-center justify-center px-4 py-10">
-      <WarmGlow leftTop="25%" rightTop="65%" />
       <Link href="/" className="mb-6 inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
       <PageEnter className="w-full max-w-md card sm:p-8">
         <h1 className="font-serif text-3xl font-semibold text-center text-ink mb-6">

@@ -27,7 +27,7 @@ type State =
   | { status: "ready"; stats: Stat[] };
 
 const SENTIMENT = [
-  { key: "positive_percentage", label: "Positif", color: "rgb(var(--brand-700))" },
+  { key: "positive_percentage", label: "Positif", color: "rgb(var(--mood-4))" },
   { key: "neutral_percentage", label: "Netral", color: "rgb(var(--neutral))" },
   { key: "negative_percentage", label: "Negatif", color: "rgb(var(--negative))" },
 ] as const;
@@ -260,11 +260,11 @@ function TrendChart({ stats }: { stats: Stat[] }) {
           <text x={L - 10} y={y(v) + 4} fontSize="11" fill="rgb(var(--muted))" textAnchor="end">{v}</text>
         </g>
       ))}
-      <polygon points={`${x(0)},${y(1)} ${line} ${x(points.length - 1)},${y(1)}`} fill="rgb(var(--brand-500))" opacity="0.12" />
-      <polyline fill="none" stroke="rgb(var(--brand-700))" strokeWidth="2.5" strokeLinejoin="round" points={line} />
+      <polygon points={`${x(0)},${y(1)} ${line} ${x(points.length - 1)},${y(1)}`} fill="rgb(var(--mood-4))" opacity="0.15" />
+      <polyline fill="none" stroke="rgb(var(--mood-4))" strokeWidth="2.5" strokeLinejoin="round" points={line} />
       {points.map((s, i) => (
         <g key={s.period}>
-          <circle cx={x(i)} cy={y(Number(s.average_mood))} r="4" fill="rgb(var(--surface-raised))" stroke="rgb(var(--brand-700))" strokeWidth="2">
+          <circle cx={x(i)} cy={y(Number(s.average_mood))} r="4" fill="rgb(var(--surface-raised))" stroke="rgb(var(--mood-4))" strokeWidth="2">
             <title>{`${fmtWeek(s.period)}: ${Number(s.average_mood).toFixed(2)}`}</title>
           </circle>
           {i % every === 0 && (

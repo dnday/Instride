@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { StudentPage } from "@/components/StudentShell";
-import { WarmGlow } from "@/components/WarmGlow";
 
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
@@ -86,7 +85,6 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
 export default function PrivasiPage() {
   return (
     <div className="relative isolate overflow-hidden">
-      <WarmGlow leftTop="8%" rightTop="55%" />
     <StudentPage title="Kebijakan Privasi" intro="Bagaimana Instride memproses data mood dan jurnalmu.">
       <div className="card max-w-2xl space-y-6 text-ink leading-relaxed">
         {SECTIONS.map((s) => (

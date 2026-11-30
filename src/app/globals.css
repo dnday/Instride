@@ -25,34 +25,34 @@ body {
 :root {
   color-scheme: light;
   /* Palet utama */
-  --surface: 248 250 250;
-  --surface-raised: 255 255 255;
-  --ink: 31 42 43;
-  --muted: 86 98 95;
-  --neutral: 154 165 162;
-  --negative: 180 83 58;
-  --negative-tint: 246 222 214;
+  --surface: 255 255 255;
+  --surface-raised: 246 246 243;
+  --ink: 17 17 17;
+  --muted: 102 102 97;
+  --neutral: 160 160 154;
+  --negative: 214 64 52;
+  --negative-tint: 252 226 222;
 
-  --brand-50: 230 242 241;
-  --brand-100: 207 233 230;
-  --brand-200: 185 227 222;
-  --brand-500: 79 167 161;
-  --brand-700: 42 116 112;
-  --brand-900: 31 78 75;
+  --brand-50: 242 242 238;
+  --brand-100: 228 228 222;
+  --brand-200: 208 208 201;
+  --brand-500: 120 120 114;
+  --brand-700: 17 17 17;
+  --brand-900: 0 0 0;
   --on-brand: 255 255 255;
-  --band: 31 78 75;
+  --band: 17 17 17;
 
   /* Palet mood (1-5) */
-  --mood-1: 180 83 58;
-  --mood-1-tint: 246 222 214;
-  --mood-2: 217 138 78;
-  --mood-2-tint: 248 230 214;
-  --mood-3: 199 164 59;
-  --mood-3-tint: 244 237 210;
-  --mood-4: 95 166 127;
-  --mood-4-tint: 221 239 228;
-  --mood-5: 42 116 112;
-  --mood-5-tint: 207 233 230;
+  --mood-1: 232 76 61;
+  --mood-1-tint: 252 226 222;
+  --mood-2: 74 134 232;
+  --mood-2-tint: 222 234 252;
+  --mood-3: 150 120 230;
+  --mood-3-tint: 236 230 252;
+  --mood-4: 52 168 98;
+  --mood-4-tint: 220 244 229;
+  --mood-5: 247 190 40;
+  --mood-5-tint: 254 243 210;
 
   /* Skala tipografi final */
   --text-display: clamp(2.25rem, 4vw, 3rem);
@@ -80,7 +80,7 @@ body {
   --dur-state: 220ms; /* perubahan state rutin */
   --dur-enter: 300ms; /* elemen masuk */
   --dur-focal: 600ms; /* momen fokus yang disengaja */
-  --shadow-raised: 0 1px 2px rgb(var(--brand-900) / 0.06), 0 6px 16px -6px rgb(var(--brand-900) / 0.12), 0 18px 40px -20px rgb(var(--brand-900) / 0.18);
+  --shadow-raised: none; /* gaya datar: kedalaman dari warna permukaan, bukan bayangan */
 }
 
 /* Mode gelap: ikuti sistem kecuali pengguna memilih terang, atau paksa gelap saat data-theme="dark".
@@ -88,66 +88,66 @@ body {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --surface: 15 22 22;
-    --surface-raised: 24 34 34;
-    --ink: 234 240 239;
-    --muted: 160 174 171;
-    --neutral: 122 136 133;
-    --negative: 232 131 104;
-    --negative-tint: 58 28 23;
+    --surface: 0 0 0;
+    --surface-raised: 22 22 22;
+    --ink: 245 245 240;
+    --muted: 166 166 160;
+    --neutral: 110 110 105;
+    --negative: 255 112 96;
+    --negative-tint: 60 25 22;
 
-    --brand-50: 25 45 44;
-    --brand-100: 37 65 63;
-    --brand-200: 48 84 81;
-    --brand-500: 79 167 161;
-    --brand-700: 91 181 175;
-    --brand-900: 207 233 230;
-    --on-brand: 15 22 22;
-    --band: 21 52 50;
+    --brand-50: 28 28 28;
+    --brand-100: 44 44 44;
+    --brand-200: 64 64 64;
+    --brand-500: 150 150 145;
+    --brand-700: 245 245 240;
+    --brand-900: 255 255 255;
+    --on-brand: 0 0 0;
+    --band: 22 22 22;
 
-    --mood-1: 232 131 104;
-    --mood-1-tint: 58 28 23;
-    --mood-2: 235 162 103;
-    --mood-2-tint: 58 39 22;
-    --mood-3: 218 186 86;
-    --mood-3-tint: 52 44 20;
-    --mood-4: 118 194 152;
-    --mood-4-tint: 24 51 37;
-    --mood-5: 91 181 175;
-    --mood-5-tint: 22 49 48;
+    --mood-1: 255 99 82;
+    --mood-1-tint: 60 25 22;
+    --mood-2: 98 155 245;
+    --mood-2-tint: 22 35 60;
+    --mood-3: 170 145 245;
+    --mood-3-tint: 38 30 62;
+    --mood-4: 72 196 122;
+    --mood-4-tint: 20 50 32;
+    --mood-5: 250 200 60;
+    --mood-5-tint: 62 48 12;
     --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -8px rgb(0 0 0 / 0.55);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface: 15 22 22;
-  --surface-raised: 24 34 34;
-  --ink: 234 240 239;
-  --muted: 160 174 171;
-  --neutral: 122 136 133;
-  --negative: 232 131 104;
-  --negative-tint: 58 28 23;
+  --surface: 0 0 0;
+  --surface-raised: 22 22 22;
+  --ink: 245 245 240;
+  --muted: 166 166 160;
+  --neutral: 110 110 105;
+  --negative: 255 112 96;
+  --negative-tint: 60 25 22;
 
-  --brand-50: 25 45 44;
-  --brand-100: 37 65 63;
-  --brand-200: 48 84 81;
-  --brand-500: 79 167 161;
-  --brand-700: 91 181 175;
-  --brand-900: 207 233 230;
-  --on-brand: 15 22 22;
-  --band: 21 52 50;
+  --brand-50: 28 28 28;
+  --brand-100: 44 44 44;
+  --brand-200: 64 64 64;
+  --brand-500: 150 150 145;
+  --brand-700: 245 245 240;
+  --brand-900: 255 255 255;
+  --on-brand: 0 0 0;
+  --band: 22 22 22;
 
-  --mood-1: 232 131 104;
-  --mood-1-tint: 58 28 23;
-  --mood-2: 235 162 103;
-  --mood-2-tint: 58 39 22;
-  --mood-3: 218 186 86;
-  --mood-3-tint: 52 44 20;
-  --mood-4: 118 194 152;
-  --mood-4-tint: 24 51 37;
-  --mood-5: 91 181 175;
-  --mood-5-tint: 22 49 48;
+  --mood-1: 255 99 82;
+  --mood-1-tint: 60 25 22;
+  --mood-2: 98 155 245;
+  --mood-2-tint: 22 35 60;
+  --mood-3: 170 145 245;
+  --mood-3-tint: 38 30 62;
+  --mood-4: 72 196 122;
+  --mood-4-tint: 20 50 32;
+  --mood-5: 250 200 60;
+  --mood-5-tint: 62 48 12;
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -8px rgb(0 0 0 / 0.55);
 }
 
@@ -249,3 +249,6 @@ a { text-underline-offset: 3px; }
     @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted;
   }
 }
+
+/* Judul tebal dan rapat (gaya buku jurnal modern). Ditaruh setelah utilities agar menimpa font-semibold. */
+.font-serif, .type-display, .type-h1, .type-h2 { font-weight: 800; letter-spacing: -0.025em; }
