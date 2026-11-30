@@ -9,6 +9,8 @@ import { type ReactNode, useEffect, useState } from "react";
 import { CAMPUS_DESTINATION } from "@/lib/constants";
 import { Icon, type IconName } from "@/components/Icon";
 import { springSoft } from "@/components/Motion";
+import { Skeleton } from "@/components/Skeleton";
+import { toast } from "@/components/Toast";
 import { clearProfileCache, currentUser, loadProfile } from "@/lib/session";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
@@ -49,10 +51,20 @@ export function useStudent(): AuthState {
 export function StudentNav() {
   const path = usePathname();
   const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
   async function logout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       clearProfileCache();
-      await getSupabaseClient().auth.signOut();
+      const { error } = await getSupabaseClient().auth.signOut();
+      if (error) {
+        toast.error("Gagal keluar dari sesi. Mengarahkan ke halaman masuk.");
+      } else {
+        toast.success("Kamu sudah keluar.");
+      }
+    } catch {
+      toast.error("Gagal keluar dari sesi. Mengarahkan ke halaman masuk.");
     } finally {
       router.replace("/login");
     }
@@ -83,8 +95,9 @@ export function StudentNav() {
               ))}
             </ul>
           </nav>
-          <button type="button" onClick={logout} className="ml-auto sm:ml-0 min-h-11 px-3 text-sm font-medium text-ink hover:text-brand-700">
-            Keluar
+          <button type="button" onClick={logout} disabled={loggingOut}
+            className="ml-auto sm:ml-0 min-h-11 px-3 text-sm font-medium text-ink transition-[transform,color] duration-150 ease-out hover:text-brand-700 enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:text-muted motion-reduce:enabled:active:scale-100">
+            {loggingOut ? "Keluar..." : "Keluar"}
           </button>
         </div>
       </header>
@@ -129,9 +142,9 @@ export function StudentPage({ title, intro, children }: { title: string; intro?:
 
 export function Loading() {
   return (
-    <div aria-busy="true" aria-label="Memuat data" className="space-y-4 animate-pulse motion-reduce:animate-none">
-      <div className="h-28 card" />
-      <div className="h-64 card" />
+    <div aria-busy="true" aria-label="Memuat data" className="space-y-4">
+      <Skeleton className="h-28 w-full rounded-2xl border border-brand-100" />
+      <Skeleton className="h-64 w-full rounded-2xl border border-brand-100" />
     </div>
   );
 }
