@@ -2,4 +2,9 @@ node_modules
 .next
 out
 .git
-.env*.local
+.env*
+ml
+docs
+PROGRESS
+*.pdf
+*.png

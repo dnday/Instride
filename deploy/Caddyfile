@@ -1,0 +1,18 @@
+# DOMAIN diisi di .env (mis. instride-kelompok6.duckdns.org). Tanpa domain, pakai ":80" (HTTP saja).
+{$DOMAIN::80} {
+	root * /srv
+	encode zstd gzip
+	# Next export menghasilkan login.html, dashboard.html, dst.
+	try_files {path} {path}.html {path}/index.html
+	file_server
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+	header /_next/static/* Cache-Control "public, max-age=31536000, immutable"
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+	}
+}
