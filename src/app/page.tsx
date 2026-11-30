@@ -13,7 +13,7 @@ function MoodRow({ active, small = false }: { active: number; small?: boolean })
       {[1, 2, 3, 4, 5].map((v) => (
         <span key={v}
           className={`grid place-items-center rounded-full border font-semibold ${small ? "h-9 w-9 text-sm" : "h-10 w-10 sm:h-12 sm:w-12"} ${
-            v === active ? "border-brand-700 bg-brand-700 text-white" : "border-brand-100 bg-white text-ink"
+            v === active ? "border-brand-700 bg-brand-700 text-on-brand" : "border-brand-100 bg-surface-raised text-ink"
           }`}>
           {v}
         </span>
@@ -83,8 +83,8 @@ const steps = [
 
 const riwayat = [
   { day: "Kamis, 12 November", mood: 4, sentiment: "Positif", w: "80%", cls: "border-brand-100 bg-brand-50 text-brand-900" },
-  { day: "Rabu, 11 November", mood: 3, sentiment: "Netral", w: "55%", cls: "border-gray-200 bg-gray-50 text-gray-700" },
-  { day: "Selasa, 10 November", mood: 2, sentiment: "Negatif", w: "70%", cls: "border-orange-100 bg-orange-50 text-negative" },
+  { day: "Rabu, 11 November", mood: 3, sentiment: "Netral", w: "55%", cls: "border-brand-100 bg-surface text-muted" },
+  { day: "Selasa, 10 November", mood: 2, sentiment: "Negatif", w: "70%", cls: "border-negative/30 bg-negative-tint text-negative" },
 ];
 
 // Satu bagian per layar (hero = layar dikurangi nav 4rem); di ponsel bagian boleh tumbuh mengikuti isi.
@@ -94,7 +94,7 @@ export default function Home() {
   return (
     <>
       <header className="nav sticky top-0 z-40 h-16 bg-surface/95 backdrop-blur border-b border-brand-100">
-        <a href="#konten" className="skip-link sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-white px-4 py-2 rounded-md">
+        <a href="#konten" className="skip-link sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-surface-raised px-4 py-2 rounded-md">
           Lewati ke konten
         </a>
         <div className="wrap flex items-center justify-between h-full">
@@ -131,7 +131,7 @@ export default function Home() {
             {/* Tampilan aplikasi yang sebenarnya: form mood + tren */}
             <Parallax speed={-0.35} className="min-w-0 lg:col-span-6">
             <div role="img" data-ui aria-label="Tampilan aplikasi Instride: form mood harian dengan mood 4 terpilih dan grafik tren mood 7 hari"
-              className="bg-white/90 backdrop-blur rounded-3xl border border-brand-100 shadow-xl shadow-brand-900/10 p-5 sm:p-8">
+              className="bg-surface-raised/90 backdrop-blur rounded-3xl border border-brand-100 shadow-xl shadow-brand-900/10 p-5 sm:p-8">
               <p className="text-sm font-medium text-muted">Hari ini</p>
               <p className="mt-1 font-serif text-2xl text-ink">Bagaimana perasaanmu hari ini?</p>
               <div className="mt-6"><MoodRow active={4} /></div>
@@ -152,7 +152,7 @@ export default function Home() {
         </section>
 
         {/* Cara kerja */}
-        <section id="cara-kerja" className={`${SCREEN} scroll-mt-16 bg-white border-y border-brand-100`}>
+        <section id="cara-kerja" className={`${SCREEN} scroll-mt-16 bg-surface-raised border-y border-brand-100`}>
           <div className="wrap">
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">Cara kerja Instride</h2>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink">
@@ -161,11 +161,11 @@ export default function Home() {
             <ol className="mt-10 grid gap-6 md:grid-cols-3">
               {steps.map((s, i) => (
                 <li key={s.title} className="flex flex-col rounded-2xl border border-brand-100 bg-surface p-5">
-                  <div role="img" data-ui aria-label={s.label} className="rounded-xl border border-brand-100 bg-white p-4 h-40">
+                  <div role="img" data-ui aria-label={s.label} className="rounded-xl border border-brand-100 bg-surface-raised p-4 h-40">
                     {s.ui}
                   </div>
                   <h3 className="mt-5 flex items-center gap-3 text-lg font-semibold text-ink">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-700 text-sm text-white">{i + 1}</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-700 text-sm text-on-brand">{i + 1}</span>
                     {s.title}
                   </h3>
                   <p className="mt-2 leading-relaxed text-ink">{s.desc}</p>
@@ -176,7 +176,7 @@ export default function Home() {
         </section>
 
         {/* Privasi: pita gelap */}
-        <section id="privasi" className={`${SCREEN} scroll-mt-16 bg-brand-900 text-white`}>
+        <section id="privasi" className={`${SCREEN} scroll-mt-16 bg-band text-white`}>
           <div className="wrap">
             <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12 items-start">
               <div className="min-w-0 lg:col-span-6">
@@ -242,7 +242,7 @@ export default function Home() {
                 <div className="mt-8"><Link href="/register" className="btn">Mulai Sekarang</Link></div>
               </div>
               <div role="img" data-ui aria-label="Tampilan riwayat jurnal Instride: tiga catatan harian dengan mood dan label sentimen"
-                className="min-w-0 lg:col-span-6 rounded-3xl border border-brand-100 bg-white p-5 sm:p-8 divide-y divide-brand-100">
+                className="min-w-0 lg:col-span-6 rounded-3xl border border-brand-100 bg-surface-raised p-5 sm:p-8 divide-y divide-brand-100">
                 {riwayat.map((r) => (
                   <div key={r.day} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-brand-700 font-semibold text-brand-900">{r.mood}</span>
