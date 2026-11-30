@@ -4,24 +4,75 @@
 
 body {
   @apply bg-surface text-ink font-sans;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 /* Fokus keyboard selalu terlihat: outline (bukan ring/box-shadow) agar tidak terpotong overflow
    dan tetap kontras di atas tombol berwarna maupun pita gelap */
 :focus-visible {
-  outline: 2px solid #1f4e4b;
+  outline: 2px solid rgb(var(--brand-900));
   outline-offset: 2px;
 }
-.bg-brand-900 :focus-visible {
-  outline-color: #ffffff;
+.bg-band :focus-visible {
+  outline-color: rgb(255 255 255);
 }
 
-/* ---------- Sistem gerak ----------
-   Token dari referensi: impeccable animate.md (durasi per jenis, kedatangan cubic-bezier(0.16,1,0.3,1),
-   keluar lebih cepat dari masuk), better-ui (masuk opacity + blur 4px + 12px, stagger 100ms, tekan 0.96/150ms,
-   state interaktif lewat transition agar bisa berbalik), MengTo animation-systems (restraint, satu momen fokus).
-   Semua gerak spasial hanya tanpa reduce motion; dengan reduce motion tetap ada cross-fade opacity. */
+/* ---------- Palet, Tipografi, dan Sistem Gerak ----------
+   Warna disimpan sebagai kanal RGB agar modifier opasitas Tailwind (/20, /95) tetap bekerja
+   dan tema gelap (#62) cukup menimpa variabel :root.
+   Token gerak dari referensi: impeccable animate.md, better-ui, MengTo animation-systems. */
 :root {
+  color-scheme: light;
+  /* Palet utama */
+  --surface: 248 250 250;
+  --surface-raised: 255 255 255;
+  --ink: 31 42 43;
+  --muted: 86 98 95;
+  --neutral: 154 165 162;
+  --negative: 180 83 58;
+  --negative-tint: 246 222 214;
+
+  --brand-50: 230 242 241;
+  --brand-100: 207 233 230;
+  --brand-200: 185 227 222;
+  --brand-500: 79 167 161;
+  --brand-700: 42 116 112;
+  --brand-900: 31 78 75;
+  --on-brand: 255 255 255;
+  --band: 31 78 75;
+
+  /* Palet mood (1-5) */
+  --mood-1: 180 83 58;
+  --mood-1-tint: 246 222 214;
+  --mood-2: 217 138 78;
+  --mood-2-tint: 248 230 214;
+  --mood-3: 199 164 59;
+  --mood-3-tint: 244 237 210;
+  --mood-4: 95 166 127;
+  --mood-4-tint: 221 239 228;
+  --mood-5: 42 116 112;
+  --mood-5-tint: 207 233 230;
+
+  /* Skala tipografi final */
+  --text-display: clamp(2.25rem, 4vw, 3rem);
+  --leading-display: 1.12;
+  --text-h1: 1.875rem;
+  --leading-h1: 1.2;
+  --text-h2: 1.5rem;
+  --leading-h2: 1.28;
+  --text-h3: 1.125rem;
+  --leading-h3: 1.35;
+  --text-lead: 1.125rem;
+  --leading-lead: 1.6;
+  --text-body: 1rem;
+  --leading-body: 1.6;
+  --text-sm: 0.875rem;
+  --leading-sm: 1.5;
+  --text-label: 0.75rem;
+  --leading-label: 1.4;
+
+  /* Sistem gerak */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* kedatangan mantap, tanpa pantulan */
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* gerak bolak-balik, mis. napas */
   --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* keluar: lebih cepat */
@@ -29,6 +80,75 @@ body {
   --dur-state: 220ms; /* perubahan state rutin */
   --dur-enter: 300ms; /* elemen masuk */
   --dur-focal: 600ms; /* momen fokus yang disengaja */
+  --shadow-raised: 0 1px 2px rgb(var(--brand-900) / 0.06), 0 6px 16px -6px rgb(var(--brand-900) / 0.12), 0 18px 40px -20px rgb(var(--brand-900) / 0.18);
+}
+
+/* Mode gelap: ikuti sistem kecuali pengguna memilih terang, atau paksa gelap saat data-theme="dark".
+   Skala brand dibalik agar brand-700/900 tetap kontras >= 4.5:1 di permukaan gelap; --on-brand dan --band menjaga tombol & pita gelap. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: 15 22 22;
+    --surface-raised: 24 34 34;
+    --ink: 234 240 239;
+    --muted: 160 174 171;
+    --neutral: 122 136 133;
+    --negative: 232 131 104;
+    --negative-tint: 58 28 23;
+
+    --brand-50: 25 45 44;
+    --brand-100: 37 65 63;
+    --brand-200: 48 84 81;
+    --brand-500: 79 167 161;
+    --brand-700: 91 181 175;
+    --brand-900: 207 233 230;
+    --on-brand: 15 22 22;
+    --band: 21 52 50;
+
+    --mood-1: 232 131 104;
+    --mood-1-tint: 58 28 23;
+    --mood-2: 235 162 103;
+    --mood-2-tint: 58 39 22;
+    --mood-3: 218 186 86;
+    --mood-3-tint: 52 44 20;
+    --mood-4: 118 194 152;
+    --mood-4-tint: 24 51 37;
+    --mood-5: 91 181 175;
+    --mood-5-tint: 22 49 48;
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -8px rgb(0 0 0 / 0.55);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: 15 22 22;
+  --surface-raised: 24 34 34;
+  --ink: 234 240 239;
+  --muted: 160 174 171;
+  --neutral: 122 136 133;
+  --negative: 232 131 104;
+  --negative-tint: 58 28 23;
+
+  --brand-50: 25 45 44;
+  --brand-100: 37 65 63;
+  --brand-200: 48 84 81;
+  --brand-500: 79 167 161;
+  --brand-700: 91 181 175;
+  --brand-900: 207 233 230;
+  --on-brand: 15 22 22;
+  --band: 21 52 50;
+
+  --mood-1: 232 131 104;
+  --mood-1-tint: 58 28 23;
+  --mood-2: 235 162 103;
+  --mood-2-tint: 58 39 22;
+  --mood-3: 218 186 86;
+  --mood-3-tint: 52 44 20;
+  --mood-4: 118 194 152;
+  --mood-4-tint: 24 51 37;
+  --mood-5: 91 181 175;
+  --mood-5-tint: 22 49 48;
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -8px rgb(0 0 0 / 0.55);
 }
 
 @keyframes enter { from { opacity: 0; filter: blur(4px); transform: translateY(12px); } }
@@ -66,39 +186,64 @@ body {
 }
 
 /* ---------- Permukaan bawaan browser ikut bertema (impeccable craft floor) ---------- */
-::selection { background: #cfe9e6; color: #1f2a2b; }
-html { accent-color: #2a7470; caret-color: #2a7470; scrollbar-color: #9aa5a2 transparent; -webkit-tap-highlight-color: transparent; }
+::selection { background: rgb(var(--brand-100)); color: rgb(var(--ink)); }
+html { accent-color: rgb(var(--brand-700)); caret-color: rgb(var(--brand-700)); scrollbar-color: rgb(var(--neutral)) transparent; -webkit-tap-highlight-color: transparent; }
 a { text-underline-offset: 3px; }
 .tnum { font-variant-numeric: tabular-nums; }
 
 /* Satu sistem komponen (acuan taste-skill: satu gaya kartu & tombol, hover/press, target sentuh 44px) */
 @layer components {
+  .type-display {
+    @apply font-serif font-semibold text-ink text-balance;
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+  }
+  .type-h1 {
+    @apply font-serif font-semibold text-ink;
+    font-size: var(--text-h1);
+    line-height: var(--leading-h1);
+  }
+  .type-h2 {
+    @apply font-serif font-semibold text-ink;
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+  }
+  .type-h3 {
+    @apply font-sans font-semibold text-ink;
+    font-size: var(--text-h3);
+    line-height: var(--leading-h3);
+  }
+  .type-lead {
+    @apply text-ink;
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+  }
   /* Satu container untuk nav & semua bagian: tepi kiri-kanan rata (80px di 1440, 16px di ponsel), tanpa padding sendiri */
   .wrap {
     width: min(100% - clamp(2rem, 8vw, 10rem), 80rem);
     margin-inline: auto;
   }
   .card {
-    @apply bg-white rounded-2xl border border-brand-100 p-5 sm:p-6;
+    @apply bg-surface-raised rounded-2xl border border-brand-100 p-5 sm:p-6;
   }
   /* Kartu bertingkat: bayangan berlapis untuk elevasi (better-ui: bayangan untuk kedalaman), border transparan
      tetap ada agar mode forced-colors masih menggambar tepi */
   .card-raised {
-    border-color: transparent;
-    box-shadow: 0 1px 2px rgb(31 78 75 / 0.06), 0 6px 16px -6px rgb(31 78 75 / 0.12), 0 18px 40px -20px rgb(31 78 75 / 0.18);
+    border-color: rgb(var(--brand-100) / 0.5);
+    box-shadow: var(--shadow-raised);
   }
   /* Ditekan: scale 0.96, 150ms ease-out; tombol nonaktif tidak mengecil (better-ui).
      Tailwind 3 menerapkan scale-* lewat `transform`, jadi transform yang ditransisikan. */
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-on-brand
       transition-[transform,background-color,border-color] duration-150 ease-out hover:bg-brand-900 enabled:active:scale-[0.96]
-      disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:enabled:active:scale-100;
+      disabled:cursor-not-allowed disabled:bg-brand-100 disabled:text-muted disabled:opacity-100 disabled:hover:bg-brand-100 motion-reduce:enabled:active:scale-100;
   }
   .btn-ghost {
     @apply btn bg-transparent text-brand-900 border border-brand-700 hover:bg-brand-50;
   }
   .field {
-    @apply min-h-11 w-full rounded-xl border border-brand-100 bg-white px-3 text-sm text-ink;
+    @apply min-h-11 w-full rounded-xl border border-brand-100 bg-surface-raised px-3 text-sm text-ink;
   }
   .label {
     @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted;

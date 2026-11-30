@@ -7,16 +7,19 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { CAMPUS_DESTINATION } from "@/lib/constants";
+import { Icon, type IconName } from "@/components/Icon";
 import { springSoft } from "@/components/Motion";
+import { Skeleton } from "@/components/Skeleton";
+import { toast } from "@/components/Toast";
 import { clearProfileCache, currentUser, loadProfile } from "@/lib/session";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
-const NAV = [
-  { href: "/dashboard", label: "Catatan", short: "Catatan", icon: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" },
-  { href: "/ringkasan", label: "Dashboard Saya", short: "Tren", icon: "M4 19V5m0 14h16M8 15l3-4 3 2 4-6" },
-  { href: "/riwayat", label: "Riwayat", short: "Riwayat", icon: "M12 8v4l3 2M3.05 11a9 9 0 1 1 .5 4M3 4v5h5" },
-  { href: "/bantuan", label: "Bantuan", short: "Bantuan", icon: "M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9Z" },
-  { href: "/profil", label: "Profil", short: "Profil", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" },
+const NAV: { href: string; label: string; short: string; icon: IconName }[] = [
+  { href: "/dashboard", label: "Catatan", short: "Catatan", icon: "pen" },
+  { href: "/ringkasan", label: "Dashboard Saya", short: "Tren", icon: "chart" },
+  { href: "/riwayat", label: "Riwayat", short: "Riwayat", icon: "history" },
+  { href: "/bantuan", label: "Bantuan", short: "Bantuan", icon: "heart" },
+  { href: "/profil", label: "Profil", short: "Profil", icon: "user" },
 ];
 
 export type Session = { supabase: SupabaseClient; user: User };
@@ -48,10 +51,20 @@ export function useStudent(): AuthState {
 export function StudentNav() {
   const path = usePathname();
   const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
   async function logout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       clearProfileCache();
-      await getSupabaseClient().auth.signOut();
+      const { error } = await getSupabaseClient().auth.signOut();
+      if (error) {
+        toast.error("Gagal keluar dari sesi. Mengarahkan ke halaman masuk.");
+      } else {
+        toast.success("Kamu sudah keluar.");
+      }
+    } catch {
+      toast.error("Gagal keluar dari sesi. Mengarahkan ke halaman masuk.");
     } finally {
       router.replace("/login");
     }
@@ -59,7 +72,7 @@ export function StudentNav() {
   const isActive = (href: string) => path === href || path === `${href}/`;
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-brand-100">
+      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-6">
           <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
           <nav aria-label="Navigasi mahasiswa" className="hidden sm:block flex-1">
@@ -82,14 +95,15 @@ export function StudentNav() {
               ))}
             </ul>
           </nav>
-          <button type="button" onClick={logout} className="ml-auto sm:ml-0 min-h-11 px-3 text-sm font-medium text-ink hover:text-brand-700">
-            Keluar
+          <button type="button" onClick={logout} disabled={loggingOut}
+            className="ml-auto sm:ml-0 min-h-11 px-3 text-sm font-medium text-ink transition-[transform,color] duration-150 ease-out hover:text-brand-700 enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:text-muted motion-reduce:enabled:active:scale-100">
+            {loggingOut ? "Keluar..." : "Keluar"}
           </button>
         </div>
       </header>
 
       {/* Ponsel: tab bawah seperti aplikasi, mudah dijangkau jempol */}
-      <nav aria-label="Navigasi mahasiswa (ponsel)" className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-brand-100 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="Navigasi mahasiswa (ponsel)" className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-brand-100 bg-surface-raised/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
         <ul className="isolate grid grid-cols-5">
           {NAV.map((n) => (
             <li key={n.href}>
@@ -103,10 +117,7 @@ export function StudentNav() {
                 {isActive(n.href) && (
                   <m.span layoutId="tab-pill" transition={springSoft} aria-hidden="true" className="absolute inset-x-2 top-1.5 bottom-1.5 -z-10 rounded-2xl bg-brand-50" />
                 )}
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor"
-                  strokeWidth={isActive(n.href) ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
-                  <path d={n.icon} />
-                </svg>
+                <Icon name={n.icon} className="h-5 w-5" strokeWidth={isActive(n.href) ? 2.2 : 1.8} />
                 {n.short}
               </Link>
             </li>
@@ -131,16 +142,16 @@ export function StudentPage({ title, intro, children }: { title: string; intro?:
 
 export function Loading() {
   return (
-    <div aria-busy="true" aria-label="Memuat data" className="space-y-4 animate-pulse motion-reduce:animate-none">
-      <div className="h-28 card" />
-      <div className="h-64 card" />
+    <div aria-busy="true" aria-label="Memuat data" className="space-y-4">
+      <Skeleton className="h-28 w-full rounded-2xl border border-brand-100" />
+      <Skeleton className="h-64 w-full rounded-2xl border border-brand-100" />
     </div>
   );
 }
 
 export function ErrorNote({ message }: { message: string }) {
   return (
-    <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+    <p role="alert" className="rounded-xl bg-negative-tint p-3 text-sm text-negative">
       {message}
     </p>
   );
@@ -148,13 +159,13 @@ export function ErrorNote({ message }: { message: string }) {
 
 const BADGE: Record<string, string> = {
   Positif: "bg-brand-50 text-brand-900 border-brand-100",
-  Netral: "bg-gray-50 text-gray-700 border-gray-200",
-  Negatif: "bg-orange-50 text-negative border-orange-100",
+  Netral: "bg-surface text-muted border-brand-100",
+  Negatif: "bg-negative-tint text-negative border-negative/30",
 };
 
 export function SentimentBadge({ sentiment }: { sentiment: string | null }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${BADGE[sentiment ?? ""] ?? "bg-white text-muted border-brand-100"}`}>
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${BADGE[sentiment ?? ""] ?? "bg-surface-raised text-muted border-brand-100"}`}>
       {sentiment ?? "Menunggu analisis"}
     </span>
   );

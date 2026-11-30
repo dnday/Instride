@@ -2,6 +2,10 @@
 
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 import { DemoControls } from "@/components/DemoControls";
+import { Icon } from "@/components/Icon";
+import { Illustration } from "@/components/Illustration";
+import { PageEnter } from "@/components/Motion";
+import { CampusSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,9 +26,9 @@ type State =
   | { status: "ready"; stats: Stat[] };
 
 const SENTIMENT = [
-  { key: "positive_percentage", label: "Positif", color: "#2A7470" },
-  { key: "neutral_percentage", label: "Netral", color: "#9AA5A2" },
-  { key: "negative_percentage", label: "Negatif", color: "#B4533A" },
+  { key: "positive_percentage", label: "Positif", color: "rgb(var(--brand-700))" },
+  { key: "neutral_percentage", label: "Netral", color: "rgb(var(--neutral))" },
+  { key: "negative_percentage", label: "Negatif", color: "rgb(var(--negative))" },
 ] as const;
 
 const fmtWeek = (iso: string) => {
@@ -76,7 +80,7 @@ export default function CampusDashboard() {
 
   return (
     <div className="min-h-screen">
-      <header className="bg-white border-b border-brand-100">
+      <header className="bg-surface-raised border-b border-brand-100">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-8 h-16">
           <Link href="/" className="font-serif text-2xl font-semibold text-brand-900">
             Instride <span className="font-sans text-sm font-medium text-muted">Unit Konseling</span>
@@ -85,24 +89,24 @@ export default function CampusDashboard() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-6">
-        <div>
-          <h1 className="font-serif text-3xl font-semibold text-ink">Campus Wellbeing Overview</h1>
-          <p className="mt-1 text-muted">Tren wellbeing mahasiswa secara agregat dan anonim.</p>
-        </div>
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
+        <PageEnter className="space-y-6">
+          <div>
+            <h1 className="font-serif text-3xl font-semibold text-ink">Campus Wellbeing Overview</h1>
+            <p className="mt-1 text-muted">Tren wellbeing mahasiswa secara agregat dan anonim.</p>
+          </div>
 
-        {state.status === "loading" && <Skeleton />}
-        {state.status === "error" && <Notice {...state} />}
-        {state.status === "ready" && <Overview stats={state.stats} />}
-        {state.status === "ready" && <DemoControls />}
+          {state.status === "loading" && <CampusSkeleton />}
+          {state.status === "error" && <Notice {...state} />}
+          {state.status === "ready" && <Overview stats={state.stats} />}
+          {state.status === "ready" && <DemoControls />}
 
-        <p className="flex gap-2 text-xs text-muted">
-          <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z" />
-          </svg>
-          Data ditampilkan secara agregat &amp; anonim — tanpa identitas maupun isi jurnal mahasiswa. Periode dengan
-          kurang dari 10 mahasiswa aktif tidak ditampilkan.
-        </p>
+          <p className="flex gap-2 text-xs text-muted">
+            <Icon name="shield" className="w-4 h-4 shrink-0" />
+            Data ditampilkan secara agregat &amp; anonim — tanpa identitas maupun isi jurnal mahasiswa. Periode dengan
+            kurang dari 10 mahasiswa aktif tidak ditampilkan.
+          </p>
+        </PageEnter>
       </main>
     </div>
   );
@@ -110,11 +114,11 @@ export default function CampusDashboard() {
 
 function Notice({ title, message, action }: { title: string; message: string; action?: { href: string; label: string } }) {
   return (
-    <div role="alert" className="bg-white rounded-2xl border border-brand-100 p-8 text-center">
+    <div role="alert" className="bg-surface-raised rounded-2xl border border-brand-100 p-8 text-center">
       <h2 className="text-lg font-semibold text-ink">{title}</h2>
       <p className="mt-2 text-muted max-w-md mx-auto">{message}</p>
       {action && (
-        <Link href={action.href} className="inline-block mt-5 px-5 py-2.5 rounded-full bg-brand-700 text-white font-semibold hover:bg-brand-900">
+        <Link href={action.href} className="inline-block mt-5 px-5 py-2.5 rounded-full bg-brand-700 text-on-brand font-semibold hover:bg-brand-900">
           {action.label}
         </Link>
       )}
@@ -122,26 +126,19 @@ function Notice({ title, message, action }: { title: string; message: string; ac
   );
 }
 
-function Skeleton() {
-  return (
-    <div aria-busy="true" aria-label="Memuat data" className="space-y-4 animate-pulse">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {[0, 1, 2].map((i) => <div key={i} className="h-28 bg-white rounded-2xl border border-brand-100" />)}
-      </div>
-      <div className="h-72 bg-white rounded-2xl border border-brand-100" />
-    </div>
-  );
-}
-
 function Overview({ stats }: { stats: Stat[] }) {
   if (stats.length === 0)
     return (
-      <div className="bg-white rounded-2xl border border-brand-100 p-8 text-center">
+      <div className="bg-surface-raised rounded-2xl border border-brand-100 p-8 text-center">
+        <Illustration name="empty-summary" className="mx-auto mb-3 h-28 w-40" />
         <h2 className="text-lg font-semibold text-ink">Belum cukup data untuk ditampilkan</h2>
         <p className="mt-2 text-muted max-w-lg mx-auto">
           Statistik muncul setelah minimal 10 mahasiswa mencatat mood atau jurnal dalam satu minggu. Batas ini menjaga
           agar tidak ada mahasiswa yang dapat dikenali dari data agregat.
         </p>
+        <button type="button" onClick={() => window.location.reload()} className="btn-ghost mt-5">
+          Muat ulang data
+        </button>
       </div>
     );
 
@@ -163,13 +160,13 @@ function Overview({ stats }: { stats: Stat[] }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <section className="lg:col-span-2 bg-white rounded-2xl border border-brand-100 p-5 sm:p-6">
+        <section className="lg:col-span-2 bg-surface-raised rounded-2xl border border-brand-100 p-5 sm:p-6">
           <h2 className="font-semibold text-ink">Tren rata-rata mood mingguan</h2>
           <p className="text-sm text-muted">Skala 1 (sangat buruk) – 5 (sangat baik)</p>
           <TrendChart stats={stats} />
         </section>
 
-        <section className="bg-white rounded-2xl border border-brand-100 p-5 sm:p-6">
+        <section className="bg-surface-raised rounded-2xl border border-brand-100 p-5 sm:p-6">
           <h2 className="font-semibold text-ink">Distribusi sentimen jurnal</h2>
           <p className="text-sm text-muted">Hasil analisis AI minggu ini</p>
           {latest.positive_percentage == null ? (
@@ -205,7 +202,7 @@ function Overview({ stats }: { stats: Stat[] }) {
 
 function Kpi({ label, value, unit, note }: { label: string; value: string; unit?: string; note: string }) {
   return (
-    <div className="bg-white rounded-2xl border border-brand-100 p-5">
+    <div className="bg-surface-raised rounded-2xl border border-brand-100 p-5">
       <p className="text-sm font-medium text-muted">{label}</p>
       <p className="mt-2 text-4xl font-semibold text-ink tabular-nums">
         {value} {unit && <span className="text-lg font-medium text-muted">{unit}</span>}
@@ -233,19 +230,19 @@ function TrendChart({ stats }: { stats: Stat[] }) {
       aria-label={`Tren mood: ${points.map((s) => `${short(s.period)} ${Number(s.average_mood).toFixed(1)}`).join(", ")}`}>
       {[1, 2, 3, 4, 5].map((v) => (
         <g key={v}>
-          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#E6F2F1" />
-          <text x={L - 10} y={y(v) + 4} fontSize="11" fill="#56625F" textAnchor="end">{v}</text>
+          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="rgb(var(--brand-50))" />
+          <text x={L - 10} y={y(v) + 4} fontSize="11" fill="rgb(var(--muted))" textAnchor="end">{v}</text>
         </g>
       ))}
-      <polygon points={`${x(0)},${y(1)} ${line} ${x(points.length - 1)},${y(1)}`} fill="#4FA7A1" opacity="0.12" />
-      <polyline fill="none" stroke="#2A7470" strokeWidth="2.5" strokeLinejoin="round" points={line} />
+      <polygon points={`${x(0)},${y(1)} ${line} ${x(points.length - 1)},${y(1)}`} fill="rgb(var(--brand-500))" opacity="0.12" />
+      <polyline fill="none" stroke="rgb(var(--brand-700))" strokeWidth="2.5" strokeLinejoin="round" points={line} />
       {points.map((s, i) => (
         <g key={s.period}>
-          <circle cx={x(i)} cy={y(Number(s.average_mood))} r="4" fill="#fff" stroke="#2A7470" strokeWidth="2">
+          <circle cx={x(i)} cy={y(Number(s.average_mood))} r="4" fill="rgb(var(--surface-raised))" stroke="rgb(var(--brand-700))" strokeWidth="2">
             <title>{`${fmtWeek(s.period)}: ${Number(s.average_mood).toFixed(2)}`}</title>
           </circle>
           {i % every === 0 && (
-            <text x={x(i)} y={H - 8} fontSize="11" fill="#56625F" textAnchor="middle">{short(s.period)}</text>
+            <text x={x(i)} y={H - 8} fontSize="11" fill="rgb(var(--muted))" textAnchor="middle">{short(s.period)}</text>
           )}
         </g>
       ))}

@@ -13,7 +13,8 @@ import { hasCrisisLanguage } from "@/lib/crisis";
 import { CrisisNotice } from "@/components/CrisisNotice";
 import { Icon, type IconName } from "@/components/Icon";
 import { MoodFace } from "@/components/MoodFace";
-import { enterEase, springSoft } from "@/components/Motion";
+import { enterEase, pressMotion, springSoft } from "@/components/Motion";
+import { toast } from "@/components/Toast";
 import { MOOD_COLORS, MOOD_LABELS } from "@/lib/mood";
 import { appendDictation, useDictation } from "@/lib/useDictation";
 
@@ -89,6 +90,7 @@ export default function DailyEntryForm({
         }
         // Isian tetap dipertahankan supaya pengguna tidak perlu mengetik ulang
         setFormError(mapped.message);
+        toast.error(mapped.message);
         return;
       }
       // Rujukan krisis dicek di perangkat saja; hasilnya tidak disimpan
@@ -102,9 +104,12 @@ export default function DailyEntryForm({
       setContent("");
       setFieldErrors({});
       setSavedNow(true);
+      toast.success("Catatan harian tersimpan.");
       onSaved?.();
     } catch {
-      setFormError("Gagal menyimpan. Silakan coba lagi.");
+      const msg = "Gagal menyimpan catatan. Periksa koneksi lalu coba lagi.";
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -128,8 +133,8 @@ export default function DailyEntryForm({
           className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-brand-50"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-16 w-16">
-            <circle cx="12" cy="12" r="11" fill="#1F4E4B" />
-            <path className="check-draw" d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="12" cy="12" r="11" fill="rgb(var(--brand-900))" />
+            <path className="check-draw" d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="rgb(var(--surface-raised))" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </m.div>
         <h2 className="mt-6 font-serif text-3xl font-semibold text-brand-900">Catatan harian tersimpan.</h2>
@@ -138,7 +143,7 @@ export default function DailyEntryForm({
         <div className="mt-6 rounded-2xl bg-surface p-5 text-left">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm font-medium text-ink">Suasana hati terpilih</span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full bg-surface-raised px-3 py-1 text-sm shadow-sm">
               <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: color.fill }} />
               <strong>{MOOD_LABELS[saved.mood]}</strong>
               <span className="tnum text-muted">(skala {saved.mood}/5)</span>
@@ -154,7 +159,7 @@ export default function DailyEntryForm({
         {needsHelp && <div className="text-left"><CrisisNotice /></div>}
 
         <div className="mt-4 flex items-start gap-3 rounded-2xl bg-brand-50/60 p-4 text-left">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-brand-700"><Icon name={tipFor().icon} className="h-5 w-5" /></span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-raised text-brand-700"><Icon name={tipFor().icon} className="h-5 w-5" /></span>
           <span>
             <span className="block font-semibold text-ink">{tipFor().title}</span>
             <span className="block text-sm leading-relaxed text-ink">{tipFor().text}</span>
@@ -185,7 +190,7 @@ export default function DailyEntryForm({
       <AnimatePresence initial={false}>
         {formError && (
           <m.p key="err" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            className="rounded-2xl bg-negative-tint px-4 py-3 text-sm text-negative" role="alert">
             {formError}
           </m.p>
         )}
@@ -213,7 +218,7 @@ export default function DailyEntryForm({
                   aria-checked={active}
                   aria-label={`Mood ${v} - ${MOOD_LABELS[v]}`}
                   onClick={() => setMood(v)}
-                  whileTap={{ scale: 0.94 }}
+                  {...pressMotion}
                   className="flex min-h-11 flex-col items-center gap-2 rounded-2xl py-1"
                 >
                   <m.span
@@ -231,7 +236,7 @@ export default function DailyEntryForm({
                           exit={{ scale: 0 }}
                           transition={springSoft}
                           aria-hidden="true"
-                          className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full text-white ring-2 ring-white"
+                          className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full text-white ring-2 ring-surface-raised"
                           style={{ background: color.fill }}
                         >
                           <Icon name="check" className="h-3 w-3" />
@@ -245,7 +250,7 @@ export default function DailyEntryForm({
             })}
           </div>
           {fieldErrors.mood && (
-            <p id="mood-error" className="mt-3 text-sm text-red-600" role="alert">
+            <p id="mood-error" className="mt-3 text-sm text-negative" role="alert">
               {fieldErrors.mood}
             </p>
           )}
@@ -263,7 +268,7 @@ export default function DailyEntryForm({
         <p className="mt-1 text-ink">Tuangkan beban pikiran, rasa syukur, atau apa pun yang terlintas.</p>
 
         <div className={`mt-4 rounded-2xl bg-surface ring-1 transition-shadow focus-within:ring-2 focus-within:ring-brand-700 ${
-          fieldErrors.content || over ? "ring-red-500" : "ring-brand-100"
+          fieldErrors.content || over ? "ring-negative" : "ring-brand-100"
         }`}>
           <textarea
             id="journal"
@@ -282,7 +287,7 @@ export default function DailyEntryForm({
                 onClick={dictation.toggle}
                 aria-pressed={dictation.listening}
                 className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors duration-150 ${
-                  dictation.listening ? "bg-[#F6DED6] text-negative" : "bg-brand-100 text-brand-900 hover:bg-[#b9e3de]"
+                  dictation.listening ? "bg-negative-tint text-negative" : "bg-brand-100 text-brand-900 hover:bg-brand-200"
                 }`}
               >
                 <span className="relative grid h-5 w-5 place-items-center">
@@ -302,25 +307,25 @@ export default function DailyEntryForm({
           </div>
         </div>
         {dictation.error && (
-          <p className="mt-2 text-sm text-red-600" role="alert">{dictation.error}</p>
+          <p className="mt-2 text-sm text-negative" role="alert">{dictation.error}</p>
         )}
         <div className="mt-3 flex items-center justify-between gap-3">
           {fieldErrors.content ? (
-            <p id="journal-error" className="text-sm text-red-600" role="alert">{fieldErrors.content}</p>
+            <p id="journal-error" className="text-sm text-negative" role="alert">{fieldErrors.content}</p>
           ) : (
             <span className="flex items-center gap-2 text-sm text-muted">
               <Icon name="lock" className="h-4 w-4" />
               Hanya kamu yang bisa membaca jurnal ini
             </span>
           )}
-          <span className={`tnum text-sm ${over ? "font-semibold text-red-600" : "text-muted"}`}>
+          <span className={`tnum text-sm ${over ? "font-semibold text-negative" : "text-muted"}`}>
             {content.length}/{JOURNAL_CHAR_LIMIT}
           </span>
         </div>
       </section>
 
       <aside className="flex items-center gap-4 rounded-3xl bg-brand-50/70 px-5 py-4">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-brand-700"><Icon name="leaf" className="h-5 w-5" /></span>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-raised text-brand-700"><Icon name="leaf" className="h-5 w-5" /></span>
         <p className="font-serif text-lg italic leading-snug text-ink">“Tidak apa-apa jika hari ini belum semua hal berjalan sempurna.”</p>
       </aside>
 

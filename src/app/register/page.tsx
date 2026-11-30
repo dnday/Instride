@@ -8,6 +8,8 @@ import { AUTH_ERROR_MESSAGES, isExistingUserSignUp, mapSignUpError } from "@/lib
 import { type FieldErrors, validateRegister } from "@/lib/authValidation";
 import { destinationForRole } from "@/lib/constants";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import { PageEnter } from "@/components/Motion";
+import { toast } from "@/components/Toast";
 import { WarmGlow } from "@/components/WarmGlow";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
@@ -65,12 +67,15 @@ export default function RegisterPage() {
       if (signUpError) {
         const mapped = mapSignUpError(signUpError);
         setFormError(mapped.message);
+        toast.error(mapped.message);
         return;
       }
 
       const user = data.user;
       if (!user) {
-        setFormError("Registrasi tidak dapat diselesaikan.");
+        const msg = "Registrasi tidak dapat diselesaikan. Silakan coba lagi.";
+        setFormError(msg);
+        toast.error(msg);
         return;
       }
 
@@ -78,21 +83,25 @@ export default function RegisterPage() {
       if (isExistingUserSignUp(user)) {
         // Konfirmasi email aktif: Supabase tidak mengembalikan error untuk email terdaftar
         setFormError(AUTH_ERROR_MESSAGES.emailInUse);
+        toast.error(AUTH_ERROR_MESSAGES.emailInUse);
       } else if (data.session) {
         const { data: me } = await supabase
           .from("users")
           .select("role")
           .eq("user_id", user.id)
           .single();
+        toast.success("Akun berhasil dibuat.");
         router.push(destinationForRole((me?.role as string | null) ?? null));
       } else {
         // Email confirmation required
-        setNotice(
-          "Registrasi berhasil! Silakan cek email untuk konfirmasi, kemudian masuk melalui halaman login."
-        );
+        const msg = "Registrasi berhasil! Silakan cek email untuk konfirmasi, kemudian masuk melalui halaman login.";
+        setNotice(msg);
+        toast.success(msg);
       }
     } catch {
-      setFormError("Terjadi kesalahan. Silakan coba lagi.");
+      const msg = "Gagal mendaftar. Periksa koneksi internet lalu coba lagi.";
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -101,8 +110,8 @@ export default function RegisterPage() {
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-surface flex flex-col items-center justify-center px-4 py-10">
       <WarmGlow leftTop="20%" rightTop="70%" />
-      <Link href="/"className="mb-6 inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
-      <div className="w-full max-w-md card sm:p-8">
+      <Link href="/" className="mb-6 inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
+      <PageEnter className="w-full max-w-md card sm:p-8">
         <h1 className="font-serif text-3xl font-semibold text-center text-ink mb-6">
           Buat Akun Instride
         </h1>
@@ -120,7 +129,7 @@ export default function RegisterPage() {
         )}
 
         {formError && (
-          <div className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">
+          <div className="mb-4 rounded-xl bg-negative-tint p-3 text-sm text-negative" role="alert">
             {formError}
           </div>
         )}
@@ -134,7 +143,7 @@ export default function RegisterPage() {
                 setConsent(e.target.checked);
                 if (e.target.checked) setConsentError(null);
               }}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-[#2A7470]"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700"
               aria-invalid={consentError ? "true" : undefined}
               aria-describedby={consentError ? "consent-error" : undefined}
             />
@@ -148,7 +157,7 @@ export default function RegisterPage() {
             </span>
           </label>
           {consentError && (
-            <p id="consent-error" className="mt-2 text-xs text-red-600" role="alert">
+            <p id="consent-error" className="mt-2 text-xs text-negative" role="alert">
               {consentError}
             </p>
           )}
@@ -178,12 +187,12 @@ export default function RegisterPage() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className={`field mt-1 ${fieldErrors.name ? "border-red-500" : ""}`}
+              className={`field mt-1 ${fieldErrors.name ? "border-negative" : ""}`}
               aria-invalid={fieldErrors.name ? "true" : undefined}
               aria-describedby={fieldErrors.name ? "name-error" : undefined}
             />
             {fieldErrors.name && (
-              <p id="name-error" className="mt-1 text-xs text-red-600" role="alert">
+              <p id="name-error" className="mt-1 text-xs text-negative" role="alert">
                 {fieldErrors.name}
               </p>
             )}
@@ -199,12 +208,12 @@ export default function RegisterPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={`field mt-1 ${fieldErrors.email ? "border-red-500" : ""}`}
+              className={`field mt-1 ${fieldErrors.email ? "border-negative" : ""}`}
               aria-invalid={fieldErrors.email ? "true" : undefined}
               aria-describedby={fieldErrors.email ? "email-error" : undefined}
             />
             {fieldErrors.email && (
-              <p id="email-error" className="mt-1 text-xs text-red-600" role="alert">
+              <p id="email-error" className="mt-1 text-xs text-negative" role="alert">
                 {fieldErrors.email}
               </p>
             )}
@@ -220,12 +229,12 @@ export default function RegisterPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={`field mt-1 ${fieldErrors.password ? "border-red-500" : ""}`}
+              className={`field mt-1 ${fieldErrors.password ? "border-negative" : ""}`}
               aria-invalid={fieldErrors.password ? "true" : undefined}
               aria-describedby={fieldErrors.password ? "password-error" : undefined}
             />
             {fieldErrors.password && (
-              <p id="password-error" className="mt-1 text-xs text-red-600" role="alert">
+              <p id="password-error" className="mt-1 text-xs text-negative" role="alert">
                 {fieldErrors.password}
               </p>
             )}
@@ -246,7 +255,7 @@ export default function RegisterPage() {
             Masuk
           </Link>
         </p>
-      </div>
+      </PageEnter>
     </div>
   );
 }

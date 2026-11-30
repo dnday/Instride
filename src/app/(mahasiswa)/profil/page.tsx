@@ -4,15 +4,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
-import { ErrorNote, Loading, type Session, StudentPage, useStudent } from "@/components/StudentShell";
+import { ErrorNote, type Session, StudentPage, useStudent } from "@/components/StudentShell";
+import { ProfileSkeleton } from "@/components/Skeleton";
+import { toast } from "@/components/Toast";
 import { WarmGlow } from "@/components/WarmGlow";
 import { MESSAGES, NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/authValidation";
 import { clearProfileCache } from "@/lib/session";
+import { readTheme, saveTheme, type Theme } from "@/lib/theme";
 
 type Note = { ok: boolean; text: string } | null;
 
-// Tombol simpan nonaktif tampil abu-abu dengan teks terbaca (kontras >= 4.5:1), tidak pudar
-const SAVE_BTN = "btn disabled:bg-gray-200 disabled:text-muted disabled:opacity-100 disabled:hover:bg-gray-200";
+const THEME_OPTIONS: { value: Theme; label: string }[] = [
+  { value: "light", label: "Terang" },
+  { value: "dark", label: "Gelap" },
+  { value: "system", label: "Ikut sistem" },
+];
+
+// Tombol simpan nonaktif tampil meredup dengan teks terbaca (kontras >= 4.5:1), tidak pudar
+const SAVE_BTN = "btn disabled:bg-brand-100 disabled:text-muted disabled:opacity-100 disabled:hover:bg-brand-100";
 
 export default function ProfilPage() {
   const auth = useStudent();
@@ -21,7 +30,7 @@ export default function ProfilPage() {
       <WarmGlow leftTop="30%" rightTop="70%" />
       <StudentPage title="Profil & Pengaturan" intro="Kelola data akun dan preferensimu.">
         {auth.status === "error" && <ErrorNote message={auth.message} />}
-        {auth.status === "loading" && <Loading />}
+        {auth.status === "loading" && <ProfileSkeleton />}
         {auth.status === "ready" && <Settings supabase={auth.supabase} user={auth.user} />}
       </StudentPage>
     </div>
@@ -36,8 +45,17 @@ function Settings({ supabase, user }: Session) {
   const [confirm, setConfirm] = useState("");
   const [passNote, setPassNote] = useState<Note>(null);
   const [reminder, setReminder] = useState<boolean>(user.user_metadata?.daily_reminder === true);
-  const [reminderNote, setReminderNote] = useState<Note>(null);
+  const [theme, setTheme] = useState<Theme>("system");
   const [busy, setBusy] = useState<"name" | "pass" | "reminder" | null>(null);
+
+  useEffect(() => {
+    setTheme(readTheme());
+  }, []);
+
+  function chooseTheme(next: Theme) {
+    setTheme(next);
+    saveTheme(next);
+  }
 
   useEffect(() => {
     supabase.from("users").select("name").eq("user_id", user.id).single().then(({ data }) => {
@@ -48,6 +66,7 @@ function Settings({ supabase, user }: Session) {
 
   async function saveName(e: FormEvent) {
     e.preventDefault();
+    setNameNote(null);
     const value = name.trim();
     if (!value) return setNameNote({ ok: false, text: MESSAGES.nameRequired });
     if (value.length > NAME_MAX_LENGTH) return setNameNote({ ok: false, text: MESSAGES.nameTooLong });
@@ -55,24 +74,31 @@ function Settings({ supabase, user }: Session) {
     // Hanya kolom name yang boleh diubah user (email & role dijaga trigger database)
     const { error } = await supabase.from("users").update({ name: value }).eq("user_id", user.id);
     setBusy(null);
-    if (error) return setNameNote({ ok: false, text: "Nama gagal disimpan. Coba lagi." });
+    if (error) {
+      toast.error("Nama gagal disimpan. Periksa koneksi lalu coba lagi.");
+      return;
+    }
     clearProfileCache(); // sapaan di halaman Catatan memakai nama baru
     setSavedName(value);
     setName(value);
-    setNameNote({ ok: true, text: "Nama tersimpan." });
+    toast.success("Nama tersimpan.");
   }
 
   async function savePassword(e: FormEvent) {
     e.preventDefault();
+    setPassNote(null);
     if (password.length < PASSWORD_MIN_LENGTH) return setPassNote({ ok: false, text: MESSAGES.passwordTooShort });
     if (password !== confirm) return setPassNote({ ok: false, text: "Konfirmasi password tidak sama" });
     setBusy("pass");
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(null);
-    if (error) return setPassNote({ ok: false, text: "Password gagal diubah. Coba masuk ulang lalu ulangi." });
+    if (error) {
+      toast.error("Password gagal diubah. Coba masuk ulang lalu ulangi.");
+      return;
+    }
     setPassword("");
     setConfirm("");
-    setPassNote({ ok: true, text: "Password berhasil diubah." });
+    toast.success("Password berhasil diubah.");
   }
 
   async function toggleReminder() {
@@ -84,9 +110,10 @@ function Settings({ supabase, user }: Session) {
     setBusy(null);
     if (error) {
       setReminder(!next);
-      return setReminderNote({ ok: false, text: "Preferensi gagal disimpan." });
+      toast.error("Preferensi pengingat gagal disimpan. Coba lagi.");
+      return;
     }
-    setReminderNote({ ok: true, text: next ? "Pengingat harian aktif." : "Pengingat harian nonaktif." });
+    toast.success(next ? "Pengingat harian aktif." : "Pengingat harian nonaktif.");
   }
 
   return (
@@ -133,19 +160,36 @@ function Settings({ supabase, user }: Session) {
           </button>
         </form>
 
-        <section className="card">
+        <section className="card space-y-4">
           <h2 className="font-semibold text-ink">Preferensi</h2>
-          <div className="mt-3 flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <span id="theme-label" className="text-sm text-ink">Tema tampilan</span>
+            <div role="radiogroup" aria-labelledby="theme-label"
+              className="inline-flex rounded-full border border-brand-100 bg-surface p-1">
+              {THEME_OPTIONS.map((opt) => {
+                const active = theme === opt.value;
+                return (
+                  <button key={opt.value} type="button" role="radio" aria-checked={active}
+                    onClick={() => chooseTheme(opt.value)}
+                    className={`min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ${
+                      active ? "bg-brand-700 text-on-brand" : "text-muted hover:text-ink"
+                    }`}>
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-4">
             <span id="reminder-label" className="text-sm text-ink">Pengingat harian untuk mencatat mood</span>
             <button type="button" role="switch" aria-checked={reminder} aria-labelledby="reminder-label"
               disabled={busy === "reminder"} onClick={toggleReminder}
               className="grid h-11 w-14 shrink-0 place-items-center disabled:opacity-60">
-              <span className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors ${reminder ? "bg-brand-700" : "bg-gray-300"}`}>
-                <span className={`h-6 w-6 rounded-full bg-white transition-transform motion-reduce:transition-none ${reminder ? "translate-x-5" : ""}`} />
+              <span className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors ${reminder ? "bg-brand-700" : "bg-neutral/40"}`}>
+                <span className={`h-6 w-6 rounded-full bg-surface-raised transition-transform motion-reduce:transition-none ${reminder ? "translate-x-5" : ""}`} />
               </span>
             </button>
           </div>
-          <FormNote id="reminder-note" note={reminderNote} />
         </section>
 
         <DataSection supabase={supabase} user={user} />
@@ -159,11 +203,9 @@ function DataSection({ supabase, user }: Session) {
   const router = useRouter();
   const [confirming, setConfirming] = useState<"entries" | "account" | null>(null);
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<Note>(null);
 
   async function run() {
     setBusy(true);
-    setNote(null);
     try {
       if (confirming === "entries") {
         // RLS hanya mengizinkan menghapus baris milik sendiri; sentimen ikut terhapus (ON DELETE CASCADE)
@@ -172,18 +214,19 @@ function DataSection({ supabase, user }: Session) {
           supabase.from("journals").delete().eq("user_id", user.id),
         ]);
         if (m.error || j.error) throw new Error();
-        setNote({ ok: true, text: "Semua mood dan jurnalmu sudah dihapus." });
+        toast.success("Semua mood dan jurnalmu sudah dihapus.");
       } else {
         const { error } = await supabase.functions.invoke("delete-account", { body: {} });
         if (error) throw error;
         clearProfileCache();
         await supabase.auth.signOut();
+        toast.success("Akunmu sudah dihapus.");
         router.replace("/");
         return;
       }
       setConfirming(null);
     } catch {
-      setNote({ ok: false, text: "Penghapusan gagal. Periksa koneksi lalu coba lagi." });
+      toast.error("Penghapusan gagal. Periksa koneksi lalu coba lagi.");
     } finally {
       setBusy(false);
     }
@@ -197,7 +240,7 @@ function DataSection({ supabase, user }: Session) {
         <Link href="/privasi" className="font-semibold text-brand-700 underline">Kebijakan Privasi</Link>.
       </p>
       {confirming ? (
-        <div role="alert" className="mt-4 rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-ink">
+        <div role="alert" className="mt-4 rounded-xl border border-negative/30 bg-negative-tint p-4 text-sm text-ink">
           <p className="font-semibold">
             {confirming === "entries"
               ? "Hapus semua mood, jurnal, dan hasil analisisnya?"
@@ -223,7 +266,6 @@ function DataSection({ supabase, user }: Session) {
           </button>
         </div>
       )}
-      <FormNote id="data-note" note={note} />
     </section>
   );
 }
@@ -231,7 +273,7 @@ function DataSection({ supabase, user }: Session) {
 function FormNote({ id, note }: { id: string; note: Note }) {
   if (!note) return null;
   return (
-    <p id={id} role={note.ok ? "status" : "alert"} className={`text-sm ${note.ok ? "text-brand-700" : "text-red-600"}`}>
+    <p id={id} role={note.ok ? "status" : "alert"} className={`text-sm ${note.ok ? "text-brand-700" : "text-negative"}`}>
       {note.text}
     </p>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { domMax, LazyMotion, MotionConfig } from "framer-motion";
+import { domMax, LazyMotion, m, MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
 
 /**
@@ -23,3 +23,23 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 export const springSoft = { type: "spring", stiffness: 380, damping: 32, mass: 0.8 } as const;
 /** Kedatangan elemen: kurva ease-out yang sama dengan token CSS --ease-out. */
 export const enterEase = [0.16, 1, 0.3, 1] as const;
+
+/** Micro-interaction tekan tombol (0.96, 150ms ease-out = --dur-press). */
+export const pressMotion = {
+  whileTap: { scale: 0.96 },
+  transition: { duration: 0.15, ease: enterEase },
+} as const;
+
+/** Masuk halaman halus; MotionConfig reducedMotion="user" otomatis menyisakan opacity saat reduce motion. */
+export function PageEnter({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <m.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: enterEase }}
+      className={className}
+    >
+      {children}
+    </m.div>
+  );
+}

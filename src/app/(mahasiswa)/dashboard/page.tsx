@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { currentUser, loadProfile } from "@/lib/session";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 import DailyEntryForm from "./DailyEntryForm";
-import { Loading } from "@/components/StudentShell";
+import { DashboardSkeleton } from "@/components/Skeleton";
 
 const today = () => new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
 function greeting(hour = new Date().getHours()) {
@@ -85,14 +85,14 @@ export default function DashboardPage() {
           </h1>
         </div>
 
-        {state.status === "loading" && <Loading />}
+        {state.status === "loading" && <DashboardSkeleton />}
         {state.status === "configError" && (
-          <p className="text-red-600" role="alert">{state.message}</p>
+          <p className="text-negative" role="alert">{state.message}</p>
         )}
         {state.status === "ready" && (
           <>
             {state.warning && (
-              <p className="rounded-xl bg-yellow-50 p-3 text-sm text-yellow-800" role="status">
+              <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-ink" role="status">
                 {state.warning}
               </p>
             )}

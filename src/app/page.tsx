@@ -1,22 +1,10 @@
 import Link from "next/link";
 
+import { Icon } from "@/components/Icon";
 import { HeroBackdrop, Parallax } from "@/components/Parallax";
 
 const campusSees = ["Rata-rata mood mingguan seluruh kampus", "Persentase sentimen positif, netral, dan negatif", "Jumlah mahasiswa aktif per minggu"];
 const campusNeverSees = ["Nama, email, atau identitasmu", "Isi jurnal pribadimu", "Data minggu dengan kurang dari 10 mahasiswa"];
-
-const CHECK = "M5 12l5 5L20 7";
-const CROSS = "M6 6l12 12M18 6 6 18";
-const PHONE = "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z";
-
-function Icon({ d, className = "" }: { d: string; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  );
-}
 
 /** Pemilih mood seperti di aplikasi: lingkaran 1–5, satu terpilih. */
 function MoodRow({ active, small = false }: { active: number; small?: boolean }) {
@@ -25,7 +13,7 @@ function MoodRow({ active, small = false }: { active: number; small?: boolean })
       {[1, 2, 3, 4, 5].map((v) => (
         <span key={v}
           className={`grid place-items-center rounded-full border font-semibold ${small ? "h-9 w-9 text-sm" : "h-10 w-10 sm:h-12 sm:w-12"} ${
-            v === active ? "border-brand-700 bg-brand-700 text-white" : "border-brand-100 bg-white text-ink"
+            v === active ? "border-brand-700 bg-brand-700 text-on-brand" : "border-brand-100 bg-surface-raised text-ink"
           }`}>
           {v}
         </span>
@@ -37,7 +25,7 @@ function MoodRow({ active, small = false }: { active: number; small?: boolean })
 function Sparkline({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 200 50" preserveAspectRatio="none" className={className} aria-hidden="true">
-      <polyline fill="none" stroke="#2A7470" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
+      <polyline fill="none" stroke="rgb(var(--brand-700))" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
         strokeLinejoin="round" points="0,35 33,30 66,38 100,22 133,26 166,14 200,18" />
     </svg>
   );
@@ -82,7 +70,7 @@ const steps = [
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">Sentimen kampus minggu ini</p>
         <div className="mt-4 flex h-4 overflow-hidden rounded-full">
           <span className="w-[58%] bg-brand-700" />
-          <span className="w-[27%] bg-[#9AA5A2]" />
+          <span className="w-[27%] bg-neutral" />
           <span className="w-[15%] bg-negative" />
         </div>
         <div className="mt-3 flex justify-between text-xs font-medium text-ink">
@@ -95,8 +83,8 @@ const steps = [
 
 const riwayat = [
   { day: "Kamis, 12 November", mood: 4, sentiment: "Positif", w: "80%", cls: "border-brand-100 bg-brand-50 text-brand-900" },
-  { day: "Rabu, 11 November", mood: 3, sentiment: "Netral", w: "55%", cls: "border-gray-200 bg-gray-50 text-gray-700" },
-  { day: "Selasa, 10 November", mood: 2, sentiment: "Negatif", w: "70%", cls: "border-orange-100 bg-orange-50 text-negative" },
+  { day: "Rabu, 11 November", mood: 3, sentiment: "Netral", w: "55%", cls: "border-brand-100 bg-surface text-muted" },
+  { day: "Selasa, 10 November", mood: 2, sentiment: "Negatif", w: "70%", cls: "border-negative/30 bg-negative-tint text-negative" },
 ];
 
 // Satu bagian per layar (hero = layar dikurangi nav 4rem); di ponsel bagian boleh tumbuh mengikuti isi.
@@ -106,7 +94,7 @@ export default function Home() {
   return (
     <>
       <header className="nav sticky top-0 z-40 h-16 bg-surface/95 backdrop-blur border-b border-brand-100">
-        <a href="#konten" className="skip-link sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-white px-4 py-2 rounded-md">
+        <a href="#konten" className="skip-link sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-surface-raised px-4 py-2 rounded-md">
           Lewati ke konten
         </a>
         <div className="wrap flex items-center justify-between h-full">
@@ -143,7 +131,7 @@ export default function Home() {
             {/* Tampilan aplikasi yang sebenarnya: form mood + tren */}
             <Parallax speed={-0.35} className="min-w-0 lg:col-span-6">
             <div role="img" data-ui aria-label="Tampilan aplikasi Instride: form mood harian dengan mood 4 terpilih dan grafik tren mood 7 hari"
-              className="bg-white/90 backdrop-blur rounded-3xl border border-brand-100 shadow-xl shadow-brand-900/10 p-5 sm:p-8">
+              className="bg-surface-raised/90 backdrop-blur rounded-3xl border border-brand-100 shadow-xl shadow-brand-900/10 p-5 sm:p-8">
               <p className="text-sm font-medium text-muted">Hari ini</p>
               <p className="mt-1 font-serif text-2xl text-ink">Bagaimana perasaanmu hari ini?</p>
               <div className="mt-6"><MoodRow active={4} /></div>
@@ -155,7 +143,7 @@ export default function Home() {
                 <Sparkline className="mt-3 h-16 w-full" />
               </div>
               <p className="mt-5 flex items-center gap-2 text-sm font-medium text-ink">
-                <Icon d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4" className="w-5 h-5 text-brand-700" />
+                <Icon name="shieldCheck" className="w-5 h-5 text-brand-700" />
                 Jurnalmu hanya untukmu
               </p>
             </div>
@@ -164,7 +152,7 @@ export default function Home() {
         </section>
 
         {/* Cara kerja */}
-        <section id="cara-kerja" className={`${SCREEN} scroll-mt-16 bg-white border-y border-brand-100`}>
+        <section id="cara-kerja" className={`${SCREEN} scroll-mt-16 bg-surface-raised border-y border-brand-100`}>
           <div className="wrap">
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">Cara kerja Instride</h2>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink">
@@ -173,11 +161,11 @@ export default function Home() {
             <ol className="mt-10 grid gap-6 md:grid-cols-3">
               {steps.map((s, i) => (
                 <li key={s.title} className="flex flex-col rounded-2xl border border-brand-100 bg-surface p-5">
-                  <div role="img" data-ui aria-label={s.label} className="rounded-xl border border-brand-100 bg-white p-4 h-40">
+                  <div role="img" data-ui aria-label={s.label} className="rounded-xl border border-brand-100 bg-surface-raised p-4 h-40">
                     {s.ui}
                   </div>
                   <h3 className="mt-5 flex items-center gap-3 text-lg font-semibold text-ink">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-700 text-sm text-white">{i + 1}</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-700 text-sm text-on-brand">{i + 1}</span>
                     {s.title}
                   </h3>
                   <p className="mt-2 leading-relaxed text-ink">{s.desc}</p>
@@ -188,7 +176,7 @@ export default function Home() {
         </section>
 
         {/* Privasi: pita gelap */}
-        <section id="privasi" className={`${SCREEN} scroll-mt-16 bg-brand-900 text-white`}>
+        <section id="privasi" className={`${SCREEN} scroll-mt-16 bg-band text-white`}>
           <div className="wrap">
             <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12 items-start">
               <div className="min-w-0 lg:col-span-6">
@@ -203,20 +191,20 @@ export default function Home() {
                 aria-label="Diagram: jurnal pribadi banyak mahasiswa digabung menjadi statistik anonim sebelum sampai ke unit konseling">
                 {[20, 65, 110].map((y) => (
                   <g key={y}>
-                    <rect x="2" y={y} width="120" height="34" rx="10" fill="#2A7470" />
-                    <rect x="16" y={y + 14} width="70" height="6" rx="3" fill="#CFE9E6" />
-                    <path d={`M122 ${y + 17} C170 ${y + 17} 170 82 215 82`} fill="none" stroke="#4FA7A1" strokeWidth="2" />
+                    <rect x="2" y={y} width="120" height="34" rx="10" fill="rgb(var(--brand-700))" />
+                    <rect x="16" y={y + 14} width="70" height="6" rx="3" fill="rgb(var(--brand-100))" />
+                    <path d={`M122 ${y + 17} C170 ${y + 17} 170 82 215 82`} fill="none" stroke="rgb(var(--brand-500))" strokeWidth="2" />
                   </g>
                 ))}
-                <rect x="215" y="52" width="130" height="60" rx="14" fill="#F8FAFA" />
-                <text x="280" y="78" textAnchor="middle" fontSize="13" fontWeight="600" fill="#1F4E4B">Agregat anonim</text>
-                <text x="280" y="97" textAnchor="middle" fontSize="12" fill="#1F4E4B">min. 10 mahasiswa</text>
-                <path d="M345 82 H395" fill="none" stroke="#4FA7A1" strokeWidth="2" />
-                <rect x="395" y="52" width="122" height="60" rx="14" fill="#2A7470" />
-                <rect x="412" y="88" width="14" height="12" rx="2" fill="#CFE9E6" />
-                <rect x="432" y="76" width="14" height="24" rx="2" fill="#CFE9E6" />
-                <rect x="452" y="66" width="14" height="34" rx="2" fill="#CFE9E6" />
-                <rect x="472" y="80" width="14" height="20" rx="2" fill="#CFE9E6" />
+                <rect x="215" y="52" width="130" height="60" rx="14" fill="rgb(var(--surface))" />
+                <text x="280" y="78" textAnchor="middle" fontSize="13" fontWeight="600" fill="rgb(var(--brand-900))">Agregat anonim</text>
+                <text x="280" y="97" textAnchor="middle" fontSize="12" fill="rgb(var(--brand-900))">min. 10 mahasiswa</text>
+                <path d="M345 82 H395" fill="none" stroke="rgb(var(--brand-500))" strokeWidth="2" />
+                <rect x="395" y="52" width="122" height="60" rx="14" fill="rgb(var(--brand-700))" />
+                <rect x="412" y="88" width="14" height="12" rx="2" fill="rgb(var(--brand-100))" />
+                <rect x="432" y="76" width="14" height="24" rx="2" fill="rgb(var(--brand-100))" />
+                <rect x="452" y="66" width="14" height="34" rx="2" fill="rgb(var(--brand-100))" />
+                <rect x="472" y="80" width="14" height="20" rx="2" fill="rgb(var(--brand-100))" />
               </svg>
             </div>
             <div className="mt-14 grid gap-x-6 gap-y-8 md:grid-cols-2">
@@ -224,7 +212,7 @@ export default function Home() {
                 <h3 className="text-lg font-semibold">Data yang dilihat unit konseling</h3>
                 <ul className="mt-4 space-y-3">
                   {campusSees.map((t) => (
-                    <li key={t} className="flex gap-3"><Icon d={CHECK} className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
+                    <li key={t} className="flex gap-3"><Icon name="check" className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
                   ))}
                 </ul>
               </div>
@@ -232,7 +220,7 @@ export default function Home() {
                 <h3 className="text-lg font-semibold">Data yang tidak pernah dilihat</h3>
                 <ul className="mt-4 space-y-3">
                   {campusNeverSees.map((t) => (
-                    <li key={t} className="flex gap-3"><Icon d={CROSS} className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
+                    <li key={t} className="flex gap-3"><Icon name="cross" className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
                   ))}
                 </ul>
               </div>
@@ -254,7 +242,7 @@ export default function Home() {
                 <div className="mt-8"><Link href="/register" className="btn">Mulai Sekarang</Link></div>
               </div>
               <div role="img" data-ui aria-label="Tampilan riwayat jurnal Instride: tiga catatan harian dengan mood dan label sentimen"
-                className="min-w-0 lg:col-span-6 rounded-3xl border border-brand-100 bg-white p-5 sm:p-8 divide-y divide-brand-100">
+                className="min-w-0 lg:col-span-6 rounded-3xl border border-brand-100 bg-surface-raised p-5 sm:p-8 divide-y divide-brand-100">
                 {riwayat.map((r) => (
                   <div key={r.day} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-brand-700 font-semibold text-brand-900">{r.mood}</span>
@@ -276,7 +264,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-                <a href="tel:119" className="btn-ghost"><Icon d={PHONE} className="w-4 h-4" />Telepon 119 ext. 8</a>
+                <a href="tel:119" className="btn-ghost"><Icon name="phone" className="w-4 h-4" />Telepon 119 ext. 8</a>
                 <a href="https://healing119.id" target="_blank" rel="noopener noreferrer" className="btn-ghost">Buka healing119.id</a>
               </div>
             </div>

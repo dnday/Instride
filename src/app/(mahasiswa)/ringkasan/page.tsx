@@ -7,17 +7,19 @@ import dynamic from "next/dynamic";
 import { m } from "framer-motion";
 
 import { CardTitle, Icon, type IconName } from "@/components/Icon";
+import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
 import { enterEase } from "@/components/Motion";
-import { ErrorNote, Loading, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
+import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
+import { Skeleton, SummarySkeleton } from "@/components/Skeleton";
 import { WarmGlow } from "@/components/WarmGlow";
 import { bestWeekday, type DayEntry, mergeEntries, monthGrid, streak, trendSeries, weekDelta, weeklySummary } from "@/lib/history";
-import { MOOD_COLORS, MOOD_LABELS, moodColor } from "@/lib/mood";
+import { MOOD_LABELS } from "@/lib/mood";
 
 // Recharts (~100 KB) dimuat setelah halaman tampil, supaya ringkasan & kalender tidak menunggu grafik
 const MoodTrendChart = dynamic(() => import("@/components/MoodTrendChart"), {
   ssr: false,
-  loading: () => <div className="h-full animate-pulse rounded-xl bg-surface motion-reduce:animate-none" aria-hidden="true" />,
+  loading: () => <Skeleton className="h-full w-full" />,
 });
 
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
@@ -55,9 +57,10 @@ export default function PersonalDashboard() {
       {auth.status === "error" && <ErrorNote message={auth.message} />}
       {error && <ErrorNote message={error} />}
       {!entries || !summary || !series || !cells ? (
-        auth.status !== "error" && <Loading />
+        auth.status !== "error" && <SummarySkeleton />
       ) : entries.length === 0 ? (
         <div className="card text-center">
+          <Illustration name="empty-summary" className="mx-auto mb-3 h-28 w-40" />
           <h2 className="font-serif text-xl font-semibold text-ink">Belum ada catatan</h2>
           <p className="mt-2 text-muted">Catat mood pertamamu; kalender dan tren akan terisi dari sana.</p>
           <Link href="/dashboard" className="btn mt-5">Tulis catatan hari ini</Link>
@@ -69,10 +72,10 @@ export default function PersonalDashboard() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: enterEase }}
-            className="rounded-2xl border border-brand-100 bg-white p-6 sm:p-8"
+            className="rounded-2xl border border-brand-100 bg-surface-raised p-6 sm:p-8"
           >
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-              {summary.averageMood != null && (
+              {summary.averageMood != null ? (
                 <m.div
                   className="shrink-0"
                   animate={{ y: [0, -6, 0] }}
@@ -80,6 +83,8 @@ export default function PersonalDashboard() {
                 >
                   <MoodFace value={summary.averageMood} className="h-20 w-20 drop-shadow-sm" />
                 </m.div>
+              ) : (
+                <Illustration name="empty-summary" className="h-20 w-28 shrink-0" />
               )}
               <p className="max-w-[56ch] font-serif text-2xl leading-snug text-ink text-pretty">
                 {summary.averageMood != null ? (
@@ -102,7 +107,7 @@ export default function PersonalDashboard() {
 
           {/* Wawasan: dihitung dari datamu sendiri */}
           {(best || delta != null) && (
-            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-white sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-surface-raised sm:grid-cols-2 sm:divide-x sm:divide-y-0">
               {best && (
                 <Insight icon="sun" title="Hari terbaikmu" delay={0.08}>
                   Dalam 30 hari terakhir, mood-mu paling baik di hari <strong>{best.name}</strong> (rata-rata{" "}
@@ -134,11 +139,11 @@ export default function PersonalDashboard() {
                 <div className="flex gap-1">
                   <button type="button" onClick={() => shiftMonth(-1)} aria-label="Bulan sebelumnya"
                     className="grid h-11 w-11 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-brand-50">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg>
+                    <Icon name="chevronLeft" className="h-5 w-5" />
                   </button>
                   <button type="button" onClick={() => shiftMonth(1)} disabled={thisMonth} aria-label="Bulan berikutnya"
                     className="grid h-11 w-11 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-brand-50 disabled:opacity-30">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>
+                    <Icon name="chevronRight" className="h-5 w-5" />
                   </button>
                 </div>
               </div>
@@ -156,7 +161,13 @@ export default function PersonalDashboard() {
                       style={{
                         ["--i" as string]: i,
                         ...(c.mood != null
-                          ? { background: moodColor(c.mood).tint, boxShadow: `inset 0 0 0 2px ${moodColor(c.mood).fill}` }
+                          ? (() => {
+                              const m = Math.min(5, Math.max(1, Math.round(c.mood)));
+                              return {
+                                background: `rgb(var(--mood-${m}-tint))`,
+                                boxShadow: `inset 0 0 0 2px rgb(var(--mood-${m}))`,
+                              };
+                            })()
                           : {}),
                       }}
                       className={`cell-in tnum flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-semibold leading-tight ${
@@ -173,7 +184,7 @@ export default function PersonalDashboard() {
               <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink" aria-label="Keterangan warna">
                 {[1, 2, 3, 4, 5].map((v) => (
                   <li key={v} className="flex items-center gap-1.5">
-                    <span aria-hidden="true" className="h-3 w-3 rounded" style={{ background: MOOD_COLORS[v].fill }} />
+                    <span aria-hidden="true" className="h-3 w-3 rounded" style={{ background: `rgb(var(--mood-${v}))` }} />
                     <span className="tnum font-semibold">{v}</span>
                     {MOOD_LABELS[v]}
                   </li>
@@ -197,7 +208,12 @@ export default function PersonalDashboard() {
                           className="bar-grow h-full rounded-full"
                           style={{
                             width: `${(c.count / total) * 100}%`,
-                            background: c.sentiment === "Positif" ? "#2A7470" : c.sentiment === "Netral" ? "#9AA5A2" : "#B4533A",
+                            background:
+                              c.sentiment === "Positif"
+                                ? "rgb(var(--brand-700))"
+                                : c.sentiment === "Netral"
+                                  ? "rgb(var(--neutral))"
+                                  : "rgb(var(--negative))",
                           }}
                         />
                       </div>
@@ -217,7 +233,7 @@ export default function PersonalDashboard() {
               <div role="group" aria-label="Rentang grafik" className="flex gap-1 rounded-full bg-surface p-1">
                 {([7, 30] as const).map((r) => (
                   <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}
-                    className={`min-h-11 rounded-full px-4 text-sm font-medium transition-colors duration-150 ${range === r ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
+                    className={`min-h-11 rounded-full px-4 text-sm font-medium transition-colors duration-150 ${range === r ? "bg-surface-raised text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
                     {r} hari
                   </button>
                 ))}
@@ -238,7 +254,7 @@ export default function PersonalDashboard() {
 function Chip({ icon, tone = "plain", children }: { icon: IconName; tone?: "plain" | "warm"; children: React.ReactNode }) {
   return (
     <li className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium ${
-      tone === "warm" ? "bg-brand-50 text-brand-900 ring-1 ring-brand-100" : "bg-white/80 text-ink ring-1 ring-brand-100"
+      tone === "warm" ? "bg-brand-50 text-brand-900 ring-1 ring-brand-100" : "bg-surface-raised/80 text-ink ring-1 ring-brand-100"
     }`}>
       <Icon name={icon} className="h-4 w-4" />
       <span className="tnum">{children}</span>

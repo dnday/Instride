@@ -4,9 +4,12 @@ import { AnimatePresence, m } from "framer-motion";
 import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
-import { ErrorNote, Loading, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
+import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
+import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
 import { enterEase, springSoft } from "@/components/Motion";
+import { HistorySkeleton } from "@/components/Skeleton";
+import { toast } from "@/components/Toast";
 import { type DayEntry, filterEntries, type HistoryFilter, mergeEntries, SENTIMENTS } from "@/lib/history";
 import { MOOD_LABELS } from "@/lib/mood";
 
@@ -21,20 +24,22 @@ export default function RiwayatPage() {
   const [filter, setFilter] = useState<HistoryFilter>({});
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   /** Hapus satu jurnal (hasil sentimennya ikut terhapus lewat ON DELETE CASCADE). RLS: hanya milik sendiri. */
   async function removeJournal(id: number) {
     if (auth.status !== "ready") return;
     setDeleting(true);
-    setDeleteError(null);
     const { error: err } = await auth.supabase.from("journals").delete().eq("journal_id", id);
     setDeleting(false);
-    if (err) return setDeleteError("Jurnal gagal dihapus. Periksa koneksi lalu coba lagi.");
+    if (err) {
+      toast.error("Jurnal gagal dihapus. Periksa koneksi lalu coba lagi.");
+      return;
+    }
     setConfirmId(null);
     setEntries((list) =>
       (list ?? []).map((e) => ({ ...e, journals: e.journals.filter((j) => j.id !== id) })).filter((e) => e.mood != null || e.journals.length),
     );
+    toast.success("Jurnal berhasil dihapus.");
   }
 
   useEffect(() => {
@@ -87,19 +92,25 @@ export default function RiwayatPage() {
           <button type="button" className="btn-ghost" onClick={reset}>Reset</button>
         </div>
         {rangeInvalid && (
-          <p id="range-error" role="alert" className="sm:col-span-4 text-xs text-red-600">
+          <p id="range-error" role="alert" className="sm:col-span-4 text-xs text-negative">
             Tanggal awal harus sebelum tanggal akhir.
           </p>
         )}
       </form>
 
       {!shown ? (
-        auth.status !== "error" && <Loading />
+        auth.status !== "error" && <HistorySkeleton />
       ) : shown.length === 0 ? (
         <div className="card text-center">
+          <Illustration name={entries?.length ? "empty-filter" : "empty-journal"} className="mx-auto mb-3 h-28 w-40" />
           <h2 className="text-lg font-semibold text-ink">
             {entries?.length ? "Tidak ada catatan yang cocok dengan filter" : "Belum ada catatan"}
           </h2>
+          <p className="mt-2 text-muted max-w-md mx-auto">
+            {entries?.length
+              ? "Coba ubah rentang tanggal atau pilih semua sentimen untuk melihat catatan lainnya."
+              : "Saat kamu siap, kamu bisa mulai mencatat suasana hati atau hal kecil yang terjadi hari ini."}
+          </p>
           {entries?.length ? (
             <button type="button" className="btn-ghost mt-5" onClick={reset}>Hapus filter</button>
           ) : (
@@ -108,7 +119,6 @@ export default function RiwayatPage() {
         </div>
       ) : (
         <ul className="space-y-3">
-          {deleteError && <ErrorNote message={deleteError} />}
           <AnimatePresence initial={false}>
           {shown.map((e, i) => (
             <m.li
@@ -168,7 +178,7 @@ export default function RiwayatPage() {
                           exit={{ opacity: 0, height: 0, transition: { duration: 0.15 } }}
                           className="overflow-hidden"
                         >
-                        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 p-3 text-sm">
+                        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-negative/30 bg-negative-tint p-3 text-sm">
                           <span className="mr-auto font-medium text-ink">Hapus jurnal ini secara permanen?</span>
                           <button type="button" className="btn bg-negative hover:bg-negative" disabled={deleting} onClick={() => removeJournal(j.id)}>
                             {deleting ? "Menghapus..." : "Ya, hapus"}

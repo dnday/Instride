@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { toast } from "@/components/Toast";
 import { currentUser, loadProfile } from "@/lib/session";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 
@@ -9,7 +10,6 @@ import { getSupabaseClient } from "@/lib/supabaseClient";
 export function DemoControls() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [busy, setBusy] = useState<"seed" | "clear" | null>(null);
-  const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -20,21 +20,23 @@ export function DemoControls() {
 
   async function run(action: "seed" | "clear") {
     setBusy(action);
-    setNote(null);
     const { data, error } = await getSupabaseClient().functions.invoke("seed-demo", { body: { action } });
     setBusy(null);
-    if (error || data?.error) return setNote(`Gagal: ${data?.error ?? error?.message ?? "coba lagi"}`);
+    if (error || data?.error) {
+      toast.error(`Gagal: ${data?.error ?? error?.message ?? "periksa koneksi lalu coba lagi"}`);
+      return;
+    }
     if (action === "seed") {
-      setNote(`Data demo dibuat: ${data.students} mahasiswa, ${data.moods} mood, ${data.journals} jurnal. Memuat ulang…`);
+      toast.success(`Data demo dibuat: ${data.students} mahasiswa, ${data.moods} mood, ${data.journals} jurnal. Memuat ulang…`);
       setTimeout(() => window.location.reload(), 1200);
     } else {
-      setNote(`${data.removed} akun demo dihapus. Memuat ulang…`);
+      toast.success(`${data.removed} akun demo dihapus. Memuat ulang…`);
       setTimeout(() => window.location.reload(), 1200);
     }
   }
 
   return (
-    <section className="rounded-2xl border border-dashed border-brand-100 bg-white p-5">
+    <section className="rounded-2xl border border-dashed border-brand-100 bg-surface-raised p-5">
       <h2 className="font-semibold text-ink">Data demo (khusus admin)</h2>
       <p className="mt-1 text-sm text-muted">
         Membuat 24 mahasiswa fiktif (email @demo.instride.test) dengan mood dan jurnal 8 minggu terakhir agar dashboard
@@ -48,7 +50,6 @@ export function DemoControls() {
           {busy === "clear" ? "Menghapus…" : "Hapus data demo"}
         </button>
       </div>
-      {note && <p className="mt-3 text-sm text-ink" role="status">{note}</p>}
     </section>
   );
 }
