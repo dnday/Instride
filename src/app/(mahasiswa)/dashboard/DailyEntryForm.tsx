@@ -138,7 +138,7 @@ export default function DailyEntryForm({
         <div className="mt-6 rounded-2xl bg-surface p-5 text-left">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm font-medium text-ink">Suasana hati terpilih</span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full bg-surface-raised px-3 py-1 text-sm shadow-sm">
               <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: color.fill }} />
               <strong>{MOOD_LABELS[saved.mood]}</strong>
               <span className="tnum text-muted">(skala {saved.mood}/5)</span>
@@ -154,7 +154,7 @@ export default function DailyEntryForm({
         {needsHelp && <div className="text-left"><CrisisNotice /></div>}
 
         <div className="mt-4 flex items-start gap-3 rounded-2xl bg-brand-50/60 p-4 text-left">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-brand-700"><Icon name={tipFor().icon} className="h-5 w-5" /></span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-raised text-brand-700"><Icon name={tipFor().icon} className="h-5 w-5" /></span>
           <span>
             <span className="block font-semibold text-ink">{tipFor().title}</span>
             <span className="block text-sm leading-relaxed text-ink">{tipFor().text}</span>
@@ -185,7 +185,7 @@ export default function DailyEntryForm({
       <AnimatePresence initial={false}>
         {formError && (
           <m.p key="err" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            className="rounded-2xl bg-negative-tint px-4 py-3 text-sm text-negative" role="alert">
             {formError}
           </m.p>
         )}
@@ -231,7 +231,7 @@ export default function DailyEntryForm({
                           exit={{ scale: 0 }}
                           transition={springSoft}
                           aria-hidden="true"
-                          className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full text-white ring-2 ring-white"
+                          className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full text-white ring-2 ring-surface-raised"
                           style={{ background: color.fill }}
                         >
                           <Icon name="check" className="h-3 w-3" />
@@ -245,7 +245,7 @@ export default function DailyEntryForm({
             })}
           </div>
           {fieldErrors.mood && (
-            <p id="mood-error" className="mt-3 text-sm text-red-600" role="alert">
+            <p id="mood-error" className="mt-3 text-sm text-negative" role="alert">
               {fieldErrors.mood}
             </p>
           )}
@@ -263,7 +263,7 @@ export default function DailyEntryForm({
         <p className="mt-1 text-ink">Tuangkan beban pikiran, rasa syukur, atau apa pun yang terlintas.</p>
 
         <div className={`mt-4 rounded-2xl bg-surface ring-1 transition-shadow focus-within:ring-2 focus-within:ring-brand-700 ${
-          fieldErrors.content || over ? "ring-red-500" : "ring-brand-100"
+          fieldErrors.content || over ? "ring-negative" : "ring-brand-100"
         }`}>
           <textarea
             id="journal"
@@ -302,25 +302,25 @@ export default function DailyEntryForm({
           </div>
         </div>
         {dictation.error && (
-          <p className="mt-2 text-sm text-red-600" role="alert">{dictation.error}</p>
+          <p className="mt-2 text-sm text-negative" role="alert">{dictation.error}</p>
         )}
         <div className="mt-3 flex items-center justify-between gap-3">
           {fieldErrors.content ? (
-            <p id="journal-error" className="text-sm text-red-600" role="alert">{fieldErrors.content}</p>
+            <p id="journal-error" className="text-sm text-negative" role="alert">{fieldErrors.content}</p>
           ) : (
             <span className="flex items-center gap-2 text-sm text-muted">
               <Icon name="lock" className="h-4 w-4" />
               Hanya kamu yang bisa membaca jurnal ini
             </span>
           )}
-          <span className={`tnum text-sm ${over ? "font-semibold text-red-600" : "text-muted"}`}>
+          <span className={`tnum text-sm ${over ? "font-semibold text-negative" : "text-muted"}`}>
             {content.length}/{JOURNAL_CHAR_LIMIT}
           </span>
         </div>
       </section>
 
       <aside className="flex items-center gap-4 rounded-3xl bg-brand-50/70 px-5 py-4">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-brand-700"><Icon name="leaf" className="h-5 w-5" /></span>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-raised text-brand-700"><Icon name="leaf" className="h-5 w-5" /></span>
         <p className="font-serif text-lg italic leading-snug text-ink">“Tidak apa-apa jika hari ini belum semua hal berjalan sempurna.”</p>
       </aside>
 
