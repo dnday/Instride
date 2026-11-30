@@ -2,6 +2,7 @@
 
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 import { DemoControls } from "@/components/DemoControls";
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,9 +23,9 @@ type State =
   | { status: "ready"; stats: Stat[] };
 
 const SENTIMENT = [
-  { key: "positive_percentage", label: "Positif", color: "#2A7470" },
-  { key: "neutral_percentage", label: "Netral", color: "#9AA5A2" },
-  { key: "negative_percentage", label: "Negatif", color: "#B4533A" },
+  { key: "positive_percentage", label: "Positif", color: "rgb(var(--brand-700))" },
+  { key: "neutral_percentage", label: "Netral", color: "rgb(var(--neutral))" },
+  { key: "negative_percentage", label: "Negatif", color: "rgb(var(--negative))" },
 ] as const;
 
 const fmtWeek = (iso: string) => {
@@ -97,9 +98,7 @@ export default function CampusDashboard() {
         {state.status === "ready" && <DemoControls />}
 
         <p className="flex gap-2 text-xs text-muted">
-          <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z" />
-          </svg>
+          <Icon name="shield" className="w-4 h-4 shrink-0" />
           Data ditampilkan secara agregat &amp; anonim — tanpa identitas maupun isi jurnal mahasiswa. Periode dengan
           kurang dari 10 mahasiswa aktif tidak ditampilkan.
         </p>
@@ -233,19 +232,19 @@ function TrendChart({ stats }: { stats: Stat[] }) {
       aria-label={`Tren mood: ${points.map((s) => `${short(s.period)} ${Number(s.average_mood).toFixed(1)}`).join(", ")}`}>
       {[1, 2, 3, 4, 5].map((v) => (
         <g key={v}>
-          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#E6F2F1" />
-          <text x={L - 10} y={y(v) + 4} fontSize="11" fill="#56625F" textAnchor="end">{v}</text>
+          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="rgb(var(--brand-50))" />
+          <text x={L - 10} y={y(v) + 4} fontSize="11" fill="rgb(var(--muted))" textAnchor="end">{v}</text>
         </g>
       ))}
-      <polygon points={`${x(0)},${y(1)} ${line} ${x(points.length - 1)},${y(1)}`} fill="#4FA7A1" opacity="0.12" />
-      <polyline fill="none" stroke="#2A7470" strokeWidth="2.5" strokeLinejoin="round" points={line} />
+      <polygon points={`${x(0)},${y(1)} ${line} ${x(points.length - 1)},${y(1)}`} fill="rgb(var(--brand-500))" opacity="0.12" />
+      <polyline fill="none" stroke="rgb(var(--brand-700))" strokeWidth="2.5" strokeLinejoin="round" points={line} />
       {points.map((s, i) => (
         <g key={s.period}>
-          <circle cx={x(i)} cy={y(Number(s.average_mood))} r="4" fill="#fff" stroke="#2A7470" strokeWidth="2">
+          <circle cx={x(i)} cy={y(Number(s.average_mood))} r="4" fill="rgb(var(--surface-raised))" stroke="rgb(var(--brand-700))" strokeWidth="2">
             <title>{`${fmtWeek(s.period)}: ${Number(s.average_mood).toFixed(2)}`}</title>
           </circle>
           {i % every === 0 && (
-            <text x={x(i)} y={H - 8} fontSize="11" fill="#56625F" textAnchor="middle">{short(s.period)}</text>
+            <text x={x(i)} y={H - 8} fontSize="11" fill="rgb(var(--muted))" textAnchor="middle">{short(s.period)}</text>
           )}
         </g>
       ))}
