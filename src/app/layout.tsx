@@ -4,6 +4,7 @@ import { Fraunces } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { MotionProvider } from "@/components/Motion";
+import { Toaster } from "@/components/Toast";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const geistSans = localFont({
@@ -49,7 +50,10 @@ export default function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
         </Script>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          {children}
+          <Toaster />
+        </MotionProvider>
       </body>
     </html>
   );
