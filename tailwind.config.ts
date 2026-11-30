@@ -37,6 +37,8 @@ const config: Config = {
           DEFAULT: withAlpha("--negative"),
           tint: withAlpha("--negative-tint"),
         },
+        "on-brand": withAlpha("--on-brand"),
+        band: withAlpha("--band"),
       },
       fontFamily: {
         sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
