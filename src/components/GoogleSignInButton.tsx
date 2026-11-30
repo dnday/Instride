@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { destinationForRole, STUDENT_DESTINATION } from "@/lib/constants";
+import { toast } from "@/components/Toast";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
 /**
@@ -75,7 +76,12 @@ function GisButton({ clientId, signup }: { clientId: string; signup: boolean }) 
           callback: async ({ credential }) => {
             setError(null);
             const { data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
-            if (error) return setError("Gagal masuk dengan Google. Silakan coba lagi.");
+            if (error) {
+              const msg = "Gagal masuk dengan Google. Silakan coba lagi.";
+              setError(msg);
+              toast.error(msg);
+              return;
+            }
             // Tujuan mengikuti role, sama seperti login email
             const { data: me } = await supabase.from("users").select("role").eq("user_id", data.user?.id ?? "").maybeSingle();
             router.push(destinationForRole((me?.role as string | null) ?? null));
@@ -129,7 +135,9 @@ function RedirectButton({ label }: { label: string }) {
       // Jika berhasil, browser diarahkan ke halaman Google sehingga kode di bawah tidak berlanjut
       if (error) throw error;
     } catch (e) {
-      setError(e instanceof SupabaseConfigError ? e.message : "Gagal menghubungkan ke Google. Silakan coba lagi.");
+      const msg = e instanceof SupabaseConfigError ? e.message : "Gagal menghubungkan ke Google. Silakan coba lagi.";
+      setError(msg);
+      toast.error(msg);
       setLoading(false);
     }
   }
