@@ -66,6 +66,7 @@ Beberapa berkas sengaja mempertahankan literal hex/numerik karena kebutuhan runt
 - `src/components/GoogleSignInButton.tsx`: warna logo resmi Google (`#FFC107`, `#FF3D00`, `#4CAF50`, `#1976D2`) mengikuti pedoman merek Google.
 - `src/lib/mood.ts` & `src/components/MoodOrbs.tsx`: Three.js (`MeshPhysicalMaterial`, `HemisphereLight`) dan interpolasi `boxShadow` Framer Motion memerlukan nilai warna terselesaikan, bukan CSS `var()`.
 - `src/app/layout.tsx`: `viewport.themeColor` (`#2A7470`) pada metadata statis Next.js memerlukan literal warna CSS.
+- `public/manifest.webmanifest` & `public/offline.html`: manifest PWA (`theme_color` `#2A7470`, `background_color` `#F8FAFA`) dan halaman fallback offline statis memerlukan literal warna karena berjalan di luar bundle CSS Tailwind.
 
 ## 2. Tipografi
 
@@ -134,3 +135,13 @@ Angka metrik, tanggal kalender, dan penghitung wajib memakai kelas `.tnum` (`fon
 - Hormati `prefers-reduced-motion`: gerak spasial hanya aktif saat `no-preference`, sedangkan saat `reduce` tetap ada transisi `opacity` (diatur lewat `MotionConfig reducedMotion="user"` dan `globals.css`).
 - Micro-interaction tekan tombol memakai skala `0.96` dengan durasi `150ms` (`--dur-press`) dan `transition` agar dapat berbalik halus; tombol nonaktif tidak mengecil.
 - Batasi satu momen gerak fokus per halaman; jangan menganimasikan elemen yang sering berubah isinya.
+
+## 10. PWA & Pengingat Harian
+
+- **Manifest & Ikon**: Didefinisikan di `public/manifest.webmanifest` (memakai path relatif `./` dan `icons/...` agar `start_url`, `scope`, dan ikon tetap valid baik di lokal `/` maupun di GitHub Pages `/Instride/app/`) dan ditautkan dari `src/app/layout.tsx` dengan `NEXT_PUBLIC_BASE_PATH`. Ikon berada di `public/icons/` (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png` dengan safe area maskable, serta `icon.svg` dan `icon-maskable.svg`).
+- **Service Worker**: `public/sw.js` didaftarkan oleh `src/components/PwaManager.tsx` dengan scope `${base}/`. Strategi cache menggunakan *network-first* untuk navigasi HTML dengan fallback ke `public/offline.html`, serta *stale-while-revalidate* untuk aset statis ter-hash dan ikon.
+- **Batasan Pengingat Harian (Client-Side Only)**:
+  - Karena aplikasi menggunakan *static export* tanpa backend push (tidak ada server Web Push + kunci VAPID), pengingat harian di `src/lib/reminder.ts` berjalan murni di sisi klien (`setInterval` + pengecekan saat tab aktif).
+  - Pengingat **hanya muncul selama browser masih berjalan** dan tab/service worker belum dimatikan oleh OS. Jika browser ditutup penuh atau ponsel terkunci lama, notifikasi tidak akan berbunyi.
+  - Di **iOS Safari**, notifikasi web hanya didukung jika aplikasi dipasang ke Home Screen (*Add to Home Screen*, iOS 16.4+), bukan di tab Safari biasa.
+  - Untuk pengingat latar belakang yang andal saat aplikasi ditutup, diperlukan server push + kunci VAPID di luar static export.
