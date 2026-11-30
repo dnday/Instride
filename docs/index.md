@@ -18,6 +18,49 @@ Instride adalah aplikasi web untuk membantu mahasiswa memantau wellbeing secara 
 | Muhammad Izzuddin Prakoso         | 24/537712/TK/59618 | Software Engineer               |
 | Raka Bagus Samudra                | 24/543213/TK/60349 | AI Engineer, UI/UX Designer     |
 
+## Produk Akhir
+
+| | |
+|---|---|
+| Aplikasi (GitHub Pages) | [dnday.github.io/Instride/app](app/) |
+| Aplikasi (VM Azure, IaaS) | Menyala mulai H-1 presentasi. Panduan di [README](https://github.com/dnday/Instride#hosting-vm-iaas) |
+| Video demo | Menyusul setelah presentasi |
+| Kode sumber | [github.com/dnday/Instride](https://github.com/dnday/Instride) |
+
+![Landing page Instride](assets/final/landing.jpg)
+
+### Fitur
+
+- **Catatan harian**: pilih satu dari lima karakter mood lalu tulis atau dikte jurnal (Web Speech API).
+- **Analisis sentimen**: IndoBERT yang di-fine-tune pada dataset SmSA (akurasi 0,916, macro-F1 0,888), dengan cadangan leksikon InSet.
+- **Dashboard Saya**: ringkasan 7 hari, tren mood, kalender bulanan, hari beruntun, dan hari terbaik.
+- **Bantuan**: latihan napas, grounding 5-4-3-2-1, kontak SEJIWA 119 ext. 8 dan 112, serta deteksi kata krisis di perangkat.
+- **Campus Dashboard**: tren mood dan sentimen agregat untuk unit konseling dengan k-anonymity (k = 10).
+- **Chat konselor** (sedang dikerjakan): dimulai oleh mahasiswa, dengan persetujuan eksplisit dan nama samaran.
+- **Privasi**: persetujuan saat daftar, halaman privasi, serta hapus data dan akun, sesuai UU 27/2022 tentang Pelindungan Data Pribadi.
+- **Mode gelap, PWA, dan pengingat harian**.
+
+![Cara kerja Instride](assets/final/cara-kerja.jpg)
+
+### Teknologi dan Alasan Pemilihan
+
+| Teknologi | Alasan |
+|---|---|
+| Next.js 14 (static export) | Satu basis kode React untuk semua halaman dan bisa disajikan sebagai file statis di GitHub Pages maupun VM |
+| Supabase (Postgres, Auth, RLS, Edge Functions) | Aturan akses ditegakkan di database lewat Row Level Security, bukan hanya di tampilan. Auth dan login Google sudah tersedia |
+| IndoBERT di Hugging Face Space (ZeroGPU) | Model bahasa Indonesia, jauh lebih akurat daripada leksikon (0,916 berbanding 0,552 pada data uji yang sama) |
+| Docker dan Caddy di VM Azure | Deploy satu perintah dan HTTPS otomatis dari Let's Encrypt |
+| GitHub Actions | Lint, 140 test otomatis, build, migration database, dan deploy di setiap push |
+| Vitest, React Testing Library, PGlite | Menguji komponen dan seluruh kebijakan RLS terhadap PostgreSQL sungguhan di memori |
+
+### Pengujian dan Privasi
+
+- [Laporan uji anonimitas data agregat](UJI_ANONIMITAS.md)
+- [Dasar klinis dan regulasi privasi](https://github.com/dnday/Instride/blob/main/PRIVASI_DAN_DASAR_KLINIS.md)
+- [Test cases](https://github.com/dnday/Instride/blob/main/TEST_CASES.md)
+
+![Halaman Bantuan](assets/final/bantuan.jpg)
+
 ## Modul 1: Perumusan Masalah
 
 ### Nama Produk

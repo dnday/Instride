@@ -4,6 +4,7 @@ import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 import { DemoControls } from "@/components/DemoControls";
 import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
+import { MoodFace } from "@/components/MoodFace";
 import { PageEnter } from "@/components/Motion";
 import { CampusSkeleton } from "@/components/Skeleton";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -260,13 +261,21 @@ function TrendChart({ stats }: { stats: Stat[] }) {
           <text x={L - 10} y={y(v) + 4} fontSize="11" fill="rgb(var(--muted))" textAnchor="end">{v}</text>
         </g>
       ))}
-      <polygon points={`${x(0)},${y(1)} ${line} ${x(points.length - 1)},${y(1)}`} fill="rgb(var(--mood-4))" opacity="0.15" />
-      <polyline fill="none" stroke="rgb(var(--mood-4))" strokeWidth="2.5" strokeLinejoin="round" points={line} />
+      <defs>
+        <linearGradient id="campusArea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgb(var(--mood-5))" stopOpacity="0.45" />
+          <stop offset="50%" stopColor="rgb(var(--mood-3))" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="rgb(var(--mood-2))" stopOpacity="0.03" />
+        </linearGradient>
+      </defs>
+      <polygon points={`${x(0)},${y(1)} ${line} ${x(points.length - 1)},${y(1)}`} fill="url(#campusArea)" />
+      <polyline fill="none" stroke="rgb(var(--ink))" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" points={line} />
       {points.map((s, i) => (
         <g key={s.period}>
-          <circle cx={x(i)} cy={y(Number(s.average_mood))} r="4" fill="rgb(var(--surface-raised))" stroke="rgb(var(--mood-4))" strokeWidth="2">
-            <title>{`${fmtWeek(s.period)}: ${Number(s.average_mood).toFixed(2)}`}</title>
-          </circle>
+          <foreignObject x={x(i) - 12} y={y(Number(s.average_mood)) - 12} width="24" height="24">
+            <MoodFace value={Number(s.average_mood)} className="h-full w-full" />
+          </foreignObject>
+          <title>{`${fmtWeek(s.period)}: ${Number(s.average_mood).toFixed(2)}`}</title>
           {i % every === 0 && (
             <text x={x(i)} y={H - 8} fontSize="11" fill="rgb(var(--muted))" textAnchor="middle">{short(s.period)}</text>
           )}

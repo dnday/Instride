@@ -145,7 +145,7 @@ export default function Home() {
             <div aria-hidden="true" className="flex items-end justify-center gap-2 sm:gap-5">
               {[1, 2, 3, 4, 5].map((v, i) => (
                 <Parallax key={v} speed={-0.08 - (i % 2) * 0.1}>
-                  <MoodFace value={v} className={`${i % 2 ? "h-16 w-16 sm:h-24 sm:w-24" : "h-20 w-20 sm:h-28 sm:w-28"}`} />
+                  <MoodFace value={v} className={`${i % 2 ? "h-12 w-12 sm:h-24 sm:w-24" : "h-14 w-14 sm:h-28 sm:w-28"}`} />
                 </Parallax>
               ))}
             </div>
