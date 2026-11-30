@@ -69,7 +69,7 @@ export default function BantuanPage() {
                         <span className="block font-semibold text-ink">{c.name}</span>
                         <span className="block text-sm text-muted">{c.detail}</span>
                       </span>
-                      <span className="tnum font-serif text-xl font-semibold text-ink underline decoration-brand-100 decoration-2 underline-offset-4 transition-colors duration-150 group-hover:decoration-brand-700">
+                      <span className="tnum shrink-0 font-serif text-lg sm:text-xl font-semibold text-ink underline decoration-brand-100 decoration-2 underline-offset-4 transition-colors duration-150 group-hover:decoration-brand-700">
                         {c.action}
                       </span>
                     </a>
