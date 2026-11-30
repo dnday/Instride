@@ -54,14 +54,14 @@ export default function BantuanPage() {
           </div>
 
           <section aria-labelledby="darurat" className="lg:col-span-6">
-            <div className="rounded-2xl border border-brand-100 bg-white p-6">
+            <div className="rounded-2xl border border-brand-100 bg-surface-raised p-6">
               <h2 id="darurat" className="font-serif text-xl font-semibold text-ink">Butuh bantuan sekarang?</h2>
               <p className="mt-1 text-sm text-ink">Gratis, rahasia, dan bisa dihubungi 24 jam.</p>
               <ul className="mt-4 divide-y divide-brand-100">
                 {CONTACTS.map((c) => (
                   <li key={c.action}>
                     <a href={c.href} className="group flex min-h-16 items-center gap-4 py-3">
-                      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white ${c.tone}`}>
+                      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-on-brand ${c.tone}`}>
                         <Icon name={c.icon} className="h-6 w-6" />
                       </span>
                       <span className="min-w-0 flex-1">
