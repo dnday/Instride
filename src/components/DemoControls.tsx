@@ -34,7 +34,7 @@ export function DemoControls() {
   }
 
   return (
-    <section className="rounded-2xl border border-dashed border-brand-100 bg-white p-5">
+    <section className="rounded-2xl border border-dashed border-brand-100 bg-surface-raised p-5">
       <h2 className="font-semibold text-ink">Data demo (khusus admin)</h2>
       <p className="mt-1 text-sm text-muted">
         Membuat 24 mahasiswa fiktif (email @demo.instride.test) dengan mood dan jurnal 8 minggu terakhir agar dashboard
