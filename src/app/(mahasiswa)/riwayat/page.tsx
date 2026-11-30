@@ -88,7 +88,7 @@ export default function RiwayatPage() {
           <button type="button" className="btn-ghost" onClick={reset}>Reset</button>
         </div>
         {rangeInvalid && (
-          <p id="range-error" role="alert" className="sm:col-span-4 text-xs text-red-600">
+          <p id="range-error" role="alert" className="sm:col-span-4 text-xs text-negative">
             Tanggal awal harus sebelum tanggal akhir.
           </p>
         )}
@@ -170,7 +170,7 @@ export default function RiwayatPage() {
                           exit={{ opacity: 0, height: 0, transition: { duration: 0.15 } }}
                           className="overflow-hidden"
                         >
-                        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 p-3 text-sm">
+                        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-negative/30 bg-negative-tint p-3 text-sm">
                           <span className="mr-auto font-medium text-ink">Hapus jurnal ini secara permanen?</span>
                           <button type="button" className="btn bg-negative hover:bg-negative" disabled={deleting} onClick={() => removeJournal(j.id)}>
                             {deleting ? "Menghapus..." : "Ya, hapus"}
