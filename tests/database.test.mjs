@@ -100,6 +100,13 @@ test("k-anonymity: 9 mahasiswa aktif belum cukup untuk ditampilkan", async () =>
   await db.exec("DELETE FROM moods WHERE recorded_at < now() - interval '6 days' AND recorded_at > now() - interval '8 days'");
 });
 
+test("statistik kampus tidak memuat kolom identitas maupun isi jurnal (#43)", async () => {
+  const [row] = await as("authenticated", KONSELOR, "SELECT * FROM campus_wellbeing_stats()");
+  const cols = Object.keys(row);
+  for (const bocor of ["user_id", "name", "email", "content", "journal_id", "mood_id"])
+    assert.ok(!cols.includes(bocor), `kolom ${bocor} tidak boleh ada`);
+});
+
 test("agregasi terjadwal mengisi wellbeing_aggregation dan hanya bisa dijalankan sistem", async () => {
   await assert.rejects(as("authenticated", KONSELOR, "SELECT refresh_wellbeing_aggregation()"));
   const [{ refresh_wellbeing_aggregation: n }] = (await db.query("SELECT refresh_wellbeing_aggregation()")).rows;
