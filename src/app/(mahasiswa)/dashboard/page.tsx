@@ -87,12 +87,12 @@ export default function DashboardPage() {
 
         {state.status === "loading" && <Loading />}
         {state.status === "configError" && (
-          <p className="text-red-600" role="alert">{state.message}</p>
+          <p className="text-negative" role="alert">{state.message}</p>
         )}
         {state.status === "ready" && (
           <>
             {state.warning && (
-              <p className="rounded-xl bg-yellow-50 p-3 text-sm text-yellow-800" role="status">
+              <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-ink" role="status">
                 {state.warning}
               </p>
             )}
