@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { m } from "framer-motion";
 
 import { CardTitle, Icon, type IconName } from "@/components/Icon";
+import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
 import { enterEase } from "@/components/Motion";
 import { ErrorNote, Loading, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
@@ -72,7 +73,7 @@ export default function PersonalDashboard() {
             className="rounded-2xl border border-brand-100 bg-white p-6 sm:p-8"
           >
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-              {summary.averageMood != null && (
+              {summary.averageMood != null ? (
                 <m.div
                   className="shrink-0"
                   animate={{ y: [0, -6, 0] }}
@@ -80,6 +81,8 @@ export default function PersonalDashboard() {
                 >
                   <MoodFace value={summary.averageMood} className="h-20 w-20 drop-shadow-sm" />
                 </m.div>
+              ) : (
+                <Illustration name="empty-summary" className="h-20 w-28 shrink-0" />
               )}
               <p className="max-w-[56ch] font-serif text-2xl leading-snug text-ink text-pretty">
                 {summary.averageMood != null ? (
@@ -134,11 +137,11 @@ export default function PersonalDashboard() {
                 <div className="flex gap-1">
                   <button type="button" onClick={() => shiftMonth(-1)} aria-label="Bulan sebelumnya"
                     className="grid h-11 w-11 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-brand-50">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m15 6-6 6 6 6" /></svg>
+                    <Icon name="chevronLeft" className="h-5 w-5" />
                   </button>
                   <button type="button" onClick={() => shiftMonth(1)} disabled={thisMonth} aria-label="Bulan berikutnya"
                     className="grid h-11 w-11 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-brand-50 disabled:opacity-30">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m9 6 6 6-6 6" /></svg>
+                    <Icon name="chevronRight" className="h-5 w-5" />
                   </button>
                 </div>
               </div>
@@ -197,7 +200,12 @@ export default function PersonalDashboard() {
                           className="bar-grow h-full rounded-full"
                           style={{
                             width: `${(c.count / total) * 100}%`,
-                            background: c.sentiment === "Positif" ? "#2A7470" : c.sentiment === "Netral" ? "#9AA5A2" : "#B4533A",
+                            background:
+                              c.sentiment === "Positif"
+                                ? "rgb(var(--brand-700))"
+                                : c.sentiment === "Netral"
+                                  ? "rgb(var(--neutral))"
+                                  : "rgb(var(--negative))",
                           }}
                         />
                       </div>
