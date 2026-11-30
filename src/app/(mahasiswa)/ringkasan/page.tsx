@@ -12,7 +12,6 @@ import { MoodFace } from "@/components/MoodFace";
 import { enterEase } from "@/components/Motion";
 import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
 import { Skeleton, SummarySkeleton } from "@/components/Skeleton";
-import { WarmGlow } from "@/components/WarmGlow";
 import { bestWeekday, type DayEntry, mergeEntries, monthGrid, streak, trendSeries, weekDelta, weeklySummary } from "@/lib/history";
 import { MOOD_LABELS } from "@/lib/mood";
 
@@ -52,7 +51,6 @@ export default function PersonalDashboard() {
 
   return (
     <div className="relative isolate overflow-hidden">
-      <WarmGlow leftTop="12%" rightTop="58%" />
     <StudentPage title="Dashboard Saya" intro="Hanya kamu yang dapat melihat halaman ini.">
       {auth.status === "error" && <ErrorNote message={auth.message} />}
       {error && <ErrorNote message={error} />}

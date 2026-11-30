@@ -162,7 +162,7 @@ export function ErrorNote({ message }: { message: string }) {
 }
 
 const BADGE: Record<string, string> = {
-  Positif: "bg-brand-50 text-brand-900 border-brand-100",
+  Positif: "border-transparent bg-[rgb(var(--mood-4-tint))] text-ink",
   Netral: "bg-surface text-muted border-brand-100",
   Negatif: "bg-negative-tint text-negative border-negative/30",
 };

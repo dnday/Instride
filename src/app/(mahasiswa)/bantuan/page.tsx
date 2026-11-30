@@ -1,7 +1,6 @@
 import { BreathingExercise, GroundingExercise } from "@/components/CalmTools";
 import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
-import { WarmGlow } from "@/components/WarmGlow";
 
 const CONTACTS: { name: string; detail: string; action: string; href: string; icon: IconName; tone: string }[] = [
   { name: "Layanan SEJIWA Kemenkes", detail: "Konseling psikologi gratis, 24 jam", action: "119 ext. 8", href: "tel:119", icon: "phone", tone: "bg-brand-700" },
@@ -42,7 +41,6 @@ const TIPS: { title: string; icon: IconName; points: string[] }[] = [
 export default function BantuanPage() {
   return (
     <div className="relative isolate overflow-hidden">
-      <WarmGlow leftTop="30%" rightTop="70%" />
 
       <header className="border-b border-brand-100 bg-brand-50">
         <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-8 lg:grid-cols-12 lg:items-center">

@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { Icon } from "@/components/Icon";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { HeroBackdrop, Parallax } from "@/components/Parallax";
+import { MoodFace } from "@/components/MoodFace";
+import { Parallax } from "@/components/Parallax";
 
 const campusSees = ["Rata-rata mood mingguan seluruh kampus", "Persentase sentimen positif, netral, dan negatif", "Jumlah mahasiswa aktif per minggu"];
 const campusNeverSees = ["Nama, email, atau identitasmu", "Isi jurnal pribadimu", "Data minggu dengan kurang dari 10 mahasiswa"];
@@ -26,7 +27,7 @@ function MoodRow({ active, small = false }: { active: number; small?: boolean })
 function Sparkline({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 200 50" preserveAspectRatio="none" className={className} aria-hidden="true">
-      <polyline fill="none" stroke="rgb(var(--brand-700))" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
+      <polyline fill="none" stroke="rgb(var(--mood-4))" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
         strokeLinejoin="round" points="0,35 33,30 66,38 100,22 133,26 166,14 200,18" />
     </svg>
   );
@@ -56,7 +57,7 @@ const steps = [
       <>
         <div className="flex items-center justify-between">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted">Tren 7 hari</p>
-          <span className="rounded-full border border-brand-100 bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-900">Positif</span>
+          <span className="rounded-full border border-transparent bg-[rgb(var(--mood-4-tint))] text-ink px-2.5 py-0.5 text-xs font-semibold">Positif</span>
         </div>
         <Sparkline className="mt-4 h-16 w-full" />
       </>
@@ -70,7 +71,7 @@ const steps = [
       <>
         <p className="text-xs font-semibold uppercase tracking-wide text-muted">Sentimen kampus minggu ini</p>
         <div className="mt-4 flex h-4 overflow-hidden rounded-full">
-          <span className="w-[58%] bg-brand-700" />
+          <span className="w-[58%] bg-[rgb(var(--mood-4))]" />
           <span className="w-[27%] bg-neutral" />
           <span className="w-[15%] bg-negative" />
         </div>
@@ -83,7 +84,7 @@ const steps = [
 ];
 
 const riwayat = [
-  { day: "Kamis, 12 November", mood: 4, sentiment: "Positif", w: "80%", cls: "border-brand-100 bg-brand-50 text-brand-900" },
+  { day: "Kamis, 12 November", mood: 4, sentiment: "Positif", w: "80%", cls: "border-transparent bg-[rgb(var(--mood-4-tint))] text-ink" },
   { day: "Rabu, 11 November", mood: 3, sentiment: "Netral", w: "55%", cls: "border-brand-100 bg-surface text-muted" },
   { day: "Selasa, 10 November", mood: 2, sentiment: "Negatif", w: "70%", cls: "border-negative/30 bg-negative-tint text-negative" },
 ];
@@ -112,44 +113,28 @@ export default function Home() {
 
       <main id="konten">
         {/* Hero: sendirian di layar pertama */}
-        <section data-enter className="hero-enter relative isolate -mt-16 min-h-svh flex flex-col justify-center overflow-hidden pt-28 pb-12">
-          <HeroBackdrop />
-          <div className="wrap grid gap-x-6 gap-y-12 lg:grid-cols-12 items-start">
-            <div className="hero-text min-w-0 lg:col-span-6">
-              <h1 className="font-serif text-[2rem] sm:text-5xl lg:text-[3.5rem] font-semibold leading-tight text-ink text-balance">
-                {/* tanda hubung tak terputus agar "wellbeing-mu" tidak terpotong di akhir baris */}
-                Pantau wellbeing‑mu, mulai dari hari ini
-              </h1>
-              <p className="mt-6 text-lg leading-relaxed text-ink max-w-xl">
-                Catat mood dan jurnal harian dalam 1 menit, pahami pola emosimu lewat analisis sentimen berbahasa
-                Indonesia, dan bantu kampus memberi dukungan lebih awal tanpa membuka identitasmu.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/register" className="btn">Mulai Sekarang</Link>
-                <a href="#cara-kerja" className="btn-ghost">Lihat cara kerjanya</a>
-              </div>
+        <section data-enter className="hero-enter -mt-16 min-h-svh flex flex-col justify-center pt-28 pb-16">
+          <div className="wrap flex flex-col items-center text-center">
+            {/* Lima karakter mood: warna dan bentuk berbeda, sama seperti pilihan di aplikasi */}
+            <div aria-hidden="true" className="flex items-end justify-center gap-2 sm:gap-5">
+              {[1, 2, 3, 4, 5].map((v, i) => (
+                <Parallax key={v} speed={-0.08 - (i % 2) * 0.1}>
+                  <MoodFace value={v} className={`${i % 2 ? "h-16 w-16 sm:h-24 sm:w-24" : "h-20 w-20 sm:h-28 sm:w-28"}`} />
+                </Parallax>
+              ))}
             </div>
-
-            {/* Tampilan aplikasi yang sebenarnya: form mood + tren */}
-            <Parallax speed={-0.35} className="min-w-0 lg:col-span-6">
-            <div role="img" data-ui aria-label="Tampilan aplikasi Instride: form mood harian dengan mood 4 terpilih dan grafik tren mood 7 hari"
-              className="bg-surface-raised/90 backdrop-blur rounded-3xl border border-brand-100 shadow-xl shadow-brand-900/10 p-5 sm:p-8">
-              <p className="text-sm font-medium text-muted">Hari ini</p>
-              <p className="mt-1 font-serif text-2xl text-ink">Bagaimana perasaanmu hari ini?</p>
-              <div className="mt-6"><MoodRow active={4} /></div>
-              <div className="mt-6 rounded-2xl border border-brand-100 p-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">Tren mood 7 hari</p>
-                  <p className="text-sm font-semibold text-ink">3,8 / 5</p>
-                </div>
-                <Sparkline className="mt-3 h-16 w-full" />
-              </div>
-              <p className="mt-5 flex items-center gap-2 text-sm font-medium text-ink">
-                <Icon name="shieldCheck" className="w-5 h-5 text-brand-700" />
-                Jurnalmu hanya untukmu
-              </p>
+            <h1 className="mt-10 max-w-3xl font-serif text-[2.5rem] leading-[1.05] sm:text-6xl lg:text-7xl text-ink text-balance">
+              {/* tanda hubung tak terputus agar "wellbeing-mu" tidak terpotong di akhir baris */}
+              Jurnal harian untuk wellbeing‑mu
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+              Catat mood dan jurnal dalam 1 menit, kenali pola emosimu, dan bantu kampus memberi dukungan lebih awal
+              tanpa membuka identitasmu.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/register" className="btn">Mulai mencatat</Link>
+              <a href="#cara-kerja" className="btn-ghost">Lihat cara kerjanya</a>
             </div>
-            </Parallax>
           </div>
         </section>
 

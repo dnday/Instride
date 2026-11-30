@@ -8,7 +8,6 @@ import { Icon } from "@/components/Icon";
 import { ErrorNote, type Session, StudentPage, useStudent } from "@/components/StudentShell";
 import { ProfileSkeleton } from "@/components/Skeleton";
 import { toast } from "@/components/Toast";
-import { WarmGlow } from "@/components/WarmGlow";
 import { MESSAGES, NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/authValidation";
 import {
   DEFAULT_REMINDER_TIME,
@@ -39,7 +38,6 @@ export default function ProfilPage() {
   const auth = useStudent();
   return (
     <div className="relative isolate overflow-hidden">
-      <WarmGlow leftTop="30%" rightTop="70%" />
       <StudentPage title="Profil & Pengaturan" intro="Kelola data akun dan preferensimu.">
         {auth.status === "error" && <ErrorNote message={auth.message} />}
         {auth.status === "loading" && <ProfileSkeleton />}
