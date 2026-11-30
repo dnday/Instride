@@ -41,8 +41,9 @@ const config: Config = {
         band: withAlpha("--band"),
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
-        serif: ["var(--font-serif)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        // Judul memakai font yang sama (tebal), kelas font-serif dipertahankan agar tidak perlu ubah semua komponen
+        serif: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
     },
   },

@@ -1,0 +1,16 @@
+# Deploy ke VM Azure (IaaS). Manual karena VM DTETI hanya menyala H-1 presentasi.
+# Secrets: VM_HOST (IP publik), VM_USER, VM_SSH_KEY (private key)
+name: Deploy VM
+on: workflow_dispatch
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull dan build ulang container di VM
+        env:
+          KEY: ${{ secrets.VM_SSH_KEY }}
+        run: |
+          echo "$KEY" > key && chmod 600 key
+          ssh -i key -o StrictHostKeyChecking=accept-new ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} \
+            "cd Instride && git pull --ff-only && sudo docker compose up -d --build && sudo docker image prune -f"

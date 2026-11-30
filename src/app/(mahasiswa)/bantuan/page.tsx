@@ -8,9 +8,10 @@ const CONTACTS: { name: string; detail: string; action: string; href: string; ic
   { name: "Darurat nasional", detail: "Kondisi yang mengancam keselamatan", action: "112", href: "tel:112", icon: "alert", tone: "bg-negative" },
 ];
 
-const TIPS = [
+const TIPS: { title: string; icon: IconName; points: string[] }[] = [
   {
     title: "Saat tugas menumpuk",
+    icon: "book",
     points: [
       "Pecah tugas besar menjadi langkah kecil yang bisa selesai dalam satu sesi.",
       "Tulis tiga prioritas hari ini; sisanya boleh menunggu besok.",
@@ -19,6 +20,7 @@ const TIPS = [
   },
   {
     title: "Saat tidur berantakan",
+    icon: "moon",
     points: [
       "Usahakan jam tidur dan bangun yang sama setiap hari, termasuk akhir pekan.",
       "Jauhkan layar sekitar satu jam sebelum tidur.",
@@ -27,6 +29,7 @@ const TIPS = [
   },
   {
     title: "Kapan perlu bantuan profesional",
+    icon: "lifebuoy",
     points: [
       "Sedih, cemas, atau hampa hampir setiap hari selama dua minggu atau lebih.",
       "Sulit tidur, makan, atau kuliah seperti biasanya.",
@@ -90,14 +93,17 @@ export default function BantuanPage() {
           <GroundingExercise />
         </div>
 
-        <section aria-labelledby="tips" className="grid gap-8 lg:grid-cols-12">
-          <h2 id="tips" className="font-serif text-3xl font-semibold leading-tight text-ink lg:col-span-4">
+        <section aria-labelledby="tips">
+          <h2 id="tips" className="font-serif text-3xl font-semibold leading-tight text-ink">
             Untuk hari-hari yang berat
           </h2>
-          <div className="space-y-8 lg:col-span-8">
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
             {TIPS.map((t) => (
-              <div key={t.title}>
-                <h3 className="text-lg font-semibold text-ink">{t.title}</h3>
+              <div key={t.title} className="rounded-2xl border border-brand-100 bg-surface-raised p-5">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700">
+                  <Icon name={t.icon} className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 text-lg font-semibold text-ink">{t.title}</h3>
                 <ul className="mt-3 space-y-2 text-ink">
                   {t.points.map((p) => (
                     <li key={p} className="flex max-w-[65ch] gap-3 leading-relaxed">

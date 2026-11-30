@@ -2,10 +2,11 @@
 
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 import { DemoControls } from "@/components/DemoControls";
-import { Icon } from "@/components/Icon";
+import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
 import { PageEnter } from "@/components/Motion";
 import { CampusSkeleton } from "@/components/Skeleton";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -85,14 +86,17 @@ export default function CampusDashboard() {
           <Link href="/" className="font-serif text-2xl font-semibold text-brand-900">
             Instride <span className="font-sans text-sm font-medium text-muted">Unit Konseling</span>
           </Link>
-          <Link href="/" className="text-sm font-medium text-muted hover:text-ink">Beranda</Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/" className="text-sm font-medium text-muted hover:text-ink">Beranda</Link>
+          </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
         <PageEnter className="space-y-6">
           <div>
-            <h1 className="font-serif text-3xl font-semibold text-ink">Campus Wellbeing Overview</h1>
+            <h1 className="font-serif text-3xl font-semibold text-ink">Ringkasan Wellbeing Kampus</h1>
             <p className="mt-1 text-muted">Tren wellbeing mahasiswa secara agregat dan anonim.</p>
           </div>
 
@@ -101,11 +105,19 @@ export default function CampusDashboard() {
           {state.status === "ready" && <Overview stats={state.stats} />}
           {state.status === "ready" && <DemoControls />}
 
-          <p className="flex gap-2 text-xs text-muted">
-            <Icon name="shield" className="w-4 h-4 shrink-0" />
-            Data ditampilkan secara agregat &amp; anonim — tanpa identitas maupun isi jurnal mahasiswa. Periode dengan
-            kurang dari 10 mahasiswa aktif tidak ditampilkan.
-          </p>
+          <aside className="flex gap-4 rounded-2xl border border-brand-100 bg-brand-50 p-5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-700 text-on-brand">
+              <Icon name="shield" className="h-5 w-5" />
+            </span>
+            <div className="text-sm">
+              <p className="font-semibold text-ink">Kenapa ada minggu yang tidak tampil?</p>
+              <p className="mt-1 max-w-[70ch] text-muted">
+                Data hanya ditampilkan secara agregat, tanpa nama, email, atau isi jurnal. Minggu dengan kurang dari 10
+                mahasiswa aktif disembunyikan (k-anonymity, k = 10) supaya tidak ada mahasiswa yang bisa dikenali dari
+                angka rata-rata.
+              </p>
+            </div>
+          </aside>
         </PageEnter>
       </main>
     </div>
@@ -152,11 +164,11 @@ function Overview({ stats }: { stats: Stat[] }) {
       <p className="text-sm font-medium text-muted">Minggu {fmtWeek(latest.period)}</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Kpi label="Rata-rata mood kampus"
+        <Kpi icon="heart" label="Rata-rata mood kampus"
           value={latest.average_mood == null ? "—" : Number(latest.average_mood).toFixed(1)} unit="/ 5"
-          note={delta == null ? "Belum ada pembanding minggu lalu" : `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(1)} dari minggu lalu`} />
-        <Kpi label="Jurnal ditulis" value={String(latest.total_journals)} note="minggu ini" />
-        <Kpi label="Mahasiswa aktif" value={String(latest.active_students)} note="mencatat mood atau jurnal" />
+          note={delta == null ? "Belum ada pembanding minggu lalu" : "dari minggu lalu"} delta={delta} />
+        <Kpi icon="pen" label="Jurnal ditulis" value={String(latest.total_journals)} note="minggu ini" />
+        <Kpi icon="user" label="Mahasiswa aktif" value={String(latest.active_students)} note="mencatat mood atau jurnal" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -200,14 +212,28 @@ function Overview({ stats }: { stats: Stat[] }) {
   );
 }
 
-function Kpi({ label, value, unit, note }: { label: string; value: string; unit?: string; note: string }) {
+function Kpi({ icon, label, value, unit, note, delta }: {
+  icon: IconName; label: string; value: string; unit?: string; note: string; delta?: number | null;
+}) {
   return (
     <div className="bg-surface-raised rounded-2xl border border-brand-100 p-5">
-      <p className="text-sm font-medium text-muted">{label}</p>
-      <p className="mt-2 text-4xl font-semibold text-ink tabular-nums">
-        {value} {unit && <span className="text-lg font-medium text-muted">{unit}</span>}
+      <div className="flex items-center gap-3">
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-brand-700">
+          <Icon name={icon} className="h-5 w-5" />
+        </span>
+        <p className="text-sm font-medium text-muted">{label}</p>
+      </div>
+      <p className="mt-3 font-serif text-4xl font-semibold text-ink tabular-nums">
+        {value} {unit && <span className="font-sans text-lg font-medium text-muted">{unit}</span>}
       </p>
-      <p className="mt-1 text-sm text-muted">{note}</p>
+      <p className="mt-1 flex items-center gap-2 text-sm text-muted">
+        {delta != null && (
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${delta >= 0 ? "bg-brand-50 text-brand-700" : "bg-negative-tint text-negative"}`}>
+            {delta >= 0 ? "▲" : "▼"} {Math.abs(delta).toFixed(1)}
+          </span>
+        )}
+        {note}
+      </p>
     </div>
   );
 }
