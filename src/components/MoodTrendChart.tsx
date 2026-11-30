@@ -22,7 +22,7 @@ export default function MoodTrendChart({ series, range }: { series: Point[]; ran
   const dot = range === 7 ? 26 : 14;
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={series} margin={{ top: 16, right: 16, bottom: 0, left: -8 }}>
+      <AreaChart data={series} margin={{ top: 16, right: 32, bottom: 0, left: -8 }}>
         <defs>
           {/* Gradien vertikal dari warna mood 5 (atas) ke mood 1 (bawah) */}
           <linearGradient id="moodArea" x1="0" y1="0" x2="0" y2="1">
