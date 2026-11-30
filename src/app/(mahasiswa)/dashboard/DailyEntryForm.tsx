@@ -128,8 +128,8 @@ export default function DailyEntryForm({
           className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-brand-50"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-16 w-16">
-            <circle cx="12" cy="12" r="11" fill="#1F4E4B" />
-            <path className="check-draw" d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="12" cy="12" r="11" fill="rgb(var(--brand-900))" />
+            <path className="check-draw" d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="rgb(var(--surface-raised))" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </m.div>
         <h2 className="mt-6 font-serif text-3xl font-semibold text-brand-900">Catatan harian tersimpan.</h2>
@@ -282,7 +282,7 @@ export default function DailyEntryForm({
                 onClick={dictation.toggle}
                 aria-pressed={dictation.listening}
                 className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors duration-150 ${
-                  dictation.listening ? "bg-[#F6DED6] text-negative" : "bg-brand-100 text-brand-900 hover:bg-[#b9e3de]"
+                  dictation.listening ? "bg-negative-tint text-negative" : "bg-brand-100 text-brand-900 hover:bg-brand-200"
                 }`}
               >
                 <span className="relative grid h-5 w-5 place-items-center">
