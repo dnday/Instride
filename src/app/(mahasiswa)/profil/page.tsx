@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
-import { ErrorNote, Loading, type Session, StudentPage, useStudent } from "@/components/StudentShell";
+import { ErrorNote, type Session, StudentPage, useStudent } from "@/components/StudentShell";
+import { ProfileSkeleton } from "@/components/Skeleton";
+import { toast } from "@/components/Toast";
 import { WarmGlow } from "@/components/WarmGlow";
 import { MESSAGES, NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/authValidation";
 import { clearProfileCache } from "@/lib/session";
@@ -28,7 +30,7 @@ export default function ProfilPage() {
       <WarmGlow leftTop="30%" rightTop="70%" />
       <StudentPage title="Profil & Pengaturan" intro="Kelola data akun dan preferensimu.">
         {auth.status === "error" && <ErrorNote message={auth.message} />}
-        {auth.status === "loading" && <Loading />}
+        {auth.status === "loading" && <ProfileSkeleton />}
         {auth.status === "ready" && <Settings supabase={auth.supabase} user={auth.user} />}
       </StudentPage>
     </div>
@@ -43,7 +45,6 @@ function Settings({ supabase, user }: Session) {
   const [confirm, setConfirm] = useState("");
   const [passNote, setPassNote] = useState<Note>(null);
   const [reminder, setReminder] = useState<boolean>(user.user_metadata?.daily_reminder === true);
-  const [reminderNote, setReminderNote] = useState<Note>(null);
   const [theme, setTheme] = useState<Theme>("system");
   const [busy, setBusy] = useState<"name" | "pass" | "reminder" | null>(null);
 
@@ -65,6 +66,7 @@ function Settings({ supabase, user }: Session) {
 
   async function saveName(e: FormEvent) {
     e.preventDefault();
+    setNameNote(null);
     const value = name.trim();
     if (!value) return setNameNote({ ok: false, text: MESSAGES.nameRequired });
     if (value.length > NAME_MAX_LENGTH) return setNameNote({ ok: false, text: MESSAGES.nameTooLong });
@@ -72,24 +74,31 @@ function Settings({ supabase, user }: Session) {
     // Hanya kolom name yang boleh diubah user (email & role dijaga trigger database)
     const { error } = await supabase.from("users").update({ name: value }).eq("user_id", user.id);
     setBusy(null);
-    if (error) return setNameNote({ ok: false, text: "Nama gagal disimpan. Coba lagi." });
+    if (error) {
+      toast.error("Nama gagal disimpan. Periksa koneksi lalu coba lagi.");
+      return;
+    }
     clearProfileCache(); // sapaan di halaman Catatan memakai nama baru
     setSavedName(value);
     setName(value);
-    setNameNote({ ok: true, text: "Nama tersimpan." });
+    toast.success("Nama tersimpan.");
   }
 
   async function savePassword(e: FormEvent) {
     e.preventDefault();
+    setPassNote(null);
     if (password.length < PASSWORD_MIN_LENGTH) return setPassNote({ ok: false, text: MESSAGES.passwordTooShort });
     if (password !== confirm) return setPassNote({ ok: false, text: "Konfirmasi password tidak sama" });
     setBusy("pass");
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(null);
-    if (error) return setPassNote({ ok: false, text: "Password gagal diubah. Coba masuk ulang lalu ulangi." });
+    if (error) {
+      toast.error("Password gagal diubah. Coba masuk ulang lalu ulangi.");
+      return;
+    }
     setPassword("");
     setConfirm("");
-    setPassNote({ ok: true, text: "Password berhasil diubah." });
+    toast.success("Password berhasil diubah.");
   }
 
   async function toggleReminder() {
@@ -101,9 +110,10 @@ function Settings({ supabase, user }: Session) {
     setBusy(null);
     if (error) {
       setReminder(!next);
-      return setReminderNote({ ok: false, text: "Preferensi gagal disimpan." });
+      toast.error("Preferensi pengingat gagal disimpan. Coba lagi.");
+      return;
     }
-    setReminderNote({ ok: true, text: next ? "Pengingat harian aktif." : "Pengingat harian nonaktif." });
+    toast.success(next ? "Pengingat harian aktif." : "Pengingat harian nonaktif.");
   }
 
   return (
@@ -180,7 +190,6 @@ function Settings({ supabase, user }: Session) {
               </span>
             </button>
           </div>
-          <FormNote id="reminder-note" note={reminderNote} />
         </section>
 
         <DataSection supabase={supabase} user={user} />
@@ -194,11 +203,9 @@ function DataSection({ supabase, user }: Session) {
   const router = useRouter();
   const [confirming, setConfirming] = useState<"entries" | "account" | null>(null);
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<Note>(null);
 
   async function run() {
     setBusy(true);
-    setNote(null);
     try {
       if (confirming === "entries") {
         // RLS hanya mengizinkan menghapus baris milik sendiri; sentimen ikut terhapus (ON DELETE CASCADE)
@@ -207,18 +214,19 @@ function DataSection({ supabase, user }: Session) {
           supabase.from("journals").delete().eq("user_id", user.id),
         ]);
         if (m.error || j.error) throw new Error();
-        setNote({ ok: true, text: "Semua mood dan jurnalmu sudah dihapus." });
+        toast.success("Semua mood dan jurnalmu sudah dihapus.");
       } else {
         const { error } = await supabase.functions.invoke("delete-account", { body: {} });
         if (error) throw error;
         clearProfileCache();
         await supabase.auth.signOut();
+        toast.success("Akunmu sudah dihapus.");
         router.replace("/");
         return;
       }
       setConfirming(null);
     } catch {
-      setNote({ ok: false, text: "Penghapusan gagal. Periksa koneksi lalu coba lagi." });
+      toast.error("Penghapusan gagal. Periksa koneksi lalu coba lagi.");
     } finally {
       setBusy(false);
     }
@@ -258,7 +266,6 @@ function DataSection({ supabase, user }: Session) {
           </button>
         </div>
       )}
-      <FormNote id="data-note" note={note} />
     </section>
   );
 }
