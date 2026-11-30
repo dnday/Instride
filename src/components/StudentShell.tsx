@@ -7,16 +7,17 @@ import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { CAMPUS_DESTINATION } from "@/lib/constants";
+import { Icon, type IconName } from "@/components/Icon";
 import { springSoft } from "@/components/Motion";
 import { clearProfileCache, currentUser, loadProfile } from "@/lib/session";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
-const NAV = [
-  { href: "/dashboard", label: "Catatan", short: "Catatan", icon: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" },
-  { href: "/ringkasan", label: "Dashboard Saya", short: "Tren", icon: "M4 19V5m0 14h16M8 15l3-4 3 2 4-6" },
-  { href: "/riwayat", label: "Riwayat", short: "Riwayat", icon: "M12 8v4l3 2M3.05 11a9 9 0 1 1 .5 4M3 4v5h5" },
-  { href: "/bantuan", label: "Bantuan", short: "Bantuan", icon: "M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9Z" },
-  { href: "/profil", label: "Profil", short: "Profil", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" },
+const NAV: { href: string; label: string; short: string; icon: IconName }[] = [
+  { href: "/dashboard", label: "Catatan", short: "Catatan", icon: "pen" },
+  { href: "/ringkasan", label: "Dashboard Saya", short: "Tren", icon: "chart" },
+  { href: "/riwayat", label: "Riwayat", short: "Riwayat", icon: "history" },
+  { href: "/bantuan", label: "Bantuan", short: "Bantuan", icon: "heart" },
+  { href: "/profil", label: "Profil", short: "Profil", icon: "user" },
 ];
 
 export type Session = { supabase: SupabaseClient; user: User };
@@ -103,10 +104,7 @@ export function StudentNav() {
                 {isActive(n.href) && (
                   <m.span layoutId="tab-pill" transition={springSoft} aria-hidden="true" className="absolute inset-x-2 top-1.5 bottom-1.5 -z-10 rounded-2xl bg-brand-50" />
                 )}
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor"
-                  strokeWidth={isActive(n.href) ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
-                  <path d={n.icon} />
-                </svg>
+                <Icon name={n.icon} className="h-5 w-5" strokeWidth={isActive(n.href) ? 2.2 : 1.8} />
                 {n.short}
               </Link>
             </li>
