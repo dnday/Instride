@@ -8,14 +8,53 @@ import { Parallax } from "@/components/Parallax";
 
 const INK = "text-[#111]"; // teks di atas panel warna mood: selalu gelap agar kontras di kedua tema
 
-function Sparkline({ className = "" }: { className?: string }) {
+const WEEK = [
+  { d: "Sen", v: 3 }, { d: "Sel", v: 2 }, { d: "Rab", v: 3 }, { d: "Kam", v: 4 },
+  { d: "Jum", v: 3 }, { d: "Sab", v: 5 }, { d: "Min", v: 4 },
+];
+
+/** Grafik tren contoh: gaya sama dengan grafik di Dashboard Saya (kurva halus, area bergradien, titik karakter mood). */
+function TrendPreview() {
+  const W = 320, H = 150, L = 18, R = 18, T = 20, B = 30;
+  const x = (i: number) => L + (i * (W - L - R)) / (WEEK.length - 1);
+  const y = (v: number) => T + ((5 - v) * (H - T - B)) / 4;
+  const pts = WEEK.map((p, i) => [x(i), y(p.v)]);
+  // Kurva Catmull-Rom ke Bezier agar garis melengkung halus melewati tiap titik
+  const curve = pts.reduce((d, [px, py], i) => {
+    if (i === 0) return `M${px},${py}`;
+    const [x0, y0] = pts[i - 2] ?? pts[i - 1], [x1, y1] = pts[i - 1], [x3, y3] = pts[i + 1] ?? [px, py];
+    return `${d} C${x1 + (px - x0) / 6},${y1 + (py - y0) / 6} ${px - (x3 - x1) / 6},${py - (y3 - y1) / 6} ${px},${py}`;
+  }, "");
   return (
-    <svg viewBox="0 0 200 50" preserveAspectRatio="none" className={className} aria-hidden="true">
-      <polyline fill="none" stroke="#111" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
-        strokeLinejoin="round" points="0,35 33,30 66,38 100,22 133,26 166,14 200,18" />
+    <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="trendPreview" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#111" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#111" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {[1, 2, 3, 4, 5].map((v) => (
+        <line key={v} x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#111" strokeOpacity="0.08" strokeDasharray="3 5" />
+      ))}
+      <path d={`${curve} L${x(WEEK.length - 1)},${H - B} L${x(0)},${H - B} Z`} fill="url(#trendPreview)" />
+      <path d={curve} fill="none" stroke="#111" strokeWidth="3" strokeLinecap="round" />
+      {WEEK.map((p, i) => (
+        <g key={p.d}>
+          <foreignObject x={x(i) - 13} y={y(p.v) - 13} width="26" height="26">
+            <MoodFace value={p.v} className="h-full w-full" />
+          </foreignObject>
+          <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fontWeight="600" fill="#111" fillOpacity="0.6">{p.d}</text>
+        </g>
+      ))}
     </svg>
   );
 }
+
+const SENTIMENT_PREVIEW = [
+  { label: "Positif", pct: 58, mood: 5 },
+  { label: "Netral", pct: 27, mood: 3 },
+  { label: "Negatif", pct: 15, mood: 1 },
+];
 
 const steps: { title: string; desc: string; label: string; bg: string; ui: ReactNode }[] = [
   {
@@ -51,10 +90,7 @@ const steps: { title: string; desc: string; label: string; bg: string; ui: React
           <p className="text-sm font-semibold">Tren 7 hari</p>
           <span className="rounded-full bg-[#111] px-3 py-1 text-xs font-semibold text-white">Positif</span>
         </div>
-        <Sparkline className="mt-5 h-20 w-full" />
-        <div className="mt-4 flex justify-between text-xs font-medium opacity-70">
-          {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((d) => <span key={d}>{d}</span>)}
-        </div>
+        <TrendPreview />
       </div>
     ),
   },
@@ -66,14 +102,18 @@ const steps: { title: string; desc: string; label: string; bg: string; ui: React
     ui: (
       <div className="w-full rounded-3xl bg-white/70 p-5 sm:p-6">
         <p className="text-sm font-semibold">Sentimen kampus minggu ini</p>
-        <div className="mt-5 flex h-5 overflow-hidden rounded-full">
-          <span className="w-[58%] bg-[#111]" />
-          <span className="w-[27%] bg-black/30" />
-          <span className="w-[15%] bg-[rgb(var(--mood-1))]" />
-        </div>
-        <div className="mt-3 flex justify-between text-xs font-semibold">
-          <span>Positif 58%</span><span>Netral 27%</span><span>Negatif 15%</span>
-        </div>
+        <ul className="mt-5 space-y-3">
+          {SENTIMENT_PREVIEW.map((r) => (
+            <li key={r.label} className="flex items-center gap-3">
+              <MoodFace value={r.mood} className="h-8 w-8 shrink-0" />
+              <span className="w-16 text-sm font-semibold">{r.label}</span>
+              <span className="h-3 flex-1 overflow-hidden rounded-full bg-black/10">
+                <span className="block h-full rounded-full bg-[#111]" style={{ width: `${r.pct}%` }} />
+              </span>
+              <span className="w-10 text-right text-sm font-bold tabular-nums">{r.pct}%</span>
+            </li>
+          ))}
+        </ul>
         <p className="mt-5 text-xs font-medium opacity-70">Contoh data · tanpa nama, tanpa isi jurnal</p>
       </div>
     ),
