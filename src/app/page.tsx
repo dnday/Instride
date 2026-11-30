@@ -1,96 +1,122 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { Icon } from "@/components/Icon";
+import { Icon, type IconName } from "@/components/Icon";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MoodFace } from "@/components/MoodFace";
 import { Parallax } from "@/components/Parallax";
 
-const campusSees = ["Rata-rata mood mingguan seluruh kampus", "Persentase sentimen positif, netral, dan negatif", "Jumlah mahasiswa aktif per minggu"];
-const campusNeverSees = ["Nama, email, atau identitasmu", "Isi jurnal pribadimu", "Data minggu dengan kurang dari 10 mahasiswa"];
-
-/** Pemilih mood seperti di aplikasi: lingkaran 1–5, satu terpilih. */
-function MoodRow({ active, small = false }: { active: number; small?: boolean }) {
-  return (
-    <div className="flex justify-between gap-2">
-      {[1, 2, 3, 4, 5].map((v) => (
-        <span key={v}
-          className={`grid place-items-center rounded-full border font-semibold ${small ? "h-9 w-9 text-sm" : "h-10 w-10 sm:h-12 sm:w-12"} ${
-            v === active ? "border-brand-700 bg-brand-700 text-on-brand" : "border-brand-100 bg-surface-raised text-ink"
-          }`}>
-          {v}
-        </span>
-      ))}
-    </div>
-  );
-}
+const INK = "text-[#111]"; // teks di atas panel warna mood: selalu gelap agar kontras di kedua tema
 
 function Sparkline({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 200 50" preserveAspectRatio="none" className={className} aria-hidden="true">
-      <polyline fill="none" stroke="rgb(var(--mood-4))" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
+      <polyline fill="none" stroke="#111" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round"
         strokeLinejoin="round" points="0,35 33,30 66,38 100,22 133,26 166,14 200,18" />
     </svg>
   );
 }
 
-const steps = [
+const steps: { title: string; desc: string; label: string; bg: string; ui: ReactNode }[] = [
   {
     title: "Catat mood dan jurnal",
-    desc: "Pilih mood harian pada skala 1 sampai 5 lalu tulis jurnal singkat. Cukup satu menit.",
-    label: "Contoh form mood: skala 1 sampai 5 dengan mood 4 terpilih",
+    desc: "Pilih satu dari lima karakter mood, lalu tulis atau dikte jurnal singkat. Cukup satu menit setiap hari.",
+    label: "Contoh form mood: lima karakter mood dengan mood 4 terpilih",
+    bg: "bg-[rgb(var(--mood-5))]",
     ui: (
-      <>
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">Mood hari ini</p>
-        <div className="mt-3"><MoodRow active={4} small /></div>
-        <div className="mt-4 space-y-2">
-          <span className="block h-2 w-full rounded-full bg-brand-100" />
-          <span className="block h-2 w-2/3 rounded-full bg-brand-100" />
+      <div className="w-full rounded-3xl bg-white/70 p-5 sm:p-6">
+        <p className="text-sm font-semibold">Bagaimana perasaanmu hari ini?</p>
+        <div className="mt-4 flex justify-between">
+          {[1, 2, 3, 4, 5].map((v) => (
+            <span key={v} className={`rounded-full p-1 ${v === 4 ? "ring-[3px] ring-[#111]" : ""}`}>
+              <MoodFace value={v} className="h-9 w-9 sm:h-12 sm:w-12" />
+            </span>
+          ))}
         </div>
-      </>
+        <div className="mt-5 space-y-2">
+          <span className="block h-2.5 w-full rounded-full bg-black/10" />
+          <span className="block h-2.5 w-2/3 rounded-full bg-black/10" />
+        </div>
+      </div>
     ),
   },
   {
     title: "Pahami pola emosimu",
-    desc: "IndoBERT membaca sentimen jurnalmu, lalu dashboard menampilkan tren mood dari minggu ke minggu.",
-    label: "Contoh dashboard pribadi: sentimen jurnal positif dan grafik tren mood 7 hari",
+    desc: "IndoBERT membaca sentimen jurnal berbahasa Indonesia, lalu Dashboard Saya menunjukkan tren, hari beruntun, dan hari terbaikmu.",
+    label: "Contoh dashboard pribadi: grafik tren mood 7 hari dengan sentimen positif",
+    bg: "bg-[rgb(var(--mood-2))]",
     ui: (
-      <>
+      <div className="w-full rounded-3xl bg-white/70 p-5 sm:p-6">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Tren 7 hari</p>
-          <span className="rounded-full border border-transparent bg-[rgb(var(--mood-4-tint))] text-ink px-2.5 py-0.5 text-xs font-semibold">Positif</span>
+          <p className="text-sm font-semibold">Tren 7 hari</p>
+          <span className="rounded-full bg-[#111] px-3 py-1 text-xs font-semibold text-white">Positif</span>
         </div>
-        <Sparkline className="mt-4 h-16 w-full" />
-      </>
+        <Sparkline className="mt-5 h-20 w-full" />
+        <div className="mt-4 flex justify-between text-xs font-medium opacity-70">
+          {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((d) => <span key={d}>{d}</span>)}
+        </div>
+      </div>
     ),
   },
   {
-    title: "Dukungan dari kampus",
-    desc: "Unit konseling melihat tren kampus secara anonim untuk merancang dukungan yang tepat waktu.",
+    title: "Kampus membantu lebih awal",
+    desc: "Unit konseling melihat tren seluruh kampus secara anonim untuk merancang dukungan yang tepat waktu.",
     label: "Contoh dashboard kampus: distribusi sentimen agregat positif, netral, dan negatif",
+    bg: "bg-[rgb(var(--mood-4))]",
     ui: (
-      <>
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">Sentimen kampus minggu ini</p>
-        <div className="mt-4 flex h-4 overflow-hidden rounded-full">
-          <span className="w-[58%] bg-[rgb(var(--mood-4))]" />
-          <span className="w-[27%] bg-neutral" />
-          <span className="w-[15%] bg-negative" />
+      <div className="w-full rounded-3xl bg-white/70 p-5 sm:p-6">
+        <p className="text-sm font-semibold">Sentimen kampus minggu ini</p>
+        <div className="mt-5 flex h-5 overflow-hidden rounded-full">
+          <span className="w-[58%] bg-[#111]" />
+          <span className="w-[27%] bg-black/30" />
+          <span className="w-[15%] bg-[rgb(var(--mood-1))]" />
         </div>
-        <div className="mt-3 flex justify-between text-xs font-medium text-ink">
+        <div className="mt-3 flex justify-between text-xs font-semibold">
           <span>Positif 58%</span><span>Netral 27%</span><span>Negatif 15%</span>
         </div>
-      </>
+        <p className="mt-5 text-xs font-medium opacity-70">Contoh data · tanpa nama, tanpa isi jurnal</p>
+      </div>
     ),
   },
 ];
 
-const riwayat = [
-  { day: "Kamis, 12 November", mood: 4, sentiment: "Positif", w: "80%", cls: "border-transparent bg-[rgb(var(--mood-4-tint))] text-ink" },
-  { day: "Rabu, 11 November", mood: 3, sentiment: "Netral", w: "55%", cls: "border-brand-100 bg-surface text-muted" },
-  { day: "Selasa, 10 November", mood: 2, sentiment: "Negatif", w: "70%", cls: "border-negative/30 bg-negative-tint text-negative" },
+const features: { icon: IconName; title: string; desc: string; tint: string }[] = [
+  { icon: "mic", title: "Dikte suara", desc: "Malas mengetik? Bicara saja, jurnalmu ditulis otomatis.", tint: "bg-[rgb(var(--mood-3))]" },
+  { icon: "calendar", title: "Kalender mood", desc: "Satu bulan dalam satu pandangan, berwarna sesuai mood.", tint: "bg-[rgb(var(--mood-5))]" },
+  { icon: "flame", title: "Hari beruntun", desc: "Kebiasaan kecil yang terlihat tumbuh setiap hari.", tint: "bg-[rgb(var(--mood-1))]" },
+  { icon: "leaf", title: "Latihan napas", desc: "Satu menit napas 4-6 untuk meredakan tegang.", tint: "bg-[rgb(var(--mood-4))]" },
+  { icon: "hand", title: "Grounding 5-4-3-2-1", desc: "Kembali ke saat ini lewat lima indra.", tint: "bg-[rgb(var(--mood-2))]" },
+  { icon: "bell", title: "Pengingat harian", desc: "Notifikasi lembut di jam yang kamu pilih.", tint: "bg-[rgb(var(--mood-5))]" },
 ];
 
-// Satu bagian per layar (hero = layar dikurangi nav 4rem); di ponsel bagian boleh tumbuh mengikuti isi.
-const SCREEN = "min-h-svh flex flex-col justify-center py-16";
+const campusSees = ["Rata-rata mood mingguan seluruh kampus", "Persentase sentimen positif, netral, dan negatif", "Jumlah mahasiswa aktif per minggu"];
+const campusNeverSees = ["Nama, email, atau identitasmu", "Isi jurnal pribadimu", "Data minggu dengan kurang dari 10 mahasiswa"];
+
+const riwayat = [
+  { day: "Kamis, 12 November", mood: 4, sentiment: "Positif", w: "80%" },
+  { day: "Rabu, 11 November", mood: 3, sentiment: "Netral", w: "55%" },
+  { day: "Selasa, 10 November", mood: 2, sentiment: "Negatif", w: "70%" },
+];
+
+const footerLinks: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+  { title: "Instride", links: [{ label: "Cara kerja", href: "#cara-kerja" }, { label: "Fitur", href: "#fitur" }, { label: "Privasi", href: "#privasi" }] },
+  { title: "Akun", links: [{ label: "Masuk", href: "/login" }, { label: "Daftar", href: "/register" }, { label: "Bantuan", href: "/bantuan" }] },
+  {
+    title: "Darurat",
+    links: [
+      { label: "Healing119 (119 ext. 8)", href: "tel:119" },
+      { label: "Darurat nasional 112", href: "tel:112" },
+      { label: "healing119.id", href: "https://healing119.id", external: true },
+    ],
+  },
+  {
+    title: "Proyek",
+    links: [
+      { label: "Halaman kelompok", href: "https://dnday.github.io/Instride/", external: true },
+      { label: "Kode sumber", href: "https://github.com/dnday/Instride", external: true },
+    ],
+  },
+];
 
 export default function Home() {
   return (
@@ -138,76 +164,90 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Cara kerja */}
-        <section id="cara-kerja" className={`${SCREEN} scroll-mt-16 bg-surface-raised border-y border-brand-100`}>
+        {/* Cara kerja: satu panel warna mood per langkah */}
+        <section id="cara-kerja" className="scroll-mt-16 py-20 sm:py-28">
           <div className="wrap">
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">Cara kerja Instride</h2>
-            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink">
-              Tiga langkah dari catatan harian sampai dukungan kampus.
-            </p>
-            <ol className="mt-10 grid gap-6 md:grid-cols-3">
+            <h2 className="max-w-2xl font-serif text-4xl sm:text-5xl text-ink text-balance">Tiga langkah kecil, setiap hari</h2>
+            <ol className="mt-12 space-y-6">
               {steps.map((s, i) => (
-                <li key={s.title} className="flex flex-col rounded-2xl border border-brand-100 bg-surface p-5">
-                  <div role="img" data-ui aria-label={s.label} className="rounded-xl border border-brand-100 bg-surface-raised p-4 h-40">
-                    {s.ui}
+                <li key={s.title} className={`grid items-center gap-8 overflow-hidden rounded-[2rem] p-6 sm:p-10 md:grid-cols-2 ${s.bg} ${INK}`}>
+                  <div className={i % 2 ? "md:order-2" : ""}>
+                    <span className="font-serif text-6xl sm:text-7xl opacity-30">0{i + 1}</span>
+                    <h3 className="mt-2 font-serif text-3xl sm:text-4xl text-balance">{s.title}</h3>
+                    <p className="mt-4 max-w-md text-lg leading-relaxed">{s.desc}</p>
                   </div>
-                  <h3 className="mt-5 flex items-center gap-3 text-lg font-semibold text-ink">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-700 text-sm text-on-brand">{i + 1}</span>
-                    {s.title}
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-ink">{s.desc}</p>
+                  <Parallax speed={-0.06}>
+                    <div role="img" data-ui aria-label={s.label}>{s.ui}</div>
+                  </Parallax>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* Privasi: pita gelap */}
-        <section id="privasi" className={`${SCREEN} scroll-mt-16 bg-band text-white`}>
+        {/* Fitur */}
+        <section id="fitur" aria-labelledby="fitur-judul" className="scroll-mt-16 bg-surface-raised py-20 sm:py-28">
           <div className="wrap">
-            <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12 items-start">
-              <div className="min-w-0 lg:col-span-6">
-                <h2 className="font-serif text-3xl sm:text-4xl font-semibold">Privasi jurnal mahasiswa</h2>
-                <p className="mt-4 max-w-xl text-lg leading-relaxed text-white">
-                  Kampus hanya melihat gambaran besar. Data dikumpulkan secara agregat dan anonim, dan aturan aksesnya
-                  ditegakkan langsung di database.
+            <h2 id="fitur-judul" className="max-w-2xl font-serif text-4xl sm:text-5xl text-ink text-balance">
+              Dibuat untuk hari baik maupun hari berat
+            </h2>
+            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {features.map((f) => (
+                <li key={f.title} className="rounded-3xl bg-surface p-6">
+                  <span className={`grid h-12 w-12 place-items-center rounded-2xl ${f.tint} ${INK}`}>
+                    <Icon name={f.icon} className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-5 text-xl font-bold text-ink">{f.title}</h3>
+                  <p className="mt-2 leading-relaxed text-muted">{f.desc}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Privasi */}
+        <section id="privasi" className="scroll-mt-16 py-20 sm:py-28">
+          <div className="wrap">
+            <div className="grid items-center gap-10 lg:grid-cols-2">
+              <div>
+                <h2 className="font-serif text-4xl sm:text-5xl text-ink text-balance">Jurnalmu hanya untukmu</h2>
+                <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+                  Kampus hanya melihat gambaran besar. Jurnal banyak mahasiswa digabung menjadi angka anonim, dan aturan
+                  aksesnya ditegakkan langsung di database, bukan sekadar di tampilan.
                 </p>
               </div>
-              {/* Diagram: banyak jurnal pribadi menjadi satu angka agregat */}
-              <svg viewBox="0 0 520 170" role="img" className="min-w-0 w-full lg:col-span-6"
-                aria-label="Diagram: jurnal pribadi banyak mahasiswa digabung menjadi statistik anonim sebelum sampai ke unit konseling">
-                {[20, 65, 110].map((y) => (
-                  <g key={y}>
-                    <rect x="2" y={y} width="120" height="34" rx="10" fill="rgb(var(--brand-700))" />
-                    <rect x="16" y={y + 14} width="70" height="6" rx="3" fill="rgb(var(--brand-100))" />
-                    <path d={`M122 ${y + 17} C170 ${y + 17} 170 82 215 82`} fill="none" stroke="rgb(var(--brand-500))" strokeWidth="2" />
-                  </g>
-                ))}
-                <rect x="215" y="52" width="130" height="60" rx="14" fill="rgb(var(--surface))" />
-                <text x="280" y="78" textAnchor="middle" fontSize="13" fontWeight="600" fill="rgb(var(--brand-900))">Agregat anonim</text>
-                <text x="280" y="97" textAnchor="middle" fontSize="12" fill="rgb(var(--brand-900))">min. 10 mahasiswa</text>
-                <path d="M345 82 H395" fill="none" stroke="rgb(var(--brand-500))" strokeWidth="2" />
-                <rect x="395" y="52" width="122" height="60" rx="14" fill="rgb(var(--brand-700))" />
-                <rect x="412" y="88" width="14" height="12" rx="2" fill="rgb(var(--brand-100))" />
-                <rect x="432" y="76" width="14" height="24" rx="2" fill="rgb(var(--brand-100))" />
-                <rect x="452" y="66" width="14" height="34" rx="2" fill="rgb(var(--brand-100))" />
-                <rect x="472" y="80" width="14" height="20" rx="2" fill="rgb(var(--brand-100))" />
-              </svg>
+              {/* Diagram: banyak karakter mood (jurnal pribadi) menjadi satu angka agregat */}
+              <div role="img"
+                aria-label="Diagram: jurnal pribadi banyak mahasiswa digabung menjadi statistik anonim minimal 10 mahasiswa sebelum sampai ke unit konseling"
+                className="flex items-center justify-between gap-2 rounded-[2rem] bg-surface-raised p-5 sm:gap-3 sm:p-8">
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                  {[1, 2, 3, 4, 5, 4].map((v, i) => <MoodFace key={i} value={v} className="h-8 w-8 sm:h-11 sm:w-11" />)}
+                </div>
+                <Icon name="arrowRight" className="h-5 w-5 shrink-0 text-muted sm:h-6 sm:w-6" />
+                <div className="rounded-2xl bg-surface px-3 py-4 text-center sm:px-4 sm:py-5">
+                  <p className="font-serif text-3xl text-ink">3,8</p>
+                  <p className="mt-1 text-xs font-semibold text-muted">rata-rata<br />min. 10 orang</p>
+                </div>
+                <Icon name="arrowRight" className="h-5 w-5 shrink-0 text-muted sm:h-6 sm:w-6" />
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-700 text-on-brand sm:h-14 sm:w-14">
+                  <Icon name="campus" className="h-6 w-6 sm:h-7 sm:w-7" />
+                </span>
+              </div>
             </div>
-            <div className="mt-14 grid gap-x-6 gap-y-8 md:grid-cols-2">
-              <div>
-                <h3 className="text-lg font-semibold">Data yang dilihat unit konseling</h3>
-                <ul className="mt-4 space-y-3">
+            <div className="mt-12 grid gap-4 md:grid-cols-2">
+              <div className={`rounded-[2rem] bg-[rgb(var(--mood-4))] p-6 sm:p-8 ${INK}`}>
+                <h3 className="text-xl font-bold">Yang dilihat unit konseling</h3>
+                <ul className="mt-5 space-y-3 text-lg">
                   {campusSees.map((t) => (
-                    <li key={t} className="flex gap-3"><Icon name="check" className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
+                    <li key={t} className="flex gap-3"><Icon name="check" className="mt-1 h-5 w-5 shrink-0" /> {t}</li>
                   ))}
                 </ul>
               </div>
-              <div>
-                <h3 className="text-lg font-semibold">Data yang tidak pernah dilihat</h3>
-                <ul className="mt-4 space-y-3">
+              <div className={`rounded-[2rem] bg-[rgb(var(--mood-1))] p-6 sm:p-8 ${INK}`}>
+                <h3 className="text-xl font-bold">Yang tidak pernah dilihat</h3>
+                <ul className="mt-5 space-y-3 text-lg">
                   {campusNeverSees.map((t) => (
-                    <li key={t} className="flex gap-3"><Icon name="cross" className="w-5 h-5 shrink-0 text-brand-100" /> {t}</li>
+                    <li key={t} className="flex gap-3"><Icon name="cross" className="mt-1 h-5 w-5 shrink-0" /> {t}</li>
                   ))}
                 </ul>
               </div>
@@ -215,50 +255,92 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Penutup: ajakan + bantuan + footer dalam satu layar */}
-        <section aria-labelledby="mulai" className="min-h-svh grid pt-16 pb-8">
-          <div className="wrap grid content-center">
-            <div className="grid gap-x-6 gap-y-10 lg:grid-cols-12 items-start">
-              <div className="min-w-0 lg:col-span-6">
-                <h2 id="mulai" className="font-serif text-3xl sm:text-4xl font-semibold text-ink text-balance">
-                  Catatan mood pertamamu selesai dalam 1 menit
-                </h2>
-                <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink">
+        {/* Ajakan */}
+        <section aria-labelledby="mulai" className="pb-20 sm:pb-28">
+          <div className="wrap">
+            <div className={`grid items-center gap-10 rounded-[2rem] bg-[rgb(var(--mood-3))] p-6 sm:p-12 lg:grid-cols-2 ${INK}`}>
+              <div>
+                <h2 id="mulai" className="font-serif text-4xl sm:text-5xl text-balance">Catatan pertamamu selesai dalam 1 menit</h2>
+                <p className="mt-5 max-w-xl text-lg leading-relaxed">
                   Daftar dengan email kampus atau akun Google, lalu lihat riwayat dan trenmu tumbuh dari hari ke hari.
                 </p>
-                <div className="mt-8"><Link href="/register" className="btn">Mulai Sekarang</Link></div>
+                <Link href="/register"
+                  className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#111] px-6 font-semibold text-white transition-transform duration-150 ease-out active:scale-[0.96]">
+                  Mulai mencatat <Icon name="arrowRight" className="h-5 w-5" />
+                </Link>
               </div>
               <div role="img" data-ui aria-label="Tampilan riwayat jurnal Instride: tiga catatan harian dengan mood dan label sentimen"
-                className="min-w-0 lg:col-span-6 rounded-3xl border border-brand-100 bg-surface-raised p-5 sm:p-8 divide-y divide-brand-100">
+                className="space-y-3">
                 {riwayat.map((r) => (
-                  <div key={r.day} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-brand-700 font-semibold text-brand-900">{r.mood}</span>
+                  <div key={r.day} className="flex items-center gap-4 rounded-3xl bg-white/70 p-4">
+                    <MoodFace value={r.mood} className="h-11 w-11 shrink-0" />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-ink">{r.day}</span>
-                      <span className="mt-2 block h-2 rounded-full bg-brand-100" style={{ width: r.w }} />
+                      <span className="block font-semibold">{r.day}</span>
+                      <span className="mt-2 block h-2 rounded-full bg-black/10" style={{ width: r.w }} />
                     </span>
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${r.cls}`}>{r.sentiment}</span>
+                    <span className="rounded-full bg-[#111] px-3 py-1 text-xs font-semibold text-white">{r.sentiment}</span>
                   </div>
                 ))}
               </div>
             </div>
-
-            <div className="mt-12 grid gap-x-6 gap-y-5 lg:grid-cols-12 items-center">
-              <div className="lg:col-span-7">
-                <h3 className="text-lg font-semibold text-ink">Bantuan psikologis 24 jam</h3>
-                <p className="mt-1 text-ink">
-                  Instride bukan pengganti tenaga profesional. Layanan Healing119 Kemenkes gratis dan rahasia.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-                <a href="tel:119" className="btn-ghost"><Icon name="phone" className="w-4 h-4" />Telepon 119 ext. 8</a>
-                <a href="https://healing119.id" target="_blank" rel="noopener noreferrer" className="btn-ghost">Buka healing119.id</a>
-              </div>
-            </div>
-            <footer className="mt-10 text-sm text-muted">Instride · Senior Project DTETI UGM 2026</footer>
           </div>
         </section>
       </main>
+
+      {/* Footer */}
+      <footer className="bg-[#111] text-white">
+        <div className="wrap pt-16 sm:pt-20">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <div className="flex gap-1.5" aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((v) => <MoodFace key={v} value={v} className="h-8 w-8" />)}
+              </div>
+              <p className="mt-6 max-w-xs text-lg leading-relaxed text-white/80">
+                Jurnal harian dan pemantauan wellbeing mahasiswa, dengan privasi sebagai dasar.
+              </p>
+              <a href="tel:119"
+                className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#111] transition-transform duration-150 ease-out active:scale-[0.96]">
+                <Icon name="phone" className="h-4 w-4" /> Butuh bicara sekarang? 119 ext. 8
+              </a>
+            </div>
+            <nav aria-label="Tautan footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+              {footerLinks.map((g) => (
+                <div key={g.title}>
+                  <h3 className="text-sm font-semibold text-white/50">{g.title}</h3>
+                  <ul className="mt-4 space-y-3">
+                    {g.links.map((l) => (
+                      <li key={l.label}>
+                        {l.href.startsWith("/") ? (
+                          <Link href={l.href} className="font-medium hover:underline">{l.label}</Link>
+                        ) : (
+                          <a href={l.href} className="font-medium hover:underline"
+                            {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                            {l.label}
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </div>
+
+          <p className="mt-16 max-w-3xl text-sm leading-relaxed text-white/50">
+            Instride adalah alat bantu refleksi, bukan pengganti diagnosis atau layanan psikolog profesional. Bila kamu
+            atau orang di sekitarmu dalam bahaya, hubungi 112.
+          </p>
+
+          {/* Nama besar di dasar halaman */}
+          <p aria-hidden="true" className="mt-10 select-none font-serif text-[22vw] leading-[0.8] tracking-tighter text-white/10 sm:text-[18vw]">
+            Instride
+          </p>
+          <div className="flex flex-wrap justify-between gap-2 border-t border-white/10 py-6 text-sm text-white/50">
+            <span>© 2026 Instride · Senior Project DTETI UGM</span>
+            <span>Dibuat oleh Kelompok Instride</span>
+          </div>
+        </div>
+      </footer>
     </>
   );
 }
