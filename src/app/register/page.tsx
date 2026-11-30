@@ -134,7 +134,7 @@ export default function RegisterPage() {
                 setConsent(e.target.checked);
                 if (e.target.checked) setConsentError(null);
               }}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-[#2A7470]"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700"
               aria-invalid={consentError ? "true" : undefined}
               aria-describedby={consentError ? "consent-error" : undefined}
             />
