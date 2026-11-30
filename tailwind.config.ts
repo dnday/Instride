@@ -42,7 +42,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        serif: ["var(--font-serif)", "Georgia", "serif"],
+        // Judul memakai font yang sama (tebal), kelas font-serif dipertahankan agar tidak perlu ubah semua komponen
+        serif: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
     },
   },

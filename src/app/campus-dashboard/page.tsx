@@ -6,6 +6,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
 import { PageEnter } from "@/components/Motion";
 import { CampusSkeleton } from "@/components/Skeleton";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -85,7 +86,10 @@ export default function CampusDashboard() {
           <Link href="/" className="font-serif text-2xl font-semibold text-brand-900">
             Instride <span className="font-sans text-sm font-medium text-muted">Unit Konseling</span>
           </Link>
-          <Link href="/" className="text-sm font-medium text-muted hover:text-ink">Beranda</Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/" className="text-sm font-medium text-muted hover:text-ink">Beranda</Link>
+          </div>
         </div>
       </header>
 

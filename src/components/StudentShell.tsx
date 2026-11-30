@@ -1,6 +1,7 @@
 "use client";
 
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { m } from "framer-motion";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -95,10 +96,13 @@ export function StudentNav() {
               ))}
             </ul>
           </nav>
+          <div className="ml-auto flex items-center sm:ml-0">
+          <ThemeToggle />
           <button type="button" onClick={logout} disabled={loggingOut}
-            className="ml-auto sm:ml-0 min-h-11 px-3 text-sm font-medium text-ink transition-[transform,color] duration-150 ease-out hover:text-brand-700 enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:text-muted motion-reduce:enabled:active:scale-100">
+            className="min-h-11 px-3 text-sm font-medium text-ink transition-[transform,color] duration-150 ease-out hover:text-brand-700 enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:text-muted motion-reduce:enabled:active:scale-100">
             {loggingOut ? "Keluar..." : "Keluar"}
           </button>
+          </div>
         </div>
       </header>
 

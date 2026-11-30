@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Icon } from "@/components/Icon";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { HeroBackdrop, Parallax } from "@/components/Parallax";
 
 const campusSees = ["Rata-rata mood mingguan seluruh kampus", "Persentase sentimen positif, netral, dan negatif", "Jumlah mahasiswa aktif per minggu"];
@@ -102,6 +103,7 @@ export default function Home() {
           <nav aria-label="Navigasi utama" className="flex items-center gap-1 sm:gap-4 text-sm font-medium">
             <a href="#cara-kerja" className="hidden md:inline-flex min-h-11 items-center px-2 text-ink hover:text-brand-700">Cara kerja</a>
             <a href="#privasi" className="hidden md:inline-flex min-h-11 items-center px-2 text-ink hover:text-brand-700">Privasi</a>
+            <ThemeToggle />
             <Link href="/login" className="inline-flex min-h-11 items-center px-3 -mr-3 sm:mr-0 text-ink hover:text-brand-700">Masuk</Link>
             <Link href="/register" className="btn hidden sm:inline-flex">Mulai Sekarang</Link>
           </nav>
