@@ -60,7 +60,7 @@ export function StudentNav() {
   const isActive = (href: string) => path === href || path === `${href}/`;
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-brand-100">
+      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-6">
           <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
           <nav aria-label="Navigasi mahasiswa" className="hidden sm:block flex-1">
@@ -90,7 +90,7 @@ export function StudentNav() {
       </header>
 
       {/* Ponsel: tab bawah seperti aplikasi, mudah dijangkau jempol */}
-      <nav aria-label="Navigasi mahasiswa (ponsel)" className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-brand-100 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="Navigasi mahasiswa (ponsel)" className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-brand-100 bg-surface-raised/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
         <ul className="isolate grid grid-cols-5">
           {NAV.map((n) => (
             <li key={n.href}>
@@ -138,7 +138,7 @@ export function Loading() {
 
 export function ErrorNote({ message }: { message: string }) {
   return (
-    <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+    <p role="alert" className="rounded-xl bg-negative-tint p-3 text-sm text-negative">
       {message}
     </p>
   );
@@ -146,13 +146,13 @@ export function ErrorNote({ message }: { message: string }) {
 
 const BADGE: Record<string, string> = {
   Positif: "bg-brand-50 text-brand-900 border-brand-100",
-  Netral: "bg-gray-50 text-gray-700 border-gray-200",
-  Negatif: "bg-orange-50 text-negative border-orange-100",
+  Netral: "bg-surface text-muted border-brand-100",
+  Negatif: "bg-negative-tint text-negative border-negative/30",
 };
 
 export function SentimentBadge({ sentiment }: { sentiment: string | null }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${BADGE[sentiment ?? ""] ?? "bg-white text-muted border-brand-100"}`}>
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${BADGE[sentiment ?? ""] ?? "bg-surface-raised text-muted border-brand-100"}`}>
       {sentiment ?? "Menunggu analisis"}
     </span>
   );
