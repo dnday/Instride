@@ -66,11 +66,24 @@ Akun konselor dibuat dengan mendaftar biasa, lalu admin mengubah kolom `role` me
 
 Secrets yang dibutuhkan: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN`.
 
+## Hosting VM (IaaS)
+
+Aplikasi juga berjalan di VM Azure (Ubuntu LTS, Standard_B2ls_v2) memakai Docker dan Caddy dengan HTTPS otomatis.
+
+1. Arahkan domain (mis. DuckDNS) ke Public IP VM dan buka port 22, 80, 443 di NSG.
+2. Di VM jalankan `curl -fsSLO https://raw.githubusercontent.com/dnday/Instride/main/deploy/setup-vm.sh && bash setup-vm.sh`.
+3. Isi `Instride/.env` (lihat `deploy/.env.example`), lalu `cd Instride && sudo docker compose up -d --build`.
+4. Tambahkan domain VM ke *Redirect URLs* di Supabase Auth agar login Google berfungsi.
+
+Pembaruan berikutnya cukup lewat workflow **Deploy VM** (manual) dengan secrets `VM_HOST`, `VM_USER`, `VM_SSH_KEY`.
+
 ## Dokumentasi
 
 - [API Specification](API_SPEC.md)
 - [Validation Rules](VALIDATION_RULES.md)
 - [Test Cases](TEST_CASES.md)
+- [Privasi dan Dasar Klinis](PRIVASI_DAN_DASAR_KLINIS.md)
+- [Laporan Uji Anonimitas](docs/UJI_ANONIMITAS.md)
 
 ## Tim
 
