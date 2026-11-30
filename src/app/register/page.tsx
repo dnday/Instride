@@ -120,7 +120,7 @@ export default function RegisterPage() {
         )}
 
         {formError && (
-          <div className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">
+          <div className="mb-4 rounded-xl bg-negative-tint p-3 text-sm text-negative" role="alert">
             {formError}
           </div>
         )}
@@ -148,7 +148,7 @@ export default function RegisterPage() {
             </span>
           </label>
           {consentError && (
-            <p id="consent-error" className="mt-2 text-xs text-red-600" role="alert">
+            <p id="consent-error" className="mt-2 text-xs text-negative" role="alert">
               {consentError}
             </p>
           )}
@@ -178,12 +178,12 @@ export default function RegisterPage() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className={`field mt-1 ${fieldErrors.name ? "border-red-500" : ""}`}
+              className={`field mt-1 ${fieldErrors.name ? "border-negative" : ""}`}
               aria-invalid={fieldErrors.name ? "true" : undefined}
               aria-describedby={fieldErrors.name ? "name-error" : undefined}
             />
             {fieldErrors.name && (
-              <p id="name-error" className="mt-1 text-xs text-red-600" role="alert">
+              <p id="name-error" className="mt-1 text-xs text-negative" role="alert">
                 {fieldErrors.name}
               </p>
             )}
@@ -199,12 +199,12 @@ export default function RegisterPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={`field mt-1 ${fieldErrors.email ? "border-red-500" : ""}`}
+              className={`field mt-1 ${fieldErrors.email ? "border-negative" : ""}`}
               aria-invalid={fieldErrors.email ? "true" : undefined}
               aria-describedby={fieldErrors.email ? "email-error" : undefined}
             />
             {fieldErrors.email && (
-              <p id="email-error" className="mt-1 text-xs text-red-600" role="alert">
+              <p id="email-error" className="mt-1 text-xs text-negative" role="alert">
                 {fieldErrors.email}
               </p>
             )}
@@ -220,12 +220,12 @@ export default function RegisterPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={`field mt-1 ${fieldErrors.password ? "border-red-500" : ""}`}
+              className={`field mt-1 ${fieldErrors.password ? "border-negative" : ""}`}
               aria-invalid={fieldErrors.password ? "true" : undefined}
               aria-describedby={fieldErrors.password ? "password-error" : undefined}
             />
             {fieldErrors.password && (
-              <p id="password-error" className="mt-1 text-xs text-red-600" role="alert">
+              <p id="password-error" className="mt-1 text-xs text-negative" role="alert">
                 {fieldErrors.password}
               </p>
             )}
