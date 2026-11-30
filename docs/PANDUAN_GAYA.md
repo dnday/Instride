@@ -20,7 +20,41 @@ Seluruh warna utama didefinisikan sebagai kanal RGB di `:root` pada `src/app/glo
 | `--brand-200` | `bg-brand-200` | `185 227 222` | `#B9E3DE` | Hover tombol sekunder |
 | `--brand-500` | `bg-brand`, `bg-brand-500` | `79 167 161` | `#4FA7A1` | Aksen dekoratif (bukan latar teks putih) |
 | `--brand-700` | `bg-brand-700`, `text-brand-700` | `42 116 112` | `#2A7470` | Tombol utama, tautan, aksen kontras AA |
-| `--brand-900` | `bg-brand-900`, `text-brand-900` | `31 78 75` | `#1F4E4B` | Teks di atas tint, pita gelap privasi, fokus |
+| `--brand-900` | `bg-brand-900`, `text-brand-900` | `31 78 75` | `#1F4E4B` | Teks di atas tint, fokus |
+| `--on-brand` | `text-on-brand` | `255 255 255` | `#FFFFFF` | Teks di atas tombol `bg-brand-700` dan `bg-negative` |
+| `--band` | `bg-band` | `31 78 75` | `#1F4E4B` | Latar pita gelap privasi (tetap gelap di kedua tema) |
+
+### Palet Gelap
+
+Mode gelap didefinisikan di `src/app/globals.css` melalui tiga lapis selektor agar preferensi sistem dan pilihan manual sama-sama bekerja dengan prioritas pilihan manual:
+1. `@media (prefers-color-scheme: dark)` yang dibatasi ke `:root:not([data-theme="light"])`
+2. `:root[data-theme="dark"]`
+
+Skala `brand-50`–`brand-900` dibalik di mode gelap agar `text-brand-700` dan `text-brand-900` tetap lolos kontras WCAG AA (`>= 4.5:1`) di atas permukaan gelap, sementara `--on-brand` beralih ke gelap (`15 22 22`) dan `--band` tetap gelap (`21 52 50`). Properti `color-scheme` ikut diatur di `:root` agar kontrol bawaan browser (scrollbar, input) menyesuaikan tema.
+
+| Token CSS | Nilai RGB Gelap | Hex Referensi | Pemakaian |
+| :--- | :--- | :--- | :--- |
+| `--surface` | `15 22 22` | `#0F1616` | Latar halaman utama |
+| `--surface-raised` | `24 34 34` | `#182222` | Latar kartu, input, navbar, tooltip grafik |
+| `--ink` | `234 240 239` | `#EAF0EF` | Teks utama dan angka |
+| `--muted` | `160 174 171` | `#A0AEAB` | Teks sekunder, label, placeholder |
+| `--neutral` | `122 136 133` | `#7A8885` | Batang sentimen netral, scrollbar |
+| `--negative` | `232 131 104` | `#E88368` | Sentimen negatif, pesan error, peringatan krisis |
+| `--negative-tint` | `58 28 23` | `#3A1C17` | Latar status error, peringatan krisis, dikte suara |
+| `--brand-50` | `25 45 44` | `#192D2C` | Latar chip, pill aktif |
+| `--brand-100` | `37 65 63` | `#25413F` | Garis tepi kartu, pembatas, grid grafik, seleksi teks |
+| `--brand-200` | `48 84 81` | `#305451` | Hover tombol sekunder |
+| `--brand-500` | `79 167 161` | `#4FA7A1` | Aksen dekoratif |
+| `--brand-700` | `91 181 175` | `#5BB5AF` | Tombol utama, tautan, garis grafik |
+| `--brand-900` | `207 233 230` | `#CFE9E6` | Teks di atas tint, logo, outline `:focus-visible` |
+| `--on-brand` | `15 22 22` | `#0F1616` | Teks di atas tombol `bg-brand-700` dan `bg-negative` |
+| `--band` | `21 52 50` | `#153432` | Latar pita gelap privasi |
+
+### Pengaturan Tema & Anti-Kedip
+
+- Pilihan tema (`Terang`, `Gelap`, `Ikut sistem`) tersedia di halaman Profil (`src/app/(mahasiswa)/profil/page.tsx`) dan dikelola lewat `src/lib/theme.ts`.
+- Pilihan disimpan di `localStorage` (`instride-theme`) dalam blok `try/catch` (aman di private window) dan diterapkan lewat atribut `data-theme` pada `<html>`.
+- Untuk mencegah kedip tema saat halaman statis dimuat, `src/app/layout.tsx` menjalankan skrip inline `THEME_INIT_SCRIPT` dengan strategi `beforeInteractive` agar `data-theme` terpasang sebelum paint pertama.
 
 ### Palet Mood (1–5)
 
@@ -66,6 +100,6 @@ Angka metrik, tanggal kalender, dan penghitung wajib memakai kelas `.tnum` (`fon
 ## 5. Yang Dihindari
 
 - Gradien ungu/neon generik atau warna di luar palet tenang Instride.
-- Nilai warna hex/rgb hardcode di komponen/halaman baru; gunakan token Tailwind atau `rgb(var(--...))`.
+- Nilai warna hex/rgb atau utilitas warna statis (`bg-white`, `text-red-600`, `bg-gray-50`, `bg-orange-50`) di komponen/halaman baru; gunakan token semantik Tailwind (`bg-surface-raised`, `text-on-brand`, `text-negative`, `bg-negative-tint`, `border-brand-100`) atau `rgb(var(--...))` agar mode terang dan gelap otomatis selaras.
 - Emoji sebagai ikon navigasi, status, atau tombol.
 - Tata letak kartu seragam berulang tanpa hierarki visual yang jelas (gunakan `.card` dan `.card-raised` sesuai tingkat kepentingan).
