@@ -3,6 +3,9 @@
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 import { DemoControls } from "@/components/DemoControls";
 import { Icon } from "@/components/Icon";
+import { Illustration } from "@/components/Illustration";
+import { PageEnter } from "@/components/Motion";
+import { CampusSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -86,22 +89,24 @@ export default function CampusDashboard() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10 space-y-6">
-        <div>
-          <h1 className="font-serif text-3xl font-semibold text-ink">Campus Wellbeing Overview</h1>
-          <p className="mt-1 text-muted">Tren wellbeing mahasiswa secara agregat dan anonim.</p>
-        </div>
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
+        <PageEnter className="space-y-6">
+          <div>
+            <h1 className="font-serif text-3xl font-semibold text-ink">Campus Wellbeing Overview</h1>
+            <p className="mt-1 text-muted">Tren wellbeing mahasiswa secara agregat dan anonim.</p>
+          </div>
 
-        {state.status === "loading" && <Skeleton />}
-        {state.status === "error" && <Notice {...state} />}
-        {state.status === "ready" && <Overview stats={state.stats} />}
-        {state.status === "ready" && <DemoControls />}
+          {state.status === "loading" && <CampusSkeleton />}
+          {state.status === "error" && <Notice {...state} />}
+          {state.status === "ready" && <Overview stats={state.stats} />}
+          {state.status === "ready" && <DemoControls />}
 
-        <p className="flex gap-2 text-xs text-muted">
-          <Icon name="shield" className="w-4 h-4 shrink-0" />
-          Data ditampilkan secara agregat &amp; anonim — tanpa identitas maupun isi jurnal mahasiswa. Periode dengan
-          kurang dari 10 mahasiswa aktif tidak ditampilkan.
-        </p>
+          <p className="flex gap-2 text-xs text-muted">
+            <Icon name="shield" className="w-4 h-4 shrink-0" />
+            Data ditampilkan secara agregat &amp; anonim — tanpa identitas maupun isi jurnal mahasiswa. Periode dengan
+            kurang dari 10 mahasiswa aktif tidak ditampilkan.
+          </p>
+        </PageEnter>
       </main>
     </div>
   );
@@ -121,26 +126,19 @@ function Notice({ title, message, action }: { title: string; message: string; ac
   );
 }
 
-function Skeleton() {
-  return (
-    <div aria-busy="true" aria-label="Memuat data" className="space-y-4 animate-pulse">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {[0, 1, 2].map((i) => <div key={i} className="h-28 bg-surface-raised rounded-2xl border border-brand-100" />)}
-      </div>
-      <div className="h-72 bg-surface-raised rounded-2xl border border-brand-100" />
-    </div>
-  );
-}
-
 function Overview({ stats }: { stats: Stat[] }) {
   if (stats.length === 0)
     return (
       <div className="bg-surface-raised rounded-2xl border border-brand-100 p-8 text-center">
+        <Illustration name="empty-summary" className="mx-auto mb-3 h-28 w-40" />
         <h2 className="text-lg font-semibold text-ink">Belum cukup data untuk ditampilkan</h2>
         <p className="mt-2 text-muted max-w-lg mx-auto">
           Statistik muncul setelah minimal 10 mahasiswa mencatat mood atau jurnal dalam satu minggu. Batas ini menjaga
           agar tidak ada mahasiswa yang dapat dikenali dari data agregat.
         </p>
+        <button type="button" onClick={() => window.location.reload()} className="btn-ghost mt-5">
+          Muat ulang data
+        </button>
       </div>
     );
 
