@@ -87,7 +87,7 @@ export default function LoginPage() {
         </h1>
 
         {formError && (
-          <div className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">
+          <div className="mb-4 rounded-xl bg-negative-tint p-3 text-sm text-negative" role="alert">
             {formError}
           </div>
         )}
@@ -110,12 +110,12 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={`field mt-1 ${fieldErrors.email ? "border-red-500" : ""}`}
+              className={`field mt-1 ${fieldErrors.email ? "border-negative" : ""}`}
               aria-invalid={fieldErrors.email ? "true" : undefined}
               aria-describedby={fieldErrors.email ? "email-error" : undefined}
             />
             {fieldErrors.email && (
-              <p id="email-error" className="mt-1 text-xs text-red-600" role="alert">
+              <p id="email-error" className="mt-1 text-xs text-negative" role="alert">
                 {fieldErrors.email}
               </p>
             )}
@@ -131,12 +131,12 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={`field mt-1 ${fieldErrors.password ? "border-red-500" : ""}`}
+              className={`field mt-1 ${fieldErrors.password ? "border-negative" : ""}`}
               aria-invalid={fieldErrors.password ? "true" : undefined}
               aria-describedby={fieldErrors.password ? "password-error" : undefined}
             />
             {fieldErrors.password && (
-              <p id="password-error" className="mt-1 text-xs text-red-600" role="alert">
+              <p id="password-error" className="mt-1 text-xs text-negative" role="alert">
                 {fieldErrors.password}
               </p>
             )}
