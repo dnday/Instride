@@ -1,5 +1,3 @@
-import { MOOD_COLORS } from "@/lib/mood";
-
 /**
  * Wajah mood (gaya desain Stitch "Catatan Harian"): lingkaran ber-tint warna mood dengan wajah bergaris
  * warna mood. Mood 1 bermata silang, 5 bermata senyum; lengkung mulut dari sedih ke senang.
@@ -8,7 +6,8 @@ import { MOOD_COLORS } from "@/lib/mood";
 export function MoodFace({ value, className = "h-10 w-10" }: { value: number; active?: boolean; className?: string }) {
   const v = Math.min(5, Math.max(1, Math.round(value)));
   const curve = (v - 3) * 2.4;
-  const { fill, tint } = MOOD_COLORS[v];
+  const fill = `rgb(var(--mood-${v}))`;
+  const tint = `rgb(var(--mood-${v}-tint))`;
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
       <circle cx="16" cy="16" r="16" fill={tint} />
