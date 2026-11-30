@@ -10,7 +10,8 @@ import { CardTitle, Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
 import { enterEase } from "@/components/Motion";
-import { ErrorNote, Loading, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
+import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
+import { Skeleton, SummarySkeleton } from "@/components/Skeleton";
 import { WarmGlow } from "@/components/WarmGlow";
 import { bestWeekday, type DayEntry, mergeEntries, monthGrid, streak, trendSeries, weekDelta, weeklySummary } from "@/lib/history";
 import { MOOD_LABELS } from "@/lib/mood";
@@ -18,7 +19,7 @@ import { MOOD_LABELS } from "@/lib/mood";
 // Recharts (~100 KB) dimuat setelah halaman tampil, supaya ringkasan & kalender tidak menunggu grafik
 const MoodTrendChart = dynamic(() => import("@/components/MoodTrendChart"), {
   ssr: false,
-  loading: () => <div className="h-full animate-pulse rounded-xl bg-surface motion-reduce:animate-none" aria-hidden="true" />,
+  loading: () => <Skeleton className="h-full w-full" />,
 });
 
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
@@ -56,9 +57,10 @@ export default function PersonalDashboard() {
       {auth.status === "error" && <ErrorNote message={auth.message} />}
       {error && <ErrorNote message={error} />}
       {!entries || !summary || !series || !cells ? (
-        auth.status !== "error" && <Loading />
+        auth.status !== "error" && <SummarySkeleton />
       ) : entries.length === 0 ? (
         <div className="card text-center">
+          <Illustration name="empty-summary" className="mx-auto mb-3 h-28 w-40" />
           <h2 className="font-serif text-xl font-semibold text-ink">Belum ada catatan</h2>
           <p className="mt-2 text-muted">Catat mood pertamamu; kalender dan tren akan terisi dari sana.</p>
           <Link href="/dashboard" className="btn mt-5">Tulis catatan hari ini</Link>
