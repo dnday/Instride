@@ -162,10 +162,10 @@ export function GroundingExercise() {
                 aria-label={i < taps ? `Hal ${i + 1} sudah disebut` : `Sebut hal ${i + 1}`}
                 className={`tnum grid h-12 w-12 place-items-center rounded-full border-2 text-sm font-semibold transition-colors duration-150 ${
                   i < taps
-                    ? "border-brand-700 bg-brand-700 text-white"
+                    ? "border-brand-700 bg-brand-700 text-on-brand"
                     : i === taps
-                      ? "border-brand-700 bg-white text-brand-900 hover:bg-brand-50"
-                      : "border-brand-100 bg-white text-muted"
+                      ? "border-brand-700 bg-surface-raised text-brand-900 hover:bg-brand-50"
+                      : "border-brand-100 bg-surface-raised text-muted"
                 }`}
               >
                 {i < taps ? (
