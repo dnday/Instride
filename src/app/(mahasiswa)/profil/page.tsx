@@ -4,11 +4,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
+import { Icon } from "@/components/Icon";
 import { ErrorNote, type Session, StudentPage, useStudent } from "@/components/StudentShell";
 import { ProfileSkeleton } from "@/components/Skeleton";
 import { toast } from "@/components/Toast";
 import { WarmGlow } from "@/components/WarmGlow";
 import { MESSAGES, NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/authValidation";
+import {
+  DEFAULT_REMINDER_TIME,
+  getNotificationPermission,
+  isIosNonStandalone,
+  isValidReminderTime,
+  type NotificationState,
+  readReminderSettings,
+  requestNotificationPermission,
+  saveReminderSettings,
+  sendReminderNotification,
+} from "@/lib/reminder";
 import { clearProfileCache } from "@/lib/session";
 import { readTheme, saveTheme, type Theme } from "@/lib/theme";
 
@@ -44,13 +56,27 @@ function Settings({ supabase, user }: Session) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [passNote, setPassNote] = useState<Note>(null);
+  const metaTime = typeof user.user_metadata?.daily_reminder_time === "string" && isValidReminderTime(user.user_metadata.daily_reminder_time)
+    ? user.user_metadata.daily_reminder_time
+    : DEFAULT_REMINDER_TIME;
   const [reminder, setReminder] = useState<boolean>(user.user_metadata?.daily_reminder === true);
+  const [reminderTime, setReminderTime] = useState<string>(metaTime);
+  const [notifPermission, setNotifPermission] = useState<NotificationState>("default");
+  const [iosNeedsInstall, setIosNeedsInstall] = useState(false);
   const [theme, setTheme] = useState<Theme>("system");
-  const [busy, setBusy] = useState<"name" | "pass" | "reminder" | null>(null);
+  const [busy, setBusy] = useState<"name" | "pass" | "reminder" | "notif" | null>(null);
 
   useEffect(() => {
     setTheme(readTheme());
-  }, []);
+    setNotifPermission(getNotificationPermission());
+    setIosNeedsInstall(isIosNonStandalone());
+    const stored = readReminderSettings();
+    if (stored.enabled !== reminder) {
+      saveReminderSettings({ enabled: reminder, time: metaTime });
+    } else if (isValidReminderTime(stored.time)) {
+      setReminderTime(stored.time);
+    }
+  }, [metaTime, reminder]);
 
   function chooseTheme(next: Theme) {
     setTheme(next);
@@ -104,16 +130,68 @@ function Settings({ supabase, user }: Session) {
   async function toggleReminder() {
     const next = !reminder;
     setReminder(next);
+    saveReminderSettings({ enabled: next, time: reminderTime });
     setBusy("reminder");
-    // ponytail: preferensi saja (disimpan di metadata akun); pengiriman notifikasinya belum ada
-    const { error } = await supabase.auth.updateUser({ data: { daily_reminder: next } });
+    if (next && notifPermission === "default") {
+      const result = await requestNotificationPermission();
+      setNotifPermission(result);
+    }
+    const { error } = await supabase.auth.updateUser({
+      data: { daily_reminder: next, daily_reminder_time: reminderTime },
+    });
     setBusy(null);
     if (error) {
       setReminder(!next);
+      saveReminderSettings({ enabled: !next, time: reminderTime });
       toast.error("Preferensi pengingat gagal disimpan. Coba lagi.");
       return;
     }
     toast.success(next ? "Pengingat harian aktif." : "Pengingat harian nonaktif.");
+  }
+
+  async function changeReminderTime(nextTime: string) {
+    if (!isValidReminderTime(nextTime)) return;
+    const prevTime = reminderTime;
+    setReminderTime(nextTime);
+    saveReminderSettings({ enabled: reminder, time: nextTime });
+    setBusy("reminder");
+    const { error } = await supabase.auth.updateUser({
+      data: { daily_reminder: reminder, daily_reminder_time: nextTime },
+    });
+    setBusy(null);
+    if (error) {
+      setReminderTime(prevTime);
+      saveReminderSettings({ enabled: reminder, time: prevTime });
+      toast.error("Jam pengingat gagal disimpan. Coba lagi.");
+      return;
+    }
+    toast.success(`Jam pengingat diatur ke ${nextTime}.`);
+  }
+
+  async function askNotificationPermission() {
+    setBusy("notif");
+    const result = await requestNotificationPermission();
+    setNotifPermission(result);
+    setBusy(null);
+    if (result === "granted") {
+      toast.success("Izin notifikasi aktif.");
+    } else if (result === "denied") {
+      toast.error("Izin notifikasi ditolak. Aktifkan lewat setelan browser.");
+    } else {
+      toast.error("Izin notifikasi belum diberikan.");
+    }
+  }
+
+  async function testNotification() {
+    const ok = await sendReminderNotification(
+      "Tes pengingat Instride",
+      "Notifikasi aktif. Pengingat harian akan muncul di jam yang kamu pilih saat browser berjalan."
+    );
+    if (ok) {
+      toast.success("Notifikasi percobaan dikirim.");
+    } else {
+      toast.error("Notifikasi gagal dikirim. Periksa izin notifikasi di browser.");
+    }
   }
 
   return (
@@ -189,6 +267,76 @@ function Settings({ supabase, user }: Session) {
                 <span className={`h-6 w-6 rounded-full bg-surface-raised transition-transform motion-reduce:transition-none ${reminder ? "translate-x-5" : ""}`} />
               </span>
             </button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-brand-100 pt-4">
+            <label htmlFor="reminder-time" className="text-sm text-ink">Jam pengingat harian</label>
+            <input
+              id="reminder-time"
+              type="time"
+              value={reminderTime}
+              disabled={busy === "reminder"}
+              onChange={(e) => void changeReminderTime(e.target.value)}
+              className="field w-auto min-w-[120px] tnum"
+            />
+          </div>
+
+          <div className="space-y-3 rounded-xl border border-brand-100 bg-surface p-4 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-ink">
+                <Icon name="bell" className="h-4 w-4 text-brand-700" />
+                <span className="font-medium">Status izin notifikasi:</span>
+                {notifPermission === "granted" && (
+                  <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-900">Aktif</span>
+                )}
+                {notifPermission === "default" && (
+                  <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-muted">Belum diminta</span>
+                )}
+                {notifPermission === "denied" && (
+                  <span className="rounded-full bg-negative-tint px-2.5 py-0.5 text-xs font-semibold text-negative">Diblokir</span>
+                )}
+                {notifPermission === "unsupported" && (
+                  <span className="rounded-full bg-negative-tint px-2.5 py-0.5 text-xs font-semibold text-negative">Tidak didukung</span>
+                )}
+              </div>
+
+              {notifPermission === "default" && (
+                <button
+                  type="button"
+                  className="btn-ghost min-h-9 px-3.5 py-1.5 text-sm"
+                  disabled={busy === "notif"}
+                  onClick={() => void askNotificationPermission()}
+                >
+                  {busy === "notif" ? "Meminta izin..." : "Izinkan notifikasi"}
+                </button>
+              )}
+
+              {notifPermission === "granted" && (
+                <button
+                  type="button"
+                  className="btn-ghost min-h-9 px-3.5 py-1.5 text-sm"
+                  onClick={() => void testNotification()}
+                >
+                  Kirim tes notifikasi
+                </button>
+              )}
+            </div>
+
+            {notifPermission === "denied" && (
+              <p className="text-negative">
+                Izin notifikasi diblokir oleh browser. Klik ikon gembok/info di bilah alamat, ubah izin Notifikasi menjadi Izinkan, lalu muat ulang halaman ini.
+              </p>
+            )}
+
+            {iosNeedsInstall && (
+              <p className="text-muted">
+                Di iPhone/iPad, notifikasi web hanya berjalan jika Instride dipasang ke Home Screen (Safari: Bagikan → Tambah ke Layar Utama, iOS 16.4+).
+              </p>
+            )}
+
+            <p className="text-muted">
+              Pengingat hanya muncul saat browser masih berjalan. Jika aplikasi ditutup penuh atau HP terkunci, notifikasi tidak muncul. Untuk pengingat yang pasti, pakai alarm di HP.
+            </p>
           </div>
         </section>
 
