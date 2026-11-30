@@ -4,6 +4,7 @@ import { Fraunces } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { MotionProvider } from "@/components/Motion";
+import { PwaManager } from "@/components/PwaManager";
 import { Toaster } from "@/components/Toast";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
@@ -26,6 +27,19 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://dnday.github.io"),
   title: "Instride",
   description,
+  manifest: `${base}/manifest.webmanifest`,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Instride",
+  },
+  icons: {
+    icon: [
+      { url: `${base}/icons/icon-192.png`, sizes: "192x192", type: "image/png" },
+      { url: `${base}/icons/icon-512.png`, sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: `${base}/icons/icon-192.png`, sizes: "192x192", type: "image/png" }],
+  },
   openGraph: { title: "Instride", description, type: "website", locale: "id_ID", images: [`${base}/share.jpg`] },
   twitter: { card: "summary_large_image", title: "Instride", description, images: [`${base}/share.jpg`] },
 };
@@ -51,6 +65,7 @@ export default function RootLayout({
           {THEME_INIT_SCRIPT}
         </Script>
         <MotionProvider>
+          <PwaManager />
           {children}
           <Toaster />
         </MotionProvider>
