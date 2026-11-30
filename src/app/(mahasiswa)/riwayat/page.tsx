@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import { ErrorNote, Loading, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
+import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
 import { enterEase, springSoft } from "@/components/Motion";
 import { type DayEntry, filterEntries, type HistoryFilter, mergeEntries, SENTIMENTS } from "@/lib/history";
@@ -97,6 +98,7 @@ export default function RiwayatPage() {
         auth.status !== "error" && <Loading />
       ) : shown.length === 0 ? (
         <div className="card text-center">
+          <Illustration name={entries?.length ? "empty-filter" : "empty-journal"} className="mx-auto mb-3 h-28 w-40" />
           <h2 className="text-lg font-semibold text-ink">
             {entries?.length ? "Tidak ada catatan yang cocok dengan filter" : "Belum ada catatan"}
           </h2>
