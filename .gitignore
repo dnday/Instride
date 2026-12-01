@@ -45,3 +45,6 @@ generate_dashboard.mjs
 /ml/.venv/
 /ml/data/
 /ml/model/
+
+# File cloud-init hasil generate berisi nilai env
+/deploy/cloud-init.generated.yaml
