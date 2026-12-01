@@ -10,10 +10,14 @@ Platform pemantauan wellbeing mahasiswa: mood tracker & jurnal harian dengan ana
 ```mermaid
 flowchart LR
     U[Browser mahasiswa / konselor] -->|HTTPS| P[GitHub Pages<br/>Next.js static export]
-    U -->|supabase-js + JWT| S[(Supabase<br/>Auth + PostgreSQL + RLS)]
+    U -->|HTTPS| V[VM Azure<br/>Docker + Caddy]
+    U -->|supabase-js + JWT| S[(Supabase<br/>Auth + PostgreSQL + RLS + Realtime)]
     S --- C[pg_cron<br/>agregasi harian]
+    S --- E[Edge Functions<br/>analyze-sentiment, delete-account, seed-demo]
+    E -->|API key| H[Hugging Face Space<br/>IndoBERT]
     G[GitHub Actions] -->|lint, test, build, deploy| P
     G -->|supabase db push| S
+    G -.->|Deploy VM manual| V
 ```
 
 - **Frontend**: Next.js 14 (App Router, `output: 'export'`) + Tailwind CSS, disajikan di `/Instride/app`.

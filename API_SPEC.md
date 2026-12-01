@@ -217,6 +217,38 @@ Mahasiswa tidak diperbolehkan mengakses Campus Dashboard.
 
 ---
 
+### 4.3 Chat Konselor
+
+Percakapan antara mahasiswa dan konselor. Tabel `conversations` dan `messages` (migration `20261201000000_counselor_chat.sql`).
+
+**Aturan akses (ditegakkan RLS)**
+
+| Aksi | Mahasiswa | Konselor/admin |
+|---|---|---|
+| Memulai percakapan | Ya, milik sendiri, wajib `consent_at` | Tidak |
+| Membaca percakapan dan pesan | Hanya milik sendiri | Semua, hanya `display_name` (nama samaran) |
+| Mengirim pesan | Ke percakapan sendiri yang berstatus `open` | Ke percakapan `open` |
+| Mengubah atau menghapus pesan | Tidak | Tidak |
+| Menutup percakapan (`status = 'closed'`) | Ya | Ya |
+
+**Memulai percakapan**
+
+```
+POST /rest/v1/conversations
+{ "display_name": "Mawar", "consent_at": "2026-12-01T10:00:00Z" }
+```
+
+**Mengirim pesan**
+
+```
+POST /rest/v1/messages
+{ "conversation_id": "<uuid>", "body": "aku butuh teman cerita" }
+```
+
+`body` 1 sampai 2000 karakter. Pesan baru disiarkan lewat Supabase Realtime (`postgres_changes` pada tabel `messages`), dan Realtime menghormati RLS sehingga hanya peserta yang menerima. Semua pesan terhapus otomatis bila akun mahasiswa dihapus.
+
+---
+
 ## 5. Authentication and Authorization
 
 ### 5.1 Authentication
@@ -277,6 +309,13 @@ Data mood dan journal yang bersifat personal harus dikaitkan dengan pengguna yan
 | `POST` | `/api/journals` | Menyimpan journal |
 | `POST` | `/rest/v1/rpc/save_daily_entry` | Menyimpan mood + journal sekaligus (dipakai form Catatan Harian) |
 | `GET` | `/api/journals` | Mengambil data journal |
+| `POST` | `/rest/v1/rpc/campus_wellbeing_stats` | Statistik kampus agregat (konselor/admin, k = 10) |
+| `POST` | `/functions/v1/analyze-sentiment` | Analisis sentimen jurnal (IndoBERT, cadangan InSet) |
+| `POST` | `/functions/v1/delete-account` | Menghapus akun dan seluruh data milik sendiri |
+| `POST` | `/functions/v1/seed-demo` | Mengisi atau menghapus data demo (khusus admin) |
+| `POST` | `/rest/v1/conversations` | Memulai chat konselor (mahasiswa) |
+| `GET` | `/rest/v1/messages?conversation_id=eq.<id>` | Membaca pesan percakapan |
+| `POST` | `/rest/v1/messages` | Mengirim pesan chat |
 
 ---
 

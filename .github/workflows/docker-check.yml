@@ -1,0 +1,27 @@
+# Memastikan image VM (#58) bisa dibangun dan Caddy menyajikan halaman, tanpa perlu Docker di laptop.
+name: Docker Check
+on:
+  workflow_dispatch:
+  push:
+    paths: [Dockerfile, docker-compose.yml, deploy/**, .github/workflows/docker-check.yml]
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: |
+          docker build -t instride-web \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy .
+      - name: Jalankan dan cek halaman
+        run: |
+          docker run -d --name web -e DOMAIN=:80 -p 8080:80 instride-web
+          sleep 3
+          for p in / /login /bantuan /campus-dashboard /tidak-ada; do
+            echo "$p $(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080$p)"
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/login)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/tidak-ada)" = 404
+          curl -s http://localhost:8080/ | grep -q "Jurnal harian"
