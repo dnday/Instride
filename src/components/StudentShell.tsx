@@ -19,6 +19,7 @@ const NAV: { href: string; label: string; short: string; icon: IconName }[] = [
   { href: "/dashboard", label: "Catatan", short: "Catatan", icon: "pen" },
   { href: "/ringkasan", label: "Dashboard Saya", short: "Tren", icon: "chart" },
   { href: "/riwayat", label: "Riwayat", short: "Riwayat", icon: "history" },
+  { href: "/chat", label: "Chat Konselor", short: "Chat", icon: "chat" },
   { href: "/bantuan", label: "Bantuan", short: "Bantuan", icon: "heart" },
   { href: "/profil", label: "Profil", short: "Profil", icon: "user" },
 ];
@@ -108,7 +109,7 @@ export function StudentNav() {
 
       {/* Ponsel: tab bawah seperti aplikasi, mudah dijangkau jempol */}
       <nav aria-label="Navigasi mahasiswa (ponsel)" className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-brand-100 bg-surface-raised/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
-        <ul className="isolate grid grid-cols-5">
+        <ul className="isolate grid grid-cols-6">
           {NAV.map((n) => (
             <li key={n.href}>
               <Link

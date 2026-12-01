@@ -1,13 +1,13 @@
 "use client";
 
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
+import { CampusHeader } from "@/components/CampusHeader";
 import { DemoControls } from "@/components/DemoControls";
 import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
 import { PageEnter } from "@/components/Motion";
 import { CampusSkeleton } from "@/components/Skeleton";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -82,17 +82,7 @@ export default function CampusDashboard() {
 
   return (
     <div className="min-h-screen">
-      <header className="bg-surface-raised border-b border-brand-100">
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-8 h-16">
-          <Link href="/" className="font-serif text-2xl font-semibold text-brand-900">
-            Instride <span className="font-sans text-sm font-medium text-muted">Unit Konseling</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link href="/" className="text-sm font-medium text-muted hover:text-ink">Beranda</Link>
-          </div>
-        </div>
-      </header>
+      <CampusHeader active="ringkasan" />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-10">
         <PageEnter className="space-y-6">
