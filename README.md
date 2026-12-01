@@ -78,7 +78,7 @@ Aplikasi juga berjalan di VM Azure DTETI (`reguler-kelompok-6`, Ubuntu 24.04, St
 2. Buat VM di Azure Portal dan tempel `deploy/cloud-init.generated.yaml` ke **Custom data**.
 3. Set **DNS name label** pada Public IP, lalu `bash deploy/check.sh https://<domain>`.
 
-Langkah lengkap ada di [docs/DEPLOY_VM.md](docs/DEPLOY_VM.md). Setup ini diuji otomatis oleh workflow **Docker Check**.
+Langkah lengkap ada di [docs/DEPLOY_VM.md](docs/DEPLOY_VM.md) (Azure) dan [docs/DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md) (Oracle Cloud Free). Setup ini diuji otomatis oleh workflow **Docker Check**.
 
 ## Dokumentasi
 

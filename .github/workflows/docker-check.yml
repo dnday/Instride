@@ -35,4 +35,4 @@ jobs:
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy"
           } > .env.test
           bash deploy/make-cloud-init.sh contoh.southeastasia.cloudapp.azure.com .env.test
-          python3 -c "import yaml; d=yaml.safe_load(open('deploy/cloud-init.generated.yaml')); assert len(d['runcmd']) == 6; print('cloud-init ok')"
+          python3 -c "import yaml; d=yaml.safe_load(open('deploy/cloud-init.generated.yaml')); assert len(d['runcmd']) == 7; print('cloud-init ok')"
