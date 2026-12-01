@@ -1,27 +1,38 @@
-# Memastikan image VM (#58) bisa dibangun dan Caddy menyajikan halaman, tanpa perlu Docker di laptop.
+# Memastikan setup VM (#58) jalan tanpa perlu Docker di laptop: docker compose seperti di VM,
+# halaman disajikan Caddy, dan file cloud-init untuk Azure valid.
 name: Docker Check
 on:
   workflow_dispatch:
   push:
-    paths: [Dockerfile, docker-compose.yml, deploy/**, .github/workflows/docker-check.yml]
+    paths: [Dockerfile, docker-compose.yml, .dockerignore, deploy/**, .github/workflows/docker-check.yml]
 
 jobs:
   image:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build image
+      - name: Build dan jalankan dengan docker compose (sama seperti di VM)
         run: |
-          docker build -t instride-web \
-            --build-arg NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co \
-            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy .
-      - name: Jalankan dan cek halaman
-        run: |
-          docker run -d --name web -e DOMAIN=:80 -p 8080:80 instride-web
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy"
+            echo "DOMAIN=:80"
+          } > .env
+          docker compose up -d --build
           sleep 3
+      - name: Cek halaman
+        run: |
           for p in / /login /bantuan /campus-dashboard /tidak-ada; do
-            echo "$p $(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080$p)"
+            echo "$p $(curl -s -o /dev/null -w '%{http_code}' http://localhost$p)"
           done
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/login)" = 200
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/tidak-ada)" = 404
-          curl -s http://localhost:8080/ | grep -q "Jurnal harian"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/login)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/tidak-ada)" = 404
+          curl -s http://localhost/ | grep -q "Jurnal harian"
+      - name: Cek file cloud-init yang dihasilkan valid
+        run: |
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy"
+          } > .env.test
+          bash deploy/make-cloud-init.sh contoh.southeastasia.cloudapp.azure.com .env.test
+          python3 -c "import yaml; d=yaml.safe_load(open('deploy/cloud-init.generated.yaml')); assert len(d['runcmd']) == 6; print('cloud-init ok')"

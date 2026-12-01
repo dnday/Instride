@@ -72,14 +72,13 @@ Secrets yang dibutuhkan: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_
 
 ## Hosting VM (IaaS)
 
-Aplikasi juga berjalan di VM Azure (Ubuntu LTS, Standard_B2ls_v2) memakai Docker dan Caddy dengan HTTPS otomatis.
+Aplikasi juga berjalan di VM Azure DTETI (`reguler-kelompok-6`, Ubuntu 24.04, Standard_B2ls_v2) memakai Docker dan Caddy dengan HTTPS otomatis. VM dipasang sepenuhnya lewat cloud-init, tanpa SSH:
 
-1. Arahkan domain (mis. DuckDNS) ke Public IP VM dan buka port 22, 80, 443 di NSG.
-2. Di VM jalankan `curl -fsSLO https://raw.githubusercontent.com/dnday/Instride/main/deploy/setup-vm.sh && bash setup-vm.sh`.
-3. Isi `Instride/.env` (lihat `deploy/.env.example`), lalu `cd Instride && sudo docker compose up -d --build`.
-4. Tambahkan domain VM ke *Redirect URLs* di Supabase Auth agar login Google berfungsi.
+1. `bash deploy/make-cloud-init.sh reguler-kelompok-6.<region>.cloudapp.azure.com`
+2. Buat VM di Azure Portal dan tempel `deploy/cloud-init.generated.yaml` ke **Custom data**.
+3. Set **DNS name label** pada Public IP, lalu `bash deploy/check.sh https://<domain>`.
 
-Pembaruan berikutnya cukup lewat workflow **Deploy VM** (manual) dengan secrets `VM_HOST`, `VM_USER`, `VM_SSH_KEY`.
+Langkah lengkap ada di [docs/DEPLOY_VM.md](docs/DEPLOY_VM.md). Setup ini diuji otomatis oleh workflow **Docker Check**.
 
 ## Dokumentasi
 

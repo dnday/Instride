@@ -15,11 +15,11 @@ if ! swapon --show | grep -q /swapfile; then
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 fi
 
-[ -d Instride ] || git clone https://github.com/dnday/Instride.git
-cd Instride
+[ -d /opt/instride ] || sudo git clone https://github.com/dnday/Instride.git /opt/instride
+cd /opt/instride
 if [ ! -f .env ]; then
-  cp deploy/.env.example .env
-  echo "Isi Instride/.env (URL dan anon key Supabase, DOMAIN), lalu jalankan: cd Instride && sudo docker compose up -d --build"
+  sudo cp deploy/.env.example .env
+  echo "Isi /opt/instride/.env (URL dan anon key Supabase, DOMAIN), lalu jalankan: cd /opt/instride && sudo docker compose up -d --build"
   exit 0
 fi
 sudo docker compose up -d --build
