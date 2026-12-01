@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
+import { Icon } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
 import { enterEase, springSoft } from "@/components/Motion";
@@ -16,12 +17,23 @@ import { MOOD_LABELS } from "@/lib/mood";
 const fmtDay = (d: string) =>
   new Date(`${d}T00:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
+/** Jurnal lebih panjang dari ini dilipat dulu; pengguna membuka detailnya sendiri. */
+const COLLAPSE_AT = 160;
+
+const moodLevel = (v: number) => Math.min(5, Math.max(1, Math.round(v)));
+
+const CHIP = "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors duration-150";
+const CHIP_ON = "border-brand-700 bg-brand-700 text-on-brand";
+const CHIP_OFF = "border-brand-100 bg-surface-raised text-ink hover:bg-brand-50";
+
 export default function RiwayatPage() {
   const auth = useStudent();
   const [entries, setEntries] = useState<DayEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [draft, setDraft] = useState<HistoryFilter>({ from: "", to: "", sentiment: "" });
+  const [range, setRange] = useState<{ from: string; to: string }>({ from: "", to: "" });
   const [filter, setFilter] = useState<HistoryFilter>({});
+  const [showRange, setShowRange] = useState(false);
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -51,15 +63,27 @@ export default function RiwayatPage() {
   }, [auth]);
 
   const shown = useMemo(() => entries && filterEntries(entries, filter), [entries, filter]);
-  const rangeInvalid = !!draft.from && !!draft.to && draft.from > draft.to;
+  const rangeInvalid = !!range.from && !!range.to && range.from > range.to;
+  const hasFilter = !!(filter.from || filter.to || filter.sentiment);
+  const journalCount = useMemo(() => (shown ?? []).reduce((n, e) => n + e.journals.length, 0), [shown]);
 
-  function apply(e: FormEvent) {
+  function applyRange(e: FormEvent) {
     e.preventDefault();
-    if (!rangeInvalid) setFilter(draft);
+    if (!rangeInvalid) setFilter((f) => ({ ...f, from: range.from, to: range.to }));
+  }
+  function chooseSentiment(sentiment: HistoryFilter["sentiment"]) {
+    setFilter((f) => ({ ...f, sentiment }));
   }
   function reset() {
-    setDraft({ from: "", to: "", sentiment: "" });
+    setRange({ from: "", to: "" });
     setFilter({});
+  }
+  function toggleExpanded(id: number) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   }
 
   return (
@@ -67,36 +91,61 @@ export default function RiwayatPage() {
       {auth.status === "error" && <ErrorNote message={auth.message} />}
       {error && <ErrorNote message={error} />}
 
-      <form onSubmit={apply} className="card grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] gap-4 items-end">
-        <div>
-          <label htmlFor="from" className="label">Dari tanggal</label>
-          <input id="from" type="date" className="field" value={draft.from} max={draft.to || undefined}
-            onChange={(e) => setDraft({ ...draft, from: e.target.value })} />
+      <section aria-label="Filter riwayat" className="card space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span id="sentiment-label" className="label mb-0 mr-1">Sentimen</span>
+          <div role="group" aria-labelledby="sentiment-label" className="flex flex-wrap gap-2">
+            <button type="button" aria-pressed={!filter.sentiment} onClick={() => chooseSentiment("")}
+              className={`${CHIP} ${!filter.sentiment ? CHIP_ON : CHIP_OFF}`}>
+              Semua
+            </button>
+            {SENTIMENTS.map((s) => (
+              <button key={s} type="button" aria-pressed={filter.sentiment === s} onClick={() => chooseSentiment(s)}
+                className={`${CHIP} ${filter.sentiment === s ? CHIP_ON : CHIP_OFF}`}>
+                {s}
+              </button>
+            ))}
+          </div>
+          <button type="button" aria-expanded={showRange} aria-controls="range-form" onClick={() => setShowRange((v) => !v)}
+            className={`${CHIP} ml-auto gap-2 ${filter.from || filter.to ? CHIP_ON : CHIP_OFF}`}>
+            <Icon name="calendar" className="h-4 w-4" />
+            Rentang tanggal
+          </button>
         </div>
-        <div>
-          <label htmlFor="to" className="label">Sampai tanggal</label>
-          <input id="to" type="date" className="field" value={draft.to} min={draft.from || undefined}
-            aria-invalid={rangeInvalid || undefined} aria-describedby={rangeInvalid ? "range-error" : undefined}
-            onChange={(e) => setDraft({ ...draft, to: e.target.value })} />
-        </div>
-        <div>
-          <label htmlFor="sentiment" className="label">Sentimen</label>
-          <select id="sentiment" className="field" value={draft.sentiment}
-            onChange={(e) => setDraft({ ...draft, sentiment: e.target.value as HistoryFilter["sentiment"] })}>
-            <option value="">Semua</option>
-            {SENTIMENTS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </div>
-        <div className="flex gap-2">
-          <button type="submit" className="btn" disabled={rangeInvalid}>Terapkan</button>
-          <button type="button" className="btn-ghost" onClick={reset}>Reset</button>
-        </div>
-        {rangeInvalid && (
-          <p id="range-error" role="alert" className="sm:col-span-4 text-xs text-negative">
-            Tanggal awal harus sebelum tanggal akhir.
-          </p>
+
+        {showRange && (
+          <form id="range-form" onSubmit={applyRange} className="grid grid-cols-1 items-end gap-4 border-t border-brand-100 pt-4 sm:grid-cols-[1fr_1fr_auto]">
+            <div>
+              <label htmlFor="from" className="label">Dari tanggal</label>
+              <input id="from" type="date" className="field" value={range.from} max={range.to || undefined}
+                onChange={(e) => setRange({ ...range, from: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="to" className="label">Sampai tanggal</label>
+              <input id="to" type="date" className="field" value={range.to} min={range.from || undefined}
+                aria-invalid={rangeInvalid || undefined} aria-describedby={rangeInvalid ? "range-error" : undefined}
+                onChange={(e) => setRange({ ...range, to: e.target.value })} />
+            </div>
+            <button type="submit" className="btn" disabled={rangeInvalid}>Terapkan</button>
+            {rangeInvalid && (
+              <p id="range-error" role="alert" className="text-xs text-negative sm:col-span-3">
+                Tanggal awal harus sebelum tanggal akhir.
+              </p>
+            )}
+          </form>
         )}
-      </form>
+
+        {shown && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-100 pt-3 text-sm text-muted" aria-live="polite">
+            <span className="tnum">{shown.length} hari · {journalCount} jurnal</span>
+            {hasFilter && (
+              <button type="button" className="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:underline" onClick={reset}>
+                Hapus filter
+              </button>
+            )}
+          </div>
+        )}
+      </section>
 
       {!shown ? (
         auth.status !== "error" && <HistorySkeleton />
@@ -118,38 +167,48 @@ export default function RiwayatPage() {
           )}
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-4">
           <AnimatePresence initial={false}>
-          {shown.map((e, i) => (
+          {shown.map((e, i) => {
+            const level = e.mood == null ? null : moodLevel(e.mood);
+            return (
             <m.li
               key={e.date}
               layout="position"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: enterEase, delay: Math.min(i, 6) * 0.04 } }}
               exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.15 } }}
-              className="card"
+              className="overflow-hidden rounded-2xl border border-brand-100 bg-surface-raised"
+              style={level ? { borderLeft: `5px solid rgb(var(--mood-${level}))` } : undefined}
             >
-              <div className="flex flex-wrap items-center gap-3">
+              <div
+                className="flex flex-wrap items-center gap-3 p-4 sm:px-5"
+                style={level ? { backgroundColor: `rgb(var(--mood-${level}-tint))` } : undefined}
+              >
                 {e.mood == null ? (
-                  <span className="grid h-11 w-11 place-items-center rounded-full border-2 border-dashed border-brand-100 text-muted" aria-label="Tanpa mood">–</span>
+                  <span className="grid h-11 w-11 place-items-center rounded-full border-2 border-dashed border-brand-200 text-muted" aria-label="Tanpa mood">–</span>
                 ) : (
                   <span role="img" aria-label={`Mood ${e.mood.toFixed(1)} dari 5`}>
                     <MoodFace value={e.mood} className="h-11 w-11" />
                   </span>
                 )}
-                <div>
+                <div className="min-w-0 flex-1">
                   <h2 className="font-semibold text-ink">{fmtDay(e.date)}</h2>
-                  {e.mood != null && (
-                    <p className="text-sm text-muted">
-                      Mood {Number.isInteger(e.mood) ? e.mood : e.mood.toFixed(1)} · {MOOD_LABELS[Math.round(e.mood)]}
-                    </p>
-                  )}
+                  <p className="text-sm text-ink/70">
+                    {e.mood != null
+                      ? `Mood ${Number.isInteger(e.mood) ? e.mood : e.mood.toFixed(1)} · ${MOOD_LABELS[Math.round(e.mood)]}`
+                      : "Tanpa mood"}
+                    {e.journals.length > 0 && ` · ${e.journals.length} jurnal`}
+                  </p>
                 </div>
               </div>
               {e.journals.length > 0 && (
-                <ul className="mt-3 space-y-3">
+                <ul className="space-y-3 p-4 sm:p-5">
                   <AnimatePresence initial={false}>
-                  {e.journals.map((j) => (
+                  {e.journals.map((j) => {
+                    const long = j.content.length > COLLAPSE_AT || j.content.includes("\n");
+                    const open = expanded.has(j.id);
+                    return (
                     <m.li
                       key={j.id}
                       layout
@@ -167,7 +226,16 @@ export default function RiwayatPage() {
                           </button>
                         )}
                       </div>
-                      <p className="mt-2 whitespace-pre-line break-words text-ink leading-relaxed">{j.content}</p>
+                      <p id={`jurnal-${j.id}`} className={`mt-2 whitespace-pre-line break-words text-ink leading-relaxed ${long && !open ? "line-clamp-3" : ""}`}>
+                        {j.content}
+                      </p>
+                      {long && (
+                        <button type="button" aria-expanded={open} aria-controls={`jurnal-${j.id}`} onClick={() => toggleExpanded(j.id)}
+                          className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+                          {open ? "Tutup" : "Baca selengkapnya"}
+                          <Icon name="chevronRight" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${open ? "-rotate-90" : "rotate-90"}`} />
+                        </button>
+                      )}
                       <AnimatePresence initial={false}>
                       {confirmId === j.id && (
                         <m.div
@@ -189,12 +257,14 @@ export default function RiwayatPage() {
                       )}
                       </AnimatePresence>
                     </m.li>
-                  ))}
+                    );
+                  })}
                   </AnimatePresence>
                 </ul>
               )}
             </m.li>
-          ))}
+            );
+          })}
           </AnimatePresence>
         </ul>
       )}

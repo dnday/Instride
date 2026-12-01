@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
-import { Icon } from "@/components/Icon";
-import { ErrorNote, type Session, StudentPage, useStudent } from "@/components/StudentShell";
+import { CardTitle, Icon } from "@/components/Icon";
+import { ErrorNote, loadHistory, type Session, StudentPage, useStudent } from "@/components/StudentShell";
 import { ProfileSkeleton } from "@/components/Skeleton";
 import { toast } from "@/components/Toast";
 import { MESSAGES, NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/authValidation";
@@ -20,6 +20,7 @@ import {
   saveReminderSettings,
   sendReminderNotification,
 } from "@/lib/reminder";
+import { mergeEntries, streak } from "@/lib/history";
 import { clearProfileCache } from "@/lib/session";
 import { readTheme, saveTheme, type Theme } from "@/lib/theme";
 
@@ -63,6 +64,19 @@ function Settings({ supabase, user }: Session) {
   const [iosNeedsInstall, setIosNeedsInstall] = useState(false);
   const [theme, setTheme] = useState<Theme>("system");
   const [busy, setBusy] = useState<"name" | "pass" | "reminder" | "notif" | null>(null);
+  const [stats, setStats] = useState<{ streak: number; days: number; journals: number } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    loadHistory(supabase).then((r) => {
+      if (!alive || r.error) return;
+      const entries = mergeEntries(r.moods, r.journals);
+      setStats({ streak: streak(entries), days: entries.length, journals: entries.reduce((n, e) => n + e.journals.length, 0) });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [supabase]);
 
   useEffect(() => {
     setTheme(readTheme());
@@ -193,31 +207,55 @@ function Settings({ supabase, user }: Session) {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <form onSubmit={saveName} className="card space-y-4 self-start" noValidate>
-        <div aria-hidden="true" className="grid h-16 w-16 place-items-center rounded-full bg-brand-50 font-serif text-2xl font-semibold text-brand-900">
+    <div className="space-y-6">
+      <section aria-label="Ringkasan akun" className="card flex flex-col gap-5 sm:flex-row sm:items-center">
+        <div aria-hidden="true" className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-brand-50 font-serif text-3xl font-semibold text-brand-900">
           {(savedName || user.email || "?").charAt(0).toUpperCase()}
         </div>
-        <div>
-          <label htmlFor="name" className="label">Nama lengkap</label>
-          <input id="name" className="field" value={name} maxLength={255} autoComplete="name"
-            aria-describedby={nameNote ? "name-note" : undefined} aria-invalid={nameNote?.ok === false || undefined}
-            onChange={(e) => setName(e.target.value)} />
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate font-serif text-2xl font-semibold text-ink">{savedName || "Mahasiswa"}</h2>
+          <p className="break-all text-sm text-muted">{user.email}</p>
         </div>
-        <div>
-          <p className="label">Email</p>
-          <p className="break-all text-sm text-ink">{user.email}</p>
-        </div>
-        <FormNote id="name-note" note={nameNote} />
-        <button type="submit" className={`${SAVE_BTN} w-full`} disabled={busy === "name" || name.trim() === savedName}>
-          {busy === "name" ? "Menyimpan..." : "Simpan nama"}
-        </button>
-      </form>
+        <dl className="grid w-full grid-cols-3 gap-3 sm:w-auto">
+          {[
+            { label: "Streak", value: stats ? `${stats.streak} hari` : "–", icon: "flame" as const },
+            { label: "Hari tercatat", value: stats ? String(stats.days) : "–", icon: "calendar" as const },
+            { label: "Jurnal", value: stats ? String(stats.journals) : "–", icon: "notes" as const },
+          ].map((s) => (
+            <div key={s.label} className="rounded-xl bg-surface p-3 text-center sm:min-w-24">
+              <dt className="flex items-center justify-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted">
+                <Icon name={s.icon} className="h-3.5 w-3.5" />
+                {s.label}
+              </dt>
+              <dd className="tnum mt-1 text-lg font-semibold text-ink">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      <div className="lg:col-span-2 space-y-4">
-        <form onSubmit={savePassword} className="card space-y-4" noValidate>
-          <h2 className="font-semibold text-ink">Ubah password</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section aria-labelledby="grup-akun" className="space-y-3">
+        <h2 id="grup-akun" className="type-h3">Akun</h2>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <form onSubmit={saveName} className="card space-y-4" noValidate>
+            <CardTitle icon="user">Data diri</CardTitle>
+            <div>
+              <label htmlFor="name" className="label">Nama lengkap</label>
+              <input id="name" className="field" value={name} maxLength={255} autoComplete="name"
+                aria-describedby={nameNote ? "name-note" : undefined} aria-invalid={nameNote?.ok === false || undefined}
+                onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div>
+              <p className="label">Email</p>
+              <p className="break-all text-sm text-ink">{user.email}</p>
+            </div>
+            <FormNote id="name-note" note={nameNote} />
+            <button type="submit" className={`${SAVE_BTN} w-full`} disabled={busy === "name" || name.trim() === savedName}>
+              {busy === "name" ? "Menyimpan..." : "Simpan nama"}
+            </button>
+          </form>
+
+          <form onSubmit={savePassword} className="card space-y-4" noValidate>
+            <CardTitle icon="lock">Ubah password</CardTitle>
             <div>
               <label htmlFor="password" className="label">Password baru</label>
               <input id="password" type="password" className="field" value={password} autoComplete="new-password"
@@ -229,117 +267,128 @@ function Settings({ supabase, user }: Session) {
               <input id="confirm" type="password" className="field" value={confirm} autoComplete="new-password"
                 onChange={(e) => setConfirm(e.target.value)} />
             </div>
-          </div>
-          <FormNote id="pass-note" note={passNote} />
-          <button type="submit" className={SAVE_BTN} disabled={busy === "pass" || !password}>
-            {busy === "pass" ? "Menyimpan..." : "Simpan password"}
-          </button>
-        </form>
+            <FormNote id="pass-note" note={passNote} />
+            <button type="submit" className={`${SAVE_BTN} w-full`} disabled={busy === "pass" || !password}>
+              {busy === "pass" ? "Menyimpan..." : "Simpan password"}
+            </button>
+          </form>
+        </div>
+      </section>
 
-        <section className="card space-y-4">
-          <h2 className="font-semibold text-ink">Preferensi</h2>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <span id="theme-label" className="text-sm text-ink">Tema tampilan</span>
-            <div role="radiogroup" aria-labelledby="theme-label"
-              className="inline-flex rounded-full border border-brand-100 bg-surface p-1">
-              {THEME_OPTIONS.map((opt) => {
-                const active = theme === opt.value;
-                return (
-                  <button key={opt.value} type="button" role="radio" aria-checked={active}
-                    onClick={() => chooseTheme(opt.value)}
-                    className={`min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ${
-                      active ? "bg-brand-700 text-on-brand" : "text-muted hover:text-ink"
-                    }`}>
-                    {opt.label}
-                  </button>
-                );
-              })}
+      <section aria-labelledby="grup-preferensi" className="space-y-3">
+        <h2 id="grup-preferensi" className="type-h3">Preferensi</h2>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+          <div className="card space-y-4">
+            <CardTitle icon="sun">Tampilan</CardTitle>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <span id="theme-label" className="text-sm text-ink">Tema tampilan</span>
+              <div role="radiogroup" aria-labelledby="theme-label"
+                className="inline-flex rounded-full border border-brand-100 bg-surface p-1">
+                {THEME_OPTIONS.map((opt) => {
+                  const active = theme === opt.value;
+                  return (
+                    <button key={opt.value} type="button" role="radio" aria-checked={active}
+                      onClick={() => chooseTheme(opt.value)}
+                      className={`min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ${
+                        active ? "bg-brand-700 text-on-brand" : "text-muted hover:text-ink"
+                      }`}>
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
-          <div className="flex items-center justify-between gap-4">
-            <span id="reminder-label" className="text-sm text-ink">Pengingat harian untuk mencatat mood</span>
-            <button type="button" role="switch" aria-checked={reminder} aria-labelledby="reminder-label"
-              disabled={busy === "reminder"} onClick={toggleReminder}
-              className="grid h-11 w-14 shrink-0 place-items-center disabled:opacity-60">
-              <span className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors ${reminder ? "bg-brand-700" : "bg-neutral/40"}`}>
-                <span className={`h-6 w-6 rounded-full bg-surface-raised transition-transform motion-reduce:transition-none ${reminder ? "translate-x-5" : ""}`} />
-              </span>
-            </button>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-brand-100 pt-4">
-            <label htmlFor="reminder-time" className="text-sm text-ink">Jam pengingat harian</label>
-            <input
-              id="reminder-time"
-              type="time"
-              value={reminderTime}
-              disabled={busy === "reminder"}
-              onChange={(e) => void changeReminderTime(e.target.value)}
-              className="field w-auto min-w-[120px] tnum"
-            />
-          </div>
+          <div className="card space-y-4">
+            <CardTitle icon="bell">Pengingat harian</CardTitle>
+            <div className="flex items-center justify-between gap-4">
+              <span id="reminder-label" className="text-sm text-ink">Pengingat harian untuk mencatat mood</span>
+              <button type="button" role="switch" aria-checked={reminder} aria-labelledby="reminder-label"
+                disabled={busy === "reminder"} onClick={toggleReminder}
+                className="grid h-11 w-14 shrink-0 place-items-center disabled:opacity-60">
+                <span className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors ${reminder ? "bg-brand-700" : "bg-neutral/40"}`}>
+                  <span className={`h-6 w-6 rounded-full bg-surface-raised transition-transform motion-reduce:transition-none ${reminder ? "translate-x-5" : ""}`} />
+                </span>
+              </button>
+            </div>
 
-          <div className="space-y-3 rounded-xl border border-brand-100 bg-surface p-4 text-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-ink">
-                <Icon name="bell" className="h-4 w-4 text-brand-700" />
-                <span className="font-medium">Status izin notifikasi:</span>
-                {notifPermission === "granted" && (
-                  <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-900">Aktif</span>
-                )}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-brand-100 pt-4">
+              <label htmlFor="reminder-time" className="text-sm text-ink">Jam pengingat harian</label>
+              <input
+                id="reminder-time"
+                type="time"
+                value={reminderTime}
+                disabled={busy === "reminder"}
+                onChange={(e) => void changeReminderTime(e.target.value)}
+                className="field w-auto min-w-[120px] tnum"
+              />
+            </div>
+
+            <div className="space-y-3 rounded-xl border border-brand-100 bg-surface p-4 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2 text-ink">
+                  <span className="font-medium">Status izin notifikasi:</span>
+                  {notifPermission === "granted" && (
+                    <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-900">Aktif</span>
+                  )}
+                  {notifPermission === "default" && (
+                    <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-muted">Belum diminta</span>
+                  )}
+                  {notifPermission === "denied" && (
+                    <span className="rounded-full bg-negative-tint px-2.5 py-0.5 text-xs font-semibold text-negative">Diblokir</span>
+                  )}
+                  {notifPermission === "unsupported" && (
+                    <span className="rounded-full bg-negative-tint px-2.5 py-0.5 text-xs font-semibold text-negative">Tidak didukung</span>
+                  )}
+                </div>
+
                 {notifPermission === "default" && (
-                  <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-muted">Belum diminta</span>
+                  <button
+                    type="button"
+                    className="btn-ghost min-h-9 px-3.5 py-1.5 text-sm"
+                    disabled={busy === "notif"}
+                    onClick={() => void askNotificationPermission()}
+                  >
+                    {busy === "notif" ? "Meminta izin..." : "Izinkan notifikasi"}
+                  </button>
                 )}
-                {notifPermission === "denied" && (
-                  <span className="rounded-full bg-negative-tint px-2.5 py-0.5 text-xs font-semibold text-negative">Diblokir</span>
-                )}
-                {notifPermission === "unsupported" && (
-                  <span className="rounded-full bg-negative-tint px-2.5 py-0.5 text-xs font-semibold text-negative">Tidak didukung</span>
+
+                {notifPermission === "granted" && (
+                  <button
+                    type="button"
+                    className="btn-ghost min-h-9 px-3.5 py-1.5 text-sm"
+                    onClick={() => void testNotification()}
+                  >
+                    Kirim tes notifikasi
+                  </button>
                 )}
               </div>
 
-              {notifPermission === "default" && (
-                <button
-                  type="button"
-                  className="btn-ghost min-h-9 px-3.5 py-1.5 text-sm"
-                  disabled={busy === "notif"}
-                  onClick={() => void askNotificationPermission()}
-                >
-                  {busy === "notif" ? "Meminta izin..." : "Izinkan notifikasi"}
-                </button>
+              {notifPermission === "denied" && (
+                <p className="text-negative">
+                  Izin notifikasi diblokir oleh browser. Klik ikon gembok/info di bilah alamat, ubah izin Notifikasi menjadi Izinkan, lalu muat ulang halaman ini.
+                </p>
               )}
 
-              {notifPermission === "granted" && (
-                <button
-                  type="button"
-                  className="btn-ghost min-h-9 px-3.5 py-1.5 text-sm"
-                  onClick={() => void testNotification()}
-                >
-                  Kirim tes notifikasi
-                </button>
+              {iosNeedsInstall && (
+                <p className="text-muted">
+                  Di iPhone/iPad, notifikasi web hanya berjalan jika Instride dipasang ke Home Screen (Safari: Bagikan → Tambah ke Layar Utama, iOS 16.4+).
+                </p>
               )}
-            </div>
 
-            {notifPermission === "denied" && (
-              <p className="text-negative">
-                Izin notifikasi diblokir oleh browser. Klik ikon gembok/info di bilah alamat, ubah izin Notifikasi menjadi Izinkan, lalu muat ulang halaman ini.
-              </p>
-            )}
-
-            {iosNeedsInstall && (
               <p className="text-muted">
-                Di iPhone/iPad, notifikasi web hanya berjalan jika Instride dipasang ke Home Screen (Safari: Bagikan → Tambah ke Layar Utama, iOS 16.4+).
+                Pengingat hanya muncul saat browser masih berjalan. Jika aplikasi ditutup penuh atau HP terkunci, notifikasi tidak muncul. Untuk pengingat yang pasti, pakai alarm di HP.
               </p>
-            )}
-
-            <p className="text-muted">
-              Pengingat hanya muncul saat browser masih berjalan. Jika aplikasi ditutup penuh atau HP terkunci, notifikasi tidak muncul. Untuk pengingat yang pasti, pakai alarm di HP.
-            </p>
+            </div>
           </div>
-        </section>
+        </div>
+      </section>
 
+      <section aria-labelledby="grup-data" className="space-y-3">
+        <h2 id="grup-data" className="type-h3">Data &amp; privasi</h2>
         <DataSection supabase={supabase} user={user} />
-      </div>
+      </section>
     </div>
   );
 }
@@ -380,7 +429,7 @@ function DataSection({ supabase, user }: Session) {
 
   return (
     <section className="card">
-      <h2 className="font-semibold text-ink">Data saya</h2>
+      <CardTitle icon="shield">Data saya</CardTitle>
       <p className="mt-1 text-sm text-ink">
         Kamu bisa menghapus data kapan saja. Penghapusan bersifat permanen dan tidak bisa dibatalkan. Lihat{" "}
         <Link href="/privasi" className="font-semibold text-brand-700 underline">Kebijakan Privasi</Link>.

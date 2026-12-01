@@ -1,6 +1,6 @@
 import { MOOD_COLORS } from "@/lib/mood";
 
-export type IllustrationName = "empty-journal" | "empty-filter" | "empty-summary" | "header-calm";
+export type IllustrationName = "empty-journal" | "empty-filter" | "empty-summary" | "header-calm" | "auth-hero";
 
 /**
  * Ilustrasi SVG vektor ringan untuk empty state dan header halaman.
@@ -77,6 +77,22 @@ export function Illustration({
           strokeWidth="1.8"
           strokeLinecap="round"
         />
+      </svg>
+    );
+  }
+
+  if (name === "auth-hero") {
+    // Panel gelap (bg-band) di halaman masuk/daftar: garis terang, mood sebagai bulatan warna
+    return (
+      <svg viewBox="0 0 280 180" aria-hidden="true" className={className} fill="none">
+        <ellipse cx="140" cy="156" rx="104" ry="14" fill="rgb(255 255 255 / 0.06)" />
+        <rect x="64" y="26" width="152" height="118" rx="18" fill="rgb(255 255 255 / 0.08)" stroke="rgb(255 255 255 / 0.55)" strokeWidth="1.8" />
+        <path d="M84 56h64M84 72h96M84 88h72" stroke="rgb(255 255 255 / 0.35)" strokeWidth="3" strokeLinecap="round" />
+        <path d="M84 118c16-14 28-14 44 0s30 14 46 0 22-8 22-8" stroke="rgb(255 255 255 / 0.7)" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="196" cy="52" r="14" fill={MOOD_COLORS[5].fill} />
+        <circle cx="52" cy="104" r="11" fill={MOOD_COLORS[2].fill} />
+        <circle cx="232" cy="118" r="9" fill={MOOD_COLORS[4].fill} />
+        <circle cx="40" cy="48" r="6" fill={MOOD_COLORS[3].fill} />
       </svg>
     );
   }

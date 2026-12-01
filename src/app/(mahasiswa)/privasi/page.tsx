@@ -1,6 +1,14 @@
 import Link from "next/link";
 
+import { Icon, type IconName } from "@/components/Icon";
 import { StudentPage } from "@/components/StudentShell";
+
+const HIGHLIGHTS: { icon: IconName; title: string; text: string }[] = [
+  { icon: "lock", title: "Hanya dengan persetujuanmu", text: "Mood dan jurnal adalah data kesehatan, jadi hanya diproses setelah kamu setuju." },
+  { icon: "eye", title: "Kampus tidak melihat isimu", text: "Unit konseling hanya melihat angka agregat. Nama, email, dan jurnal tidak ditampilkan." },
+  { icon: "shieldCheck", title: "Minimal 10 mahasiswa", text: "Angka dari kurang dari 10 mahasiswa disembunyikan agar tidak ada yang bisa dikenali." },
+  { icon: "cross", title: "Hapus kapan saja", text: "Hapus semua catatan atau akunmu dari halaman Profil. Penghapusan permanen." },
+];
 
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
@@ -86,14 +94,34 @@ export default function PrivasiPage() {
   return (
     <div className="relative isolate overflow-hidden">
     <StudentPage title="Kebijakan Privasi" intro="Bagaimana Instride memproses data mood dan jurnalmu.">
-      <div className="card max-w-2xl space-y-6 text-ink leading-relaxed">
-        {SECTIONS.map((s) => (
-          <section key={s.title}>
-            <h2 className="text-lg font-semibold">{s.title}</h2>
-            <div className="mt-2">{s.body}</div>
-          </section>
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Ringkasan privasi">
+        {HIGHLIGHTS.map((h) => (
+          <li key={h.title} className="card flex gap-4">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+              <Icon name={h.icon} className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="font-semibold text-ink">{h.title}</h2>
+              <p className="mt-1 text-sm text-muted">{h.text}</p>
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
+
+      <section aria-labelledby="detail-privasi" className="space-y-3">
+        <h2 id="detail-privasi" className="type-h3">Selengkapnya</h2>
+        <div className="space-y-3">
+          {SECTIONS.map((s, i) => (
+            <details key={s.title} open={i === 0} className="group card p-0">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                {s.title}
+                <Icon name="chevronRight" className="h-5 w-5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <div className="border-t border-brand-100 px-5 py-4 text-ink leading-relaxed">{s.body}</div>
+            </details>
+          ))}
+        </div>
+      </section>
     </StudentPage>
     </div>
   );
