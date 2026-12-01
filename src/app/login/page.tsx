@@ -7,8 +7,8 @@ import { type FormEvent, useState } from "react";
 import { mapSignInError } from "@/lib/authErrors";
 import { type FieldErrors, validateLogin } from "@/lib/authValidation";
 import { destinationForRole } from "@/lib/constants";
+import { AuthLayout } from "@/components/AuthLayout";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
-import { PageEnter } from "@/components/Motion";
 import { toast } from "@/components/Toast";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
@@ -83,12 +83,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative isolate min-h-screen overflow-hidden bg-surface flex flex-col items-center justify-center px-4 py-10">
-      <Link href="/" className="mb-6 inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
-      <PageEnter className="w-full max-w-md card sm:p-8">
-        <h1 className="font-serif text-3xl font-semibold text-center text-ink mb-6">
-          Masuk ke Instride
-        </h1>
+    <AuthLayout title="Masuk" subtitle="Selamat datang kembali. Lanjutkan catatanmu.">
 
         {formError && (
           <div className="mb-4 rounded-xl bg-negative-tint p-3 text-sm text-negative" role="alert">
@@ -161,7 +156,6 @@ export default function LoginPage() {
             Daftar
           </Link>
         </p>
-      </PageEnter>
-    </div>
+    </AuthLayout>
   );
 }
