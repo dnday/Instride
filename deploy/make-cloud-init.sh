@@ -12,7 +12,7 @@ DOMAIN="${1:?Isi domain VM, mis. reguler-kelompok-6.southeastasia.cloudapp.azure
 ENV_FILE="${2:-.env.local}"
 OUT="deploy/cloud-init.generated.yaml"
 
-get() { grep -E "^$1=" "$ENV_FILE" | head -1 | cut -d= -f2- | tr -d '\r"'"'"; }
+get() { { grep -E "^$1=" "$ENV_FILE" || true; } | head -1 | cut -d= -f2- | tr -d '\r"'"'"; }
 URL=$(get NEXT_PUBLIC_SUPABASE_URL)
 ANON=$(get NEXT_PUBLIC_SUPABASE_ANON_KEY)
 GOOGLE=$(get NEXT_PUBLIC_GOOGLE_CLIENT_ID)
