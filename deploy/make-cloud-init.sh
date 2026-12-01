@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Membuat file cloud-init untuk kolom "Custom data" saat membuat VM di Azure Portal.
+# Membuat file cloud-init untuk "Custom data" (Azure) atau "Cloud-init script" (Oracle Cloud).
 # VM akan memasang Docker, mengunduh Instride ke /opt/instride, dan menjalankannya dengan HTTPS otomatis.
 #
 # Pakai (dari root repo, di Git Bash):
@@ -31,6 +31,8 @@ write_files:
       NEXT_PUBLIC_GOOGLE_CLIENT_ID=$GOOGLE
       DOMAIN=$DOMAIN
 runcmd:
+  # Image Ubuntu di Oracle Cloud memblokir port selain 22 lewat iptables. Di Azure aturan ini tidak ada, jadi dilewati.
+  - if iptables -S INPUT | grep -q REJECT; then iptables -I INPUT 1 -p tcp -m multiport --dports 80,443 -j ACCEPT && netfilter-persistent save; fi
   # Swap 2 GiB agar npm ci + next build muat di RAM 4 GiB
   - fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
   - echo '/swapfile none swap sw 0 0' >> /etc/fstab
