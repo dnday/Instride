@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ExportData } from "@/components/ExportData";
 import { Icon, type IconName } from "@/components/Icon";
 import { StudentPage } from "@/components/StudentShell";
 
@@ -71,7 +72,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         Kamu dapat melihat seluruh catatanmu di halaman <Link href="/riwayat" className="font-semibold text-brand-700 underline">Riwayat</Link>,
-        mengubah nama di <Link href="/profil" className="font-semibold text-brand-700 underline">Profil</Link>, serta
+        mengunduh salinannya (CSV atau JSON) lewat tombol di halaman ini, mengubah nama di <Link href="/profil" className="font-semibold text-brand-700 underline">Profil</Link>, serta
         menghapus semua mood dan jurnal atau menghapus akun beserta seluruh datanya kapan saja dari halaman Profil.
         Penghapusan berlaku permanen. Data disimpan sampai kamu menghapusnya.
       </p>
@@ -107,6 +108,8 @@ export default function PrivasiPage() {
           </li>
         ))}
       </ul>
+
+      <ExportData />
 
       <section aria-labelledby="detail-privasi" className="space-y-3">
         <h2 id="detail-privasi" className="type-h3">Selengkapnya</h2>
