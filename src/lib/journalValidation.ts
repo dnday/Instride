@@ -1,3 +1,5 @@
+import { countChars, stripNul } from "@/lib/text";
+
 /** Validatable journal field. */
 export type JournalField = "content";
 
@@ -30,8 +32,9 @@ export const JOURNAL_MESSAGES = {
 
 /**
  * Validates journal content. Rejects content that is empty after trimming
- * (contentRequired) unless `optional` is set, and content whose raw length
- * exceeds JOURNAL_CHAR_LIMIT (contentTooLong).
+ * (contentRequired) unless `optional` is set, and content longer than
+ * JOURNAL_CHAR_LIMIT characters (contentTooLong). Length is counted per character
+ * (code point) like Postgres char_length, so an emoji counts as 1, not 2.
  */
 export function validateJournal(
   input: JournalInput,
@@ -42,7 +45,7 @@ export function validateJournal(
 
   if (content.trim().length === 0) {
     if (!options.optional) errors.content = JOURNAL_MESSAGES.contentRequired;
-  } else if (content.length > JOURNAL_CHAR_LIMIT) {
+  } else if (countChars(content) > JOURNAL_CHAR_LIMIT) {
     errors.content = JOURNAL_MESSAGES.contentTooLong;
   }
 
@@ -51,5 +54,14 @@ export function validateJournal(
 
 /** True when content exceeds the character limit (for the live counter). */
 export function isOverLimit(content: string): boolean {
-  return content.length > JOURNAL_CHAR_LIMIT;
+  return countChars(content) > JOURNAL_CHAR_LIMIT;
+}
+
+/**
+ * Isi jurnal yang siap dikirim ke save_daily_entry: karakter NUL dibuang (tidak bisa disimpan Postgres),
+ * dan null bila kosong/hanya spasi supaya hanya mood yang tersimpan.
+ */
+export function cleanJournal(content: string): string | null {
+  const clean = stripNul(content);
+  return clean.trim() === "" ? null : clean;
 }

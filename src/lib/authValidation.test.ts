@@ -1,6 +1,6 @@
 // Eksekusi otomatis test case validasi di TEST_CASES.md (TC-AUTH-002..005, TC-AUTH-007..009)
 import { describe, expect, test } from "vitest";
-import { MESSAGES, validateLogin, validateRegister } from "./authValidation";
+import { EMAIL_MAX_LENGTH, MESSAGES, newPasswordError, PASSWORD_MAX_BYTES, validateLogin, validateRegister } from "./authValidation";
 
 const valid = { name: "Nama Mahasiswa", email: "mahasiswa@example.com", password: "password123" };
 
@@ -47,6 +47,19 @@ describe("Register", () => {
     expect(validateRegister({ ...valid, password: "123456" }).ok).toBe(true);
   });
 
+  test("email lebih dari 254 karakter ditolak, tepat 254 diterima (kolom database VARCHAR(255))", () => {
+    const email = (n: number) => `${"a".repeat(n - "@example.com".length)}@example.com`;
+    expect(validateRegister({ ...valid, email: email(EMAIL_MAX_LENGTH + 1) }).errors).toEqual({ email: MESSAGES.emailTooLong });
+    expect(validateRegister({ ...valid, email: email(EMAIL_MAX_LENGTH) }).ok).toBe(true);
+  });
+
+  test("password lebih dari 72 byte ditolak (batas bcrypt), dihitung per byte bukan per karakter", () => {
+    expect(validateRegister({ ...valid, password: "a".repeat(PASSWORD_MAX_BYTES) }).ok).toBe(true);
+    expect(validateRegister({ ...valid, password: "a".repeat(PASSWORD_MAX_BYTES + 1) }).errors).toEqual({ password: MESSAGES.passwordTooLong });
+    // 37 huruf "é" = 37 karakter tetapi 74 byte
+    expect(validateRegister({ ...valid, password: "é".repeat(37) }).errors).toEqual({ password: MESSAGES.passwordTooLong });
+  });
+
   test("beberapa field kosong dilaporkan sekaligus (VALIDATION_RULES 5)", () => {
     expect(validateRegister({ name: "", email: "x", password: "" }).errors).toEqual({
       name: MESSAGES.nameRequired,
@@ -77,5 +90,14 @@ describe("Login", () => {
 
   test("TC-AUTH-009 password kosong ditolak dengan error pada field password", () => {
     expect(validateLogin({ ...login, password: "" }).errors).toEqual({ password: MESSAGES.passwordRequired });
+  });
+});
+
+describe("newPasswordError (daftar dan ganti password)", () => {
+  test("null bila 6 karakter sampai 72 byte, pesan sesuai bila di luar batas", () => {
+    expect(newPasswordError("123456")).toBeNull();
+    expect(newPasswordError("12345")).toBe(MESSAGES.passwordTooShort);
+    expect(newPasswordError("")).toBe(MESSAGES.passwordTooShort);
+    expect(newPasswordError("a".repeat(73))).toBe(MESSAGES.passwordTooLong);
   });
 });

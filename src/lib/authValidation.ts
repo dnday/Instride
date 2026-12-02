@@ -1,3 +1,5 @@
+import { byteLength } from "@/lib/text";
+
 /** A validatable auth form field. */
 export type Field = "name" | "email" | "password";
 
@@ -27,14 +29,22 @@ export const PASSWORD_MIN_LENGTH = 6;
 /** Maximum name length, matching the users_name_check constraint in the database. */
 export const NAME_MAX_LENGTH = 100;
 
+/** Maximum email length (RFC 5321); public.users.email is VARCHAR(255). */
+export const EMAIL_MAX_LENGTH = 254;
+
+/** bcrypt (Supabase Auth) only uses the first 72 bytes of a password. */
+export const PASSWORD_MAX_BYTES = 72;
+
 /** Indonesian validation messages, matching VALIDATION_RULES.md. */
 export const MESSAGES = {
   nameRequired: "Field name wajib diisi",
   nameTooLong: `Nama maksimal ${NAME_MAX_LENGTH} karakter`,
   emailRequired: "Field email wajib diisi",
   emailInvalid: "Format email tidak valid",
+  emailTooLong: `Email maksimal ${EMAIL_MAX_LENGTH} karakter`,
   passwordRequired: "Field password wajib diisi",
   passwordTooShort: `Password minimal ${PASSWORD_MIN_LENGTH} karakter`,
+  passwordTooLong: `Password maksimal ${PASSWORD_MAX_BYTES} karakter`,
 } as const;
 
 /**
@@ -55,6 +65,13 @@ export function isValidEmail(email: string): boolean {
   // domain must not start/end with a dot
   if (domain.startsWith(".") || domain.endsWith(".")) return false;
   return true;
+}
+
+/** Pesan galat untuk password BARU (daftar / ganti password), atau null bila lolos. */
+export function newPasswordError(password: string): string | null {
+  if (password.length < PASSWORD_MIN_LENGTH) return MESSAGES.passwordTooShort;
+  if (byteLength(password) > PASSWORD_MAX_BYTES) return MESSAGES.passwordTooLong;
+  return null;
 }
 
 function isEmpty(value: string): boolean {
@@ -78,13 +95,16 @@ export function validateRegister(input: RegisterInput): ValidationResult {
     errors.email = MESSAGES.emailRequired;
   } else if (!isValidEmail(input.email)) {
     errors.email = MESSAGES.emailInvalid;
+  } else if (input.email.trim().length > EMAIL_MAX_LENGTH) {
+    errors.email = MESSAGES.emailTooLong;
   }
 
   if (isEmpty(input.password)) {
     errors.password = MESSAGES.passwordRequired;
-  } else if (input.password.length < PASSWORD_MIN_LENGTH) {
+  } else {
     // Hanya saat daftar: akun lama tetap bisa login apa pun panjang password-nya
-    errors.password = MESSAGES.passwordTooShort;
+    const problem = newPasswordError(input.password);
+    if (problem) errors.password = problem;
   }
 
   return { ok: Object.keys(errors).length === 0, errors };

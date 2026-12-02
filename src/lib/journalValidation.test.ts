@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
-import { validateJournal, isOverLimit, JOURNAL_CHAR_LIMIT, JOURNAL_MESSAGES } from "./journalValidation";
+import { cleanJournal, validateJournal, isOverLimit, JOURNAL_CHAR_LIMIT, JOURNAL_MESSAGES } from "./journalValidation";
 
 // Feature: mood-journal-input, Property 2: Karakterisasi validasi jurnal
 describe("Property 2: journal validation characterization", () => {
@@ -60,5 +60,24 @@ describe("optional journal (catatan harian)", () => {
 
   it("tanpa opsi, perilaku lama tetap: kosong ditolak", () => {
     expect(validateJournal({ content: "" }).errors.content).toBe(JOURNAL_MESSAGES.contentRequired);
+  });
+});
+
+describe("batas dihitung per karakter (sama dengan char_length database)", () => {
+  it("3000 emoji (6000 unit UTF-16) masih diterima, 5001 emoji ditolak", () => {
+    expect(validateJournal({ content: "😀".repeat(3000) }).ok).toBe(true);
+    expect(isOverLimit("😀".repeat(5000))).toBe(false);
+    expect(validateJournal({ content: "😀".repeat(5001) }).errors.content).toBe(JOURNAL_MESSAGES.contentTooLong);
+  });
+});
+
+describe("cleanJournal", () => {
+  it("null bila kosong, hanya spasi, atau hanya karakter NUL", () => {
+    expect(cleanJournal("")).toBeNull();
+    expect(cleanJournal("  \n ")).toBeNull();
+    expect(cleanJournal("\u0000\u0000")).toBeNull();
+  });
+  it("membuang NUL tetapi mempertahankan isi dan spasi aslinya", () => {
+    expect(cleanJournal("  hari\u0000 ini  ")).toBe("  hari ini  ");
   });
 });

@@ -130,3 +130,23 @@ test("signup: nama terlalu panjang dipotong ke 100 karakter, signup tidak gagal"
   const [u] = (await db.query(`SELECT char_length(name) AS n FROM users WHERE user_id = '${id(2)}'`)).rows;
   assert.equal(Number(u.n), 100);
 });
+
+// Batas jurnal dihitung per karakter (code point), bukan per unit UTF-16 seperti String.length di JS.
+// Formulir harus menghitung dengan cara yang sama (lihat countChars di journalValidation).
+test("save_daily_entry: 3000 emoji (6000 unit UTF-16) masih di bawah batas 5000 karakter", async () => {
+  const [{ r }] = await as("authenticated", ALICE, `SELECT public.save_daily_entry(3, repeat(chr(128512), 3000)) AS r`);
+  assert.ok(r.journal_id, "jurnal tersimpan");
+  const [{ n }] = await as("authenticated", ALICE, `SELECT char_length(content)::int AS n FROM journals WHERE journal_id = ${r.journal_id}`);
+  assert.equal(n, 3000);
+});
+
+test("save_daily_entry: 5001 emoji ditolak dengan kode 23514", async () => {
+  await assert.rejects(
+    as("authenticated", ALICE, `SELECT public.save_daily_entry(3, repeat(chr(128512), 5001))`),
+    (e) => e.code === "23514",
+  );
+});
+
+test("karakter NUL tidak bisa disimpan di kolom text, jadi harus dibuang sebelum dikirim", async () => {
+  await assert.rejects(db.query("SELECT $1::text AS t", ["a\u0000b"]));
+});

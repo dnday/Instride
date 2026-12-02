@@ -5,6 +5,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import { Icon } from "@/components/Icon";
 import { type ChatMessage, dayOf, fmtDate, fmtTime, MESSAGE_MAX } from "@/lib/chat";
 import { CRISIS_CONTACTS } from "@/lib/crisis";
+import { countChars } from "@/lib/text";
 
 /** Pita rujukan bantuan yang selalu terlihat selama chat (SEJIWA 119 ext. 8 dan 112). */
 export function ChatBanner() {
@@ -88,7 +89,8 @@ export function Composer({
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const empty = text.trim().length === 0;
-  const over = text.length > MESSAGE_MAX;
+  const chars = countChars(text);
+  const over = chars > MESSAGE_MAX;
 
   function update(value: string) {
     setText(value);
@@ -134,8 +136,8 @@ export function Composer({
         <p role={failed ? "alert" : undefined} className={failed ? "text-negative" : "text-muted"}>
           {failed ? "Pesan belum terkirim. Periksa koneksi lalu coba lagi." : "Enter untuk kirim, Shift+Enter untuk baris baru."}
         </p>
-        {text.length > MESSAGE_MAX - 300 && (
-          <p className={`tnum shrink-0 ${over ? "font-semibold text-negative" : "text-muted"}`}>{text.length}/{MESSAGE_MAX}</p>
+        {chars > MESSAGE_MAX - 300 && (
+          <p className={`tnum shrink-0 ${over ? "font-semibold text-negative" : "text-muted"}`}>{chars}/{MESSAGE_MAX}</p>
         )}
       </div>
     </form>
