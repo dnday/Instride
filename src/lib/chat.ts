@@ -1,6 +1,8 @@
 // Logika murni chat konselor (#65): tipe, validasi, dan format. Aturan batas mengikuti CHECK di migration #59
 // (display_name 1-60 karakter, body 1-2000 karakter) supaya kesalahan tertangkap sebelum sampai ke database.
 
+import { countChars, stripNul } from "@/lib/text";
+
 export const MESSAGE_MAX = 2000;
 export const DISPLAY_NAME_MAX = 60;
 
@@ -32,14 +34,14 @@ export function resolveDisplayName(choice: NameChoice, realName: string, alias: 
   if (!name) {
     return { error: choice === "real" ? "Nama di profilmu masih kosong. Pilih nama samaran atau isi nama di Profil." : "Isi nama samaran dulu." };
   }
-  if (name.length > DISPLAY_NAME_MAX) return { error: `Nama maksimal ${DISPLAY_NAME_MAX} karakter.` };
+  if (countChars(name) > DISPLAY_NAME_MAX) return { error: `Nama maksimal ${DISPLAY_NAME_MAX} karakter.` };
   return { name };
 }
 
-/** Pesan siap kirim, atau null bila kosong / terlalu panjang. */
+/** Pesan siap kirim (NUL dibuang), atau null bila kosong / lebih dari batas karakter (dihitung seperti char_length). */
 export function cleanMessage(raw: string): string | null {
-  const body = raw.trim();
-  return body.length >= 1 && body.length <= MESSAGE_MAX ? body : null;
+  const body = stripNul(raw).trim();
+  return body.length >= 1 && countChars(body) <= MESSAGE_MAX ? body : null;
 }
 
 /** Gabungkan pesan baru ke daftar: tanpa duplikat (realtime + polling + respons kirim), urut waktu lalu id. */

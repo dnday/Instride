@@ -8,7 +8,7 @@ import { CardTitle, Icon } from "@/components/Icon";
 import { ErrorNote, loadHistory, type Session, StudentPage, useStudent } from "@/components/StudentShell";
 import { ProfileSkeleton } from "@/components/Skeleton";
 import { toast } from "@/components/Toast";
-import { MESSAGES, NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/authValidation";
+import { MESSAGES, NAME_MAX_LENGTH, newPasswordError } from "@/lib/authValidation";
 import {
   DEFAULT_REMINDER_TIME,
   getNotificationPermission,
@@ -125,7 +125,8 @@ function Settings({ supabase, user }: Session) {
   async function savePassword(e: FormEvent) {
     e.preventDefault();
     setPassNote(null);
-    if (password.length < PASSWORD_MIN_LENGTH) return setPassNote({ ok: false, text: MESSAGES.passwordTooShort });
+    const passwordProblem = newPasswordError(password);
+    if (passwordProblem) return setPassNote({ ok: false, text: passwordProblem });
     if (password !== confirm) return setPassNote({ ok: false, text: "Konfirmasi password tidak sama" });
     setBusy("pass");
     const { error } = await supabase.auth.updateUser({ password });

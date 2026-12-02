@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
-import { isOverLimit, JOURNAL_CHAR_LIMIT, validateJournal } from "@/lib/journalValidation";
+import { cleanJournal, isOverLimit, JOURNAL_CHAR_LIMIT, validateJournal } from "@/lib/journalValidation";
+import { countChars } from "@/lib/text";
 import { mapSaveError } from "@/lib/moodJournalErrors";
 import { validateMood } from "@/lib/moodValidation";
 import { getSupabaseClient } from "@/lib/supabaseClient";
@@ -80,7 +81,7 @@ export default function DailyEntryForm({
       const { error } = await supabase.rpc("save_daily_entry", {
         p_mood: mood,
         // Jurnal kosong dikirim sebagai null supaya hanya mood yang tersimpan
-        p_content: content.trim() === "" ? null : content,
+        p_content: cleanJournal(content),
       });
       if (error) {
         const mapped = mapSaveError(error);
@@ -319,7 +320,7 @@ export default function DailyEntryForm({
             </span>
           )}
           <span className={`tnum text-sm ${over ? "font-semibold text-negative" : "text-muted"}`}>
-            {content.length}/{JOURNAL_CHAR_LIMIT}
+            {countChars(content)}/{JOURNAL_CHAR_LIMIT}
           </span>
         </div>
       </section>

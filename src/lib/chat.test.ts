@@ -50,6 +50,20 @@ describe("cleanMessage", () => {
   });
 });
 
+describe("batas karakter chat mengikuti char_length database", () => {
+  it("2000 emoji (4000 unit UTF-16) diterima, 2001 ditolak", () => {
+    expect(cleanMessage("😀".repeat(MESSAGE_MAX))).not.toBeNull();
+    expect(cleanMessage("😀".repeat(MESSAGE_MAX + 1))).toBeNull();
+  });
+  it("membuang karakter NUL; pesan yang hanya NUL dianggap kosong", () => {
+    expect(cleanMessage("ha\u0000lo")).toBe("halo");
+    expect(cleanMessage("\u0000")).toBeNull();
+  });
+  it("nama samaran 60 emoji diterima", () => {
+    expect(resolveDisplayName("alias", "", "😀".repeat(DISPLAY_NAME_MAX))).toHaveProperty("name");
+  });
+});
+
 describe("mergeMessages", () => {
   it("membuang duplikat dan mengurutkan menurut waktu", () => {
     const merged = mergeMessages([msg(2, "2026-12-01T10:01:00Z")], [msg(2, "2026-12-01T10:01:00Z"), msg(1, "2026-12-01T10:00:00Z")]);
