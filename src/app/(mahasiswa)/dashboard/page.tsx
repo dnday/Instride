@@ -7,6 +7,7 @@ import { currentUser, loadProfile } from "@/lib/session";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 import DailyEntryForm from "./DailyEntryForm";
 import { DashboardSkeleton } from "@/components/Skeleton";
+import { Onboarding } from "@/components/Onboarding";
 
 const today = () => new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
 function greeting(hour = new Date().getHours()) {
@@ -97,6 +98,7 @@ export default function DashboardPage() {
               </p>
             )}
             <DailyEntryForm alreadyToday={state.alreadyToday} />
+            <Onboarding />
           </>
         )}
       </main>

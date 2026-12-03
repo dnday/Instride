@@ -6,6 +6,7 @@ import { DemoControls } from "@/components/DemoControls";
 import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
+import { trendAlert } from "@/lib/campusTrend";
 import { PageEnter } from "@/components/Motion";
 import { CampusSkeleton } from "@/components/Skeleton";
 import Link from "next/link";
@@ -153,6 +154,16 @@ function Overview({ stats }: { stats: Stat[] }) {
   return (
     <>
       <p className="text-sm font-medium text-muted">Minggu {fmtWeek(latest.period)}</p>
+
+      {trendAlert(latest, prev) && (
+        <div role="status" className="flex gap-4 rounded-2xl border border-negative/30 bg-negative-tint p-5">
+          <Icon name="alert" className="mt-0.5 h-6 w-6 shrink-0 text-negative" />
+          <div className="text-sm text-ink">
+            <p className="font-semibold">{trendAlert(latest, prev)}</p>
+            <p className="mt-1">Pertimbangkan mengumumkan ulang layanan konseling, membuka sesi konseling kelompok, atau mengecek beban akademik minggu ini (misalnya masa ujian).</p>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Kpi icon="heart" label="Rata-rata mood kampus"
