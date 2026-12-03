@@ -112,6 +112,13 @@ test("save_daily_entry: input tidak valid ditolak tanpa menyisakan data", async 
   assert.equal(await count("moods"), m0, "mood tidak tersimpan bila jurnal ditolak (atomik)");
 });
 
+test("save_daily_entry: tag aktivitas tersimpan, tag di luar daftar ditolak", async () => {
+  const [row] = await as("authenticated", ALICE, `SELECT save_daily_entry(4, NULL, ARRAY['tidur','olahraga']) AS r`);
+  const { rows } = await db.query(`SELECT activities FROM moods WHERE mood_id = ${row.r.mood_id}`);
+  assert.deepEqual(rows[0].activities, ["tidur", "olahraga"]);
+  await assert.rejects(as("authenticated", ALICE, `SELECT save_daily_entry(4, NULL, ARRAY['nonton'])`), /moods_activities_check/);
+});
+
 test("save_daily_entry: tanpa sesi ditolak dan anon tidak punya akses", async () => {
   await assert.rejects(as("authenticated", null, `SELECT save_daily_entry(3)`), /Sesi tidak valid/);
   await assert.rejects(as("anon", null, `SELECT save_daily_entry(3)`), /permission denied/);

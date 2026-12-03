@@ -5,6 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   buildLexicon,
   DEFAULT_MODEL,
+  EMOTION_LABELS,
   INSET_URLS,
   type Lexicon,
   labelToSentiment,
@@ -16,6 +17,7 @@ import {
   type Source,
   withRetry,
 } from "../_shared/sentiment.ts";
+import { redact } from "../_shared/redact.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -32,9 +34,9 @@ const HF_TOKEN = Deno.env.get("HF_TOKEN");
 const MODEL = Deno.env.get("HF_MODEL") ?? DEFAULT_MODEL;
 
 /** Space Gradio (ZeroGPU): POST minta event_id, lalu GET hasilnya sebagai SSE. */
-async function viaSpace(text: string, signal: AbortSignal): Promise<unknown | null> {
+async function viaSpace(text: string, signal: AbortSignal, endpoint = "predict"): Promise<unknown | null> {
   const base = SENTIMENT_URL!.replace(/\/+$/, "");
-  const start = await fetch(`${base}/gradio_api/call/predict`, {
+  const start = await fetch(`${base}/gradio_api/call/${endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ data: [text, SENTIMENT_KEY] }),
@@ -43,7 +45,7 @@ async function viaSpace(text: string, signal: AbortSignal): Promise<unknown | nu
   if (!start.ok) return null;
   const { event_id } = await start.json();
   if (!event_id) return null;
-  const res = await fetch(`${base}/gradio_api/call/predict/${event_id}`, { signal });
+  const res = await fetch(`${base}/gradio_api/call/${endpoint}/${event_id}`, { signal });
   return res.ok ? parseGradioSse(await res.text()) : null;
 }
 
@@ -84,7 +86,8 @@ async function viaModel(text: string, attempts: number): Promise<Sentiment | nul
   if (!remote) return null;
   return withRetry(
     async () => {
-      const label = pickTopLabel(await remote(text, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)));
+      // Identitas disamarkan sebelum teks keluar dari Supabase (data kesehatan)
+      const label = pickTopLabel(await remote(redact(text), AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)));
       return label ? labelToSentiment(label) : null;
     },
     attempts,
@@ -114,7 +117,7 @@ Deno.serve(async (req) => {
   // RLS membatasi ke jurnal milik user sendiri
   const { data: journals, error } = await asUser
     .from("journals")
-    .select("journal_id, content, sentiment_analysis(sentiment_id, source)")
+    .select("journal_id, content, sentiment_analysis(sentiment_id, source, emotion)")
     .order("created_at", { ascending: false })
     .limit(200);
   if (error) return json({ error: error.message }, 500);
@@ -149,6 +152,26 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Emosi (IndoBERT EmoT, hanya lewat Space sendiri): jurnal yang sudah bersentimen tetapi belum berlabel emosi
+  let emotions = 0;
+  if (SENTIMENT_URL && SENTIMENT_KEY) {
+    const done = new Set(freshRows.map((r) => r.journal_id));
+    const needEmotion = (journals ?? [])
+      .filter((j) => done.has(j.journal_id) || [j.sentiment_analysis].flat().some((a) => a && !(a as { emotion?: string }).emotion))
+      .slice(0, 20);
+    const labelled = await Promise.all(
+      needEmotion.map(async (j) => {
+        const label = await withRetry(async () => pickTopLabel(await viaSpace(redact(j.content), AbortSignal.timeout(ATTEMPT_TIMEOUT_MS), "emotion")), 1, 0);
+        return { journal_id: j.journal_id, emotion: label ? EMOTION_LABELS[label] ?? null : null };
+      }),
+    );
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    for (const r of labelled.filter((x) => x.emotion)) {
+      const { error: e } = await admin.from("sentiment_analysis").update({ emotion: r.emotion }).eq("journal_id", r.journal_id);
+      if (!e) emotions++;
+    }
+  }
+
   const analyzed = freshRows.length + redoRows.length;
-  return json({ analyzed, pending: fresh.length + redo.length - analyzed, sources: [...freshRows, ...redoRows].map((r) => r.source) });
+  return json({ analyzed, emotions, pending: fresh.length + redo.length - analyzed, sources: [...freshRows, ...redoRows].map((r) => r.source) });
 });

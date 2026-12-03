@@ -147,3 +147,9 @@ export function parseGradioSse(body: string): unknown | null {
   }
   return null;
 }
+
+/** Label model emosi (IndoBERT EmoT) ke label yang disimpan di sentiment_analysis.emotion. */
+export const EMOTION_LABELS: Record<string, Emotion> = {
+  sadness: "Sedih", anger: "Marah", fear: "Takut", happy: "Senang", love: "Cinta",
+};
+export type Emotion = "Sedih" | "Marah" | "Takut" | "Senang" | "Cinta";

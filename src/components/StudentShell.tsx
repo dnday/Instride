@@ -15,10 +15,11 @@ import { toast } from "@/components/Toast";
 import { clearProfileCache, currentUser, loadProfile } from "@/lib/session";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
-const NAV: { href: string; label: string; short: string; icon: IconName }[] = [
+// mobile:false = tidak muncul di tab bawah ponsel (Riwayat dibuka dari Tren supaya tab tidak sesak)
+const NAV: { href: string; label: string; short: string; icon: IconName; mobile?: false }[] = [
   { href: "/dashboard", label: "Catatan", short: "Catatan", icon: "pen" },
   { href: "/ringkasan", label: "Dashboard Saya", short: "Tren", icon: "chart" },
-  { href: "/riwayat", label: "Riwayat", short: "Riwayat", icon: "history" },
+  { href: "/riwayat", label: "Riwayat", short: "Riwayat", icon: "history", mobile: false },
   { href: "/chat", label: "Chat Konselor", short: "Chat", icon: "chat" },
   { href: "/bantuan", label: "Bantuan", short: "Bantuan", icon: "heart" },
   { href: "/profil", label: "Profil", short: "Profil", icon: "user" },
@@ -54,6 +55,16 @@ export function StudentNav() {
   const path = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  // Halaman publik (Privasi, Bantuan) juga memakai layout ini: tamu mendapat header Masuk/Daftar, bukan menu mahasiswa
+  // null = belum diketahui; selama itu hanya logo yang tampil supaya menu mahasiswa tidak berkedip untuk tamu
+  const [guest, setGuest] = useState<boolean | null>(null);
+  useEffect(() => {
+    try {
+      currentUser(getSupabaseClient()).then((u) => setGuest(!u));
+    } catch {
+      setGuest(true);
+    }
+  }, [path]);
   async function logout() {
     if (loggingOut) return;
     setLoggingOut(true);
@@ -72,9 +83,28 @@ export function StudentNav() {
     }
   }
   const isActive = (href: string) => path === href || path === `${href}/`;
+  // Di ponsel, Riwayat bagian dari Tren
+  const isActiveTab = (href: string) => isActive(href) || (href === "/ringkasan" && isActive("/riwayat"));
+  if (guest !== false)
+    return (
+      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2">
+          <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle />
+            {guest && (
+              <>
+                <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-ink hover:text-brand-700">Masuk</Link>
+                <Link href="/register" className="btn">Daftar</Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+    );
   return (
     <>
-      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100">
+      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
         <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-6">
           <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
           <nav aria-label="Navigasi mahasiswa" className="hidden sm:block flex-1">
@@ -108,21 +138,21 @@ export function StudentNav() {
       </header>
 
       {/* Ponsel: tab bawah seperti aplikasi, mudah dijangkau jempol */}
-      <nav aria-label="Navigasi mahasiswa (ponsel)" className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-brand-100 bg-surface-raised/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
-        <ul className="isolate grid grid-cols-6">
-          {NAV.map((n) => (
+      <nav aria-label="Navigasi mahasiswa (ponsel)" className="print:hidden sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-brand-100 bg-surface-raised/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+        <ul className="isolate grid grid-cols-5">
+          {NAV.filter((n) => n.mobile !== false).map((n) => (
             <li key={n.href}>
               <Link
                 href={n.href}
-                aria-current={isActive(n.href) ? "page" : undefined}
+                aria-current={isActiveTab(n.href) ? "page" : undefined}
                 className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ${
-                  isActive(n.href) ? "text-brand-900" : "text-muted"
+                  isActiveTab(n.href) ? "text-brand-900" : "text-muted"
                 }`}
               >
-                {isActive(n.href) && (
+                {isActiveTab(n.href) && (
                   <m.span layoutId="tab-pill" transition={springSoft} aria-hidden="true" className="absolute inset-x-2 top-1.5 bottom-1.5 -z-10 rounded-2xl bg-brand-50" />
                 )}
-                <Icon name={n.icon} className="h-5 w-5" strokeWidth={isActive(n.href) ? 2.2 : 1.8} />
+                <Icon name={n.icon} className="h-5 w-5" strokeWidth={isActiveTab(n.href) ? 2.2 : 1.8} />
                 {n.short}
               </Link>
             </li>
@@ -209,10 +239,10 @@ export function loadWithBackgroundAnalysis(
 /** Ambil mood + jurnal (dengan sentimen) milik user; RLS membatasi ke data sendiri. */
 export async function loadHistory(supabase: SupabaseClient) {
   const [moods, journals] = await Promise.all([
-    supabase.from("moods").select("mood_value, recorded_at").order("recorded_at", { ascending: false }).limit(1000),
+    supabase.from("moods").select("mood_value, recorded_at, activities").order("recorded_at", { ascending: false }).limit(1000),
     supabase
       .from("journals")
-      .select("journal_id, content, created_at, sentiment_analysis(sentiment)")
+      .select("journal_id, content, created_at, sentiment_analysis(sentiment, emotion)")
       .order("created_at", { ascending: false })
       .limit(1000),
   ]);

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { BreathingExercise, GroundingExercise } from "@/components/CalmTools";
 import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
@@ -45,12 +47,12 @@ export default function BantuanPage() {
       <header className="border-b border-brand-100 bg-brand-50">
         <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">
-            <Illustration name="header-calm" className="mb-4 h-12 w-44" />
+            <Illustration name="header-calm" className="mb-4 h-16 w-36 justify-start" />
             <h1 className="font-serif text-4xl font-semibold leading-tight text-ink text-balance sm:text-5xl">
-              Ambil jeda sebentar. Kamu tidak sendirian.
+              Lagi butuh bantuan?
             </h1>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink">
-              Latihan singkat untuk menenangkan diri, dan kontak yang bisa dihubungi kapan saja.
+              Coba latihan singkat di bawah untuk menenangkan diri, atau hubungi layanan ini kapan saja. Gratis dan rahasia.
             </p>
           </div>
 
@@ -91,9 +93,23 @@ export default function BantuanPage() {
           <GroundingExercise />
         </div>
 
+        {/* Alat pribadi yang butuh akun (hanya pemiliknya yang bisa membaca) */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <Link href="/rencana-aman" className="flex gap-4 rounded-2xl border border-brand-100 bg-surface-raised p-5 transition-colors hover:border-brand-700">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="lifebuoy" className="h-5 w-5" /></span>
+            <span><span className="block font-semibold text-ink">Rencana keselamatan pribadi</span>
+              <span className="block text-sm text-muted">Enam langkah untuk saat-saat berat (Stanley &amp; Brown, 2012).</span></span>
+          </Link>
+          <Link href="/kesejahteraan" className="flex gap-4 rounded-2xl border border-brand-100 bg-surface-raised p-5 transition-colors hover:border-brand-700">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="heart" className="h-5 w-5" /></span>
+            <span><span className="block font-semibold text-ink">Cek kesejahteraan WHO-5</span>
+              <span className="block text-sm text-muted">Lima pertanyaan tentang dua minggu terakhir.</span></span>
+          </Link>
+        </div>
+
         <section aria-labelledby="tips">
           <h2 id="tips" className="font-serif text-3xl font-semibold leading-tight text-ink">
-            Untuk hari-hari yang berat
+            Tips saat hari terasa berat
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {TIPS.map((t) => (

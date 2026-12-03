@@ -20,7 +20,8 @@ export function CrisisNotice() {
         ))}
       </ul>
       <p className="mt-3">
-        Lihat juga <Link href="/bantuan" className="font-semibold text-brand-700 underline">Sumber Daya &amp; Bantuan</Link>.
+        Buka juga <Link href="/rencana-aman" className="font-semibold text-brand-700 underline">rencana keselamatanmu</Link> atau{" "}
+        <Link href="/bantuan" className="font-semibold text-brand-700 underline">Sumber Daya &amp; Bantuan</Link>.
         Pesan ini hanya terlihat olehmu; kampus tidak menerima pemberitahuan apa pun.
       </p>
     </div>

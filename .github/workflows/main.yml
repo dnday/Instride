@@ -93,6 +93,8 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_MODEL: ${{ vars.HF_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           SENTIMENT_URL: ${{ vars.SENTIMENT_URL }}
           SENTIMENT_KEY: ${{ secrets.SENTIMENT_KEY }}
         run: |
@@ -101,9 +103,12 @@ jobs:
           fi
           if [ -n "$HF_TOKEN" ]; then supabase secrets set HF_TOKEN="$HF_TOKEN" --project-ref "$SUPABASE_PROJECT_REF" --yes; fi
           if [ -n "$HF_MODEL" ]; then supabase secrets set HF_MODEL="$HF_MODEL" --project-ref "$SUPABASE_PROJECT_REF" --yes; fi
+          if [ -n "$GEMINI_API_KEY" ]; then supabase secrets set GEMINI_API_KEY="$GEMINI_API_KEY" --project-ref "$SUPABASE_PROJECT_REF" --yes; fi
+          if [ -n "$GEMINI_MODEL" ]; then supabase secrets set GEMINI_MODEL="$GEMINI_MODEL" --project-ref "$SUPABASE_PROJECT_REF" --yes; fi
           supabase functions deploy analyze-sentiment --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
           supabase functions deploy delete-account --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
           supabase functions deploy seed-demo --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
+          supabase functions deploy reflect --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
 
   deploy:
     if: github.event_name != 'pull_request'

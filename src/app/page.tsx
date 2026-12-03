@@ -139,7 +139,7 @@ const riwayat = [
 ];
 
 const footerLinks: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
-  { title: "Instride", links: [{ label: "Cara kerja", href: "#cara-kerja" }, { label: "Fitur", href: "#fitur" }, { label: "Privasi", href: "#privasi" }] },
+  { title: "Instride", links: [{ label: "Cara kerja", href: "#cara-kerja" }, { label: "Fitur", href: "#fitur" }, { label: "Privasi", href: "#privasi" }, { label: "Kebijakan privasi", href: "/privasi" }] },
   { title: "Akun", links: [{ label: "Masuk", href: "/login" }, { label: "Daftar", href: "/register" }, { label: "Bantuan", href: "/bantuan" }] },
   {
     title: "Darurat",
@@ -190,12 +190,11 @@ export default function Home() {
               ))}
             </div>
             <h1 className="mt-10 max-w-3xl font-serif text-[2.5rem] leading-[1.05] sm:text-6xl lg:text-7xl text-ink text-balance">
-              {/* tanda hubung tak terputus agar "wellbeing-mu" tidak terpotong di akhir baris */}
-              Jurnal harian untuk wellbeing‑mu
+              Bagaimana perasaanmu hari ini?
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              Catat mood dan jurnal dalam 1 menit, kenali pola emosimu, dan bantu kampus memberi dukungan lebih awal
-              tanpa membuka identitasmu.
+              Catat mood dan tulis cerita singkat setiap hari. Kamu bisa melihat polanya, dan mendapat bantuan saat hari terasa berat.
+              Kampus hanya melihat angka rata-rata, bukan namamu.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href="/register" className="btn">Mulai mencatat</Link>
@@ -207,7 +206,7 @@ export default function Home() {
         {/* Cara kerja: satu panel warna mood per langkah */}
         <section id="cara-kerja" className="scroll-mt-16 py-20 sm:py-28">
           <div className="wrap">
-            <h2 className="max-w-2xl font-serif text-4xl sm:text-5xl text-ink text-balance">Tiga langkah kecil, setiap hari</h2>
+            <h2 className="max-w-2xl font-serif text-4xl sm:text-5xl text-ink text-balance">Cara pakainya</h2>
             <ol className="mt-12 space-y-6">
               {steps.map((s, i) => (
                 <li key={s.title} className={`grid items-center gap-8 overflow-hidden rounded-[2rem] p-6 sm:p-10 md:grid-cols-2 ${s.bg} ${INK}`}>
@@ -229,7 +228,7 @@ export default function Home() {
         <section id="fitur" aria-labelledby="fitur-judul" className="scroll-mt-16 bg-surface-raised py-20 sm:py-28">
           <div className="wrap">
             <h2 id="fitur-judul" className="max-w-2xl font-serif text-4xl sm:text-5xl text-ink text-balance">
-              Dibuat untuk hari baik maupun hari berat
+              Yang bisa kamu lakukan di Instride
             </h2>
             <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {features.map((f) => (
@@ -250,10 +249,10 @@ export default function Home() {
           <div className="wrap">
             <div className="grid items-center gap-10 lg:grid-cols-2">
               <div>
-                <h2 className="font-serif text-4xl sm:text-5xl text-ink text-balance">Jurnalmu hanya untukmu</h2>
+                <h2 className="font-serif text-4xl sm:text-5xl text-ink text-balance">Jurnalmu hanya bisa kamu baca</h2>
                 <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-                  Kampus hanya melihat gambaran besar. Jurnal banyak mahasiswa digabung menjadi angka anonim, dan aturan
-                  aksesnya ditegakkan langsung di database, bukan sekadar di tampilan.
+                  Kampus hanya melihat angka rata-rata dari minimal 10 mahasiswa. Nama dan isi jurnalmu tidak pernah ikut
+                  dikirim. Aturan ini dikunci langsung di database.
                 </p>
               </div>
               {/* Diagram: banyak karakter mood (jurnal pribadi) menjadi satu angka agregat */}
@@ -300,9 +299,9 @@ export default function Home() {
           <div className="wrap">
             <div className={`grid items-center gap-10 rounded-[2rem] bg-[rgb(var(--mood-3))] p-6 sm:p-12 lg:grid-cols-2 ${INK}`}>
               <div>
-                <h2 id="mulai" className="font-serif text-4xl sm:text-5xl text-balance">Catatan pertamamu selesai dalam 1 menit</h2>
+                <h2 id="mulai" className="font-serif text-4xl sm:text-5xl text-balance">Mulai catat hari ini</h2>
                 <p className="mt-5 max-w-xl text-lg leading-relaxed">
-                  Daftar dengan email kampus atau akun Google, lalu lihat riwayat dan trenmu tumbuh dari hari ke hari.
+                  Daftar pakai email kampus atau akun Google. Gratis, dan cukup satu menit sehari.
                 </p>
                 <Link href="/register"
                   className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#111] px-6 font-semibold text-white transition-transform duration-150 ease-out active:scale-[0.96]">

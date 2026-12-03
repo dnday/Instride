@@ -7,9 +7,10 @@ const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push: vi.fn() }) }));
 
 const rpc = vi.fn();
+const invoke = vi.fn();
 const getUser = vi.fn();
 vi.mock("@/lib/supabaseClient", () => ({
-  getSupabaseClient: () => ({ auth: { getUser }, rpc }),
+  getSupabaseClient: () => ({ auth: { getUser }, rpc, functions: { invoke } }),
   SupabaseConfigError: class extends Error {},
 }));
 
@@ -22,6 +23,7 @@ const typeJournal = (text: string) =>
 beforeEach(() => {
   replace.mockReset();
   rpc.mockReset().mockResolvedValue({ data: { mood_id: 1, journal_id: 1 }, error: null });
+  invoke.mockReset().mockResolvedValue({ data: { reflection: null } });
   getUser.mockReset().mockResolvedValue({ data: { user: { id: "u1" } } });
 });
 
@@ -57,7 +59,7 @@ describe("DailyEntryForm", () => {
     typeJournal("hari ini baik");
     submit();
     await waitFor(() =>
-      expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 4, p_content: "hari ini baik" }),
+      expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 4, p_content: "hari ini baik", p_activities: [] }),
     );
     expect(await screen.findByText("Catatan harian tersimpan.")).toBeInTheDocument();
     expect(screen.getByText("Baik")).toBeInTheDocument(); // ringkasan mood yang baru disimpan
@@ -85,12 +87,60 @@ describe("DailyEntryForm", () => {
     expect(screen.getByRole("link", { name: /119 ext\. 8/ })).toHaveAttribute("href", "tel:119");
   });
 
+  it("tag aktivitas yang dipilih ikut dikirim, klik kedua membatalkan", async () => {
+    render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(4);
+    fireEvent.click(screen.getByRole("button", { name: /tidur cukup/i }));
+    fireEvent.click(screen.getByRole("button", { name: /olahraga/i }));
+    fireEvent.click(screen.getByRole("button", { name: /olahraga/i }));
+    expect(screen.getByRole("button", { name: /tidur cukup/i })).toHaveAttribute("aria-pressed", "true");
+    submit();
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 4, p_content: null, p_activities: ["tidur"] }),
+    );
+  });
+
+  it("mood 1-2 mengarahkan ke Bantuan dan Chat Konselor, mood baik tidak", async () => {
+    const { unmount } = render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(2);
+    submit();
+    expect(await screen.findByText("Hari ini sedang berat, ya?")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /latihan napas/i })).toHaveAttribute("href", "/bantuan");
+    expect(screen.getByRole("link", { name: /ngobrol dengan konselor/i })).toHaveAttribute("href", "/chat");
+    unmount();
+
+    render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(4);
+    submit();
+    expect(await screen.findByText("Catatan harian tersimpan.")).toBeInTheDocument();
+    expect(screen.queryByText("Hari ini sedang berat, ya?")).toBeNull();
+  });
+
+  it("menampilkan refleksi AI untuk jurnal biasa, tidak meminta refleksi untuk jurnal berisi ungkapan krisis", async () => {
+    invoke.mockResolvedValue({ data: { reflection: "Kedengarannya tugas itu berat. Apa yang paling membantu tadi?" } });
+    const { unmount } = render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(3);
+    typeJournal("tugas numpuk banget");
+    submit();
+    expect(await screen.findByText(/apa yang paling membantu tadi/i)).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith("reflect", { body: { journal_id: 1 } });
+    unmount();
+
+    invoke.mockClear();
+    render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(1);
+    typeJournal("rasanya pengen mati aja");
+    submit();
+    expect(await screen.findByText("Catatan harian tersimpan.")).toBeInTheDocument();
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
   it("jurnal kosong/spasi dikirim sebagai null (hanya mood)", async () => {
     render(<DailyEntryForm alreadyToday={false} />);
     pickMood(3);
     typeJournal("   ");
     submit();
-    await waitFor(() => expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 3, p_content: null }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 3, p_content: null, p_activities: [] }));
   });
 
   it("error penyimpanan ditampilkan dalam bahasa Indonesia dan isian dipertahankan", async () => {

@@ -22,7 +22,7 @@ const COLLAPSE_AT = 160;
 
 const moodLevel = (v: number) => Math.min(5, Math.max(1, Math.round(v)));
 
-const CHIP = "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors duration-150";
+const CHIP = "inline-flex min-h-11 items-center rounded-full border px-3 text-sm font-medium transition-colors duration-150 sm:px-4";
 const CHIP_ON = "border-brand-700 bg-brand-700 text-on-brand";
 const CHIP_OFF = "border-brand-100 bg-surface-raised text-ink hover:bg-brand-50";
 
@@ -217,7 +217,10 @@ export default function RiwayatPage() {
                       className="rounded-xl bg-surface p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <SentimentBadge sentiment={j.sentiment} />
+                        <span className="flex flex-wrap items-center gap-2">
+                          <SentimentBadge sentiment={j.sentiment} />
+                          {j.emotion && <span className="rounded-full bg-surface-raised px-2.5 py-0.5 text-xs font-semibold text-ink ring-1 ring-brand-100">Emosi: {j.emotion.toLowerCase()}</span>}
+                        </span>
                         {confirmId !== j.id && (
                           <button type="button" onClick={() => setConfirmId(j.id)}
                             className="inline-flex min-h-11 items-center px-2 text-sm font-medium text-muted hover:text-negative"

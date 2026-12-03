@@ -12,6 +12,8 @@ import { MoodFace } from "@/components/MoodFace";
 import { enterEase } from "@/components/Motion";
 import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
 import { Skeleton, SummarySkeleton } from "@/components/Skeleton";
+import { activityInsight, activityLabel } from "@/lib/activities";
+import { Who5Prompt } from "@/components/Who5Prompt";
 import { bestWeekday, type DayEntry, mergeEntries, monthGrid, streak, trendSeries, weekDelta, weeklySummary } from "@/lib/history";
 import { MOOD_LABELS } from "@/lib/mood";
 
@@ -45,13 +47,22 @@ export default function PersonalDashboard() {
   const days = useMemo(() => (entries ? streak(entries) : 0), [entries]);
   const best = useMemo(() => (entries ? bestWeekday(entries) : null), [entries]);
   const delta = useMemo(() => (entries ? weekDelta(entries) : null), [entries]);
+  const act = useMemo(() => (entries ? activityInsight(entries) : null), [entries]);
+  // Emosi yang paling sering muncul di jurnal 7 hari terakhir (label IndoBERT EmoT)
+  const topEmotion = useMemo(() => {
+    if (!entries) return null;
+    const since = new Date(Date.now() - 6 * 864e5).toLocaleDateString("en-CA");
+    const counts = new Map<string, number>();
+    for (const e of entries) if (e.date >= since) for (const j of e.journals) if (j.emotion) counts.set(j.emotion, (counts.get(j.emotion) ?? 0) + 1);
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  }, [entries]);
 
   const shiftMonth = (by: number) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + by, 1));
   const thisMonth = month.getFullYear() === new Date().getFullYear() && month.getMonth() === new Date().getMonth();
 
   return (
     <div className="relative isolate overflow-hidden">
-    <StudentPage title="Dashboard Saya" intro="Hanya kamu yang dapat melihat halaman ini.">
+    <StudentPage title="Dashboard Saya" intro="Ringkasan catatanmu. Hanya kamu yang bisa melihatnya.">
       {auth.status === "error" && <ErrorNote message={auth.message} />}
       {error && <ErrorNote message={error} />}
       {!entries || !summary || !series || !cells ? (
@@ -100,12 +111,15 @@ export default function PersonalDashboard() {
               <Chip icon="flame" tone={days > 1 ? "warm" : "plain"}>{days > 1 ? `${days} hari beruntun` : "Mulai hari beruntunmu"}</Chip>
               <Chip icon="calendar">{summary.daysLogged} dari 7 hari tercatat</Chip>
               <Chip icon="pen">{summary.counts.reduce((a, c) => a + c.count, 0)} jurnal minggu ini</Chip>
+              {topEmotion && <Chip icon="heart">Emosi terbanyak: {topEmotion.toLowerCase()}</Chip>}
             </ul>
           </m.section>
 
+          {auth.status === "ready" && <Who5Prompt supabase={auth.supabase} />}
+
           {/* Wawasan: dihitung dari datamu sendiri */}
-          {(best || delta != null) && (
-            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-surface-raised sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          {(best || delta != null || act) && (
+            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-surface-raised sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-3">
               {best && (
                 <Insight icon="sun" title="Hari terbaikmu" delay={0.08}>
                   Dalam 30 hari terakhir, mood-mu paling baik di hari <strong>{best.name}</strong> (rata-rata{" "}
@@ -124,8 +138,21 @@ export default function PersonalDashboard() {
                   )}
                 </Insight>
               )}
+              {act && (
+                <Insight icon="sparkle" title="Yang memengaruhi mood-mu" delay={0.2}>
+                  Di hari dengan <strong>{activityLabel(act.id).toLowerCase()}</strong>, rata-rata mood-mu{" "}
+                  <span className="tnum">{fmtNum(act.withAvg)}</span>, dibanding <span className="tnum">{fmtNum(act.withoutAvg)}</span> di hari lain.
+                  <span className="mt-1 block text-xs text-muted">Pola dari catatanmu sendiri, bukan sebab-akibat.</span>
+                </Insight>
+              )}
             </div>
           )}
+
+          <div className="flex justify-end print:hidden">
+            <button type="button" onClick={() => window.print()} className="btn-ghost">
+              <Icon name="book" className="h-4 w-4" /> Unduh laporan (PDF)
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
             {/* Kalender mood: momen gerak halaman ini (sel terisi bertahap) */}

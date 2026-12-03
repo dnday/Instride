@@ -107,6 +107,8 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
+              inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={`field mt-1 ${fieldErrors.email ? "border-negative" : ""}`}
@@ -122,12 +124,18 @@ export default function LoginPage() {
 
           {/* Password */}
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-ink">
-              Password
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="password" className="block text-sm font-medium text-ink">
+                Password
+              </label>
+              <Link href="/lupa-password" className="text-sm font-semibold text-brand-700 hover:underline">
+                Lupa password?
+              </Link>
+            </div>
             <input
               id="password"
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={`field mt-1 ${fieldErrors.password ? "border-negative" : ""}`}

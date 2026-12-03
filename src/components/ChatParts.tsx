@@ -8,9 +8,10 @@ import { CRISIS_CONTACTS } from "@/lib/crisis";
 import { countChars } from "@/lib/text";
 
 /** Pita rujukan bantuan yang selalu terlihat selama chat (SEJIWA 119 ext. 8 dan 112). */
-export function ChatBanner() {
+/** `sticky`: menempel di bawah header selama halaman digulir (dipakai di halaman chat mahasiswa). */
+export function ChatBanner({ sticky = false }: { sticky?: boolean }) {
   return (
-    <aside aria-label="Bantuan darurat" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-negative/30 bg-negative-tint px-4 py-3 text-sm text-ink">
+    <aside aria-label="Bantuan darurat" className={`flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-negative/30 bg-negative-tint px-4 py-2.5 text-sm text-ink ${sticky ? "sticky top-[4.25rem] z-20 sm:static" : ""}`}>
       <span className="flex items-center gap-2 font-semibold">
         <Icon name="lifebuoy" className="h-4 w-4 shrink-0 text-negative" />
         Butuh bantuan segera?
@@ -20,7 +21,7 @@ export function ChatBanner() {
           {c.action === "112" ? "Darurat 112" : `SEJIWA ${c.action}`}
         </a>
       ))}
-      <span className="text-muted">Chat ini bukan layanan darurat.</span>
+      <span className="hidden text-muted sm:inline">Chat ini bukan layanan darurat.</span>
     </aside>
   );
 }
@@ -68,7 +69,7 @@ export function MessageList({
           </li>
         );
       })}
-      <div ref={end} />
+      <div ref={end} className="scroll-mb-44 sm:scroll-mb-0" />
     </ol>
   );
 }

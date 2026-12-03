@@ -17,6 +17,7 @@ import { MoodFace } from "@/components/MoodFace";
 import { enterEase, pressMotion, springSoft } from "@/components/Motion";
 import { toast } from "@/components/Toast";
 import { MOOD_COLORS, MOOD_LABELS } from "@/lib/mood";
+import { ACTIVITIES } from "@/lib/activities";
 import { appendDictation, useDictation } from "@/lib/useDictation";
 
 const MOOD_OPTIONS = [1, 2, 3, 4, 5] as const;
@@ -28,6 +29,19 @@ function tipFor(hour = new Date().getHours()): { icon: IconName; title: string; 
   if (hour < 11) return { icon: "sun", title: "Awal yang pelan", text: "Tulis satu hal kecil yang ingin kamu selesaikan hari ini." };
   return { icon: "leaf", title: "Jeda sebentar", text: "Latihan napas 1 menit di halaman Bantuan bisa membantu di tengah hari yang padat." };
 }
+
+/** Pertanyaan pemantik jurnal: rasa syukur (Emmons & McCullough 2003), expressive writing (Pennebaker 1997),
+ *  self-compassion (Neff 2003). Dasar lengkap: PRIVASI_DAN_DASAR_KLINIS.md bagian 5. */
+export const JOURNAL_PROMPTS = [
+  "Apa satu hal yang membuat hari ini berat?",
+  "Apa yang kamu syukuri hari ini, sekecil apa pun?",
+  "Kapan hari ini kamu merasa paling tenang?",
+  "Apa yang sedang paling sering kamu pikirkan?",
+  "Siapa yang ingin kamu ajak bicara minggu ini, dan kenapa?",
+  "Apa satu hal kecil yang bisa kamu lakukan besok untuk dirimu?",
+  "Kalau temanmu mengalami harimu, apa yang akan kamu katakan padanya?",
+] as const;
+export const nextPrompt = (i: number | null) => (i === null ? Math.floor(Math.random() * JOURNAL_PROMPTS.length) : (i + 1) % JOURNAL_PROMPTS.length);
 
 type FieldErrors = { mood?: string; content?: string };
 
@@ -49,6 +63,10 @@ export default function DailyEntryForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [savedNow, setSavedNow] = useState(false);
+  const [promptIdx, setPromptIdx] = useState<number | null>(null);
+  const [activities, setActivities] = useState<string[]>([]);
+  const [reflection, setReflection] = useState<{ status: "loading" } | { status: "done"; text: string } | null>(null);
+  const toggleActivity = (id: string) => setActivities((cur) => (cur.includes(id) ? cur.filter((a) => a !== id) : [...cur, id]));
   const [needsHelp, setNeedsHelp] = useState(false);
   const [saved, setSaved] = useState<{ mood: number; time: string; withJournal: boolean } | null>(null);
 
@@ -78,10 +96,11 @@ export default function DailyEntryForm({
         router.replace("/login");
         return;
       }
-      const { error } = await supabase.rpc("save_daily_entry", {
+      const { data, error } = await supabase.rpc("save_daily_entry", {
         p_mood: mood,
         // Jurnal kosong dikirim sebagai null supaya hanya mood yang tersimpan
         p_content: cleanJournal(content),
+        p_activities: activities,
       });
       if (error) {
         const mapped = mapSaveError(error);
@@ -95,7 +114,17 @@ export default function DailyEntryForm({
         return;
       }
       // Rujukan krisis dicek di perangkat saja; hasilnya tidak disimpan
-      setNeedsHelp(hasCrisisLanguage(content));
+      const crisis = hasCrisisLanguage(content);
+      setNeedsHelp(crisis);
+      // Refleksi AI hanya untuk jurnal tanpa ungkapan krisis (Edge Function juga memeriksa ulang)
+      const journalId = (data as { journal_id?: number } | null)?.journal_id;
+      setReflection(journalId && !crisis ? { status: "loading" } : null);
+      if (journalId && !crisis) {
+        supabase.functions
+          .invoke("reflect", { body: { journal_id: journalId } })
+          .then(({ data: r }) => setReflection(r?.reflection ? { status: "done", text: r.reflection } : null))
+          .catch(() => setReflection(null));
+      }
       setSaved({
         mood: mood as number,
         time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
@@ -103,6 +132,7 @@ export default function DailyEntryForm({
       });
       setMood(null);
       setContent("");
+      setActivities([]);
       setFieldErrors({});
       setSavedNow(true);
       toast.success("Catatan harian tersimpan.");
@@ -119,6 +149,7 @@ export default function DailyEntryForm({
   // ---------- Layar sukses (desain Stitch "Catatan Tersimpan"), teks disesuaikan dengan kenyataan ----------
   if (savedNow && saved) {
     const color = MOOD_COLORS[saved.mood];
+    const tip = tipFor();
     return (
       <m.section
         initial={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -139,7 +170,7 @@ export default function DailyEntryForm({
           </svg>
         </m.div>
         <h2 className="mt-6 font-serif text-3xl font-semibold text-brand-900">Catatan harian tersimpan.</h2>
-        <p className="mx-auto mt-2 max-w-xs text-lg leading-relaxed text-ink">Terima kasih sudah meluangkan waktu untuk dirimu.</p>
+        <p className="mx-auto mt-2 max-w-xs text-lg leading-relaxed text-ink">Terima kasih sudah bercerita hari ini.</p>
 
         <div className="mt-6 rounded-2xl bg-surface p-5 text-left">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -159,13 +190,39 @@ export default function DailyEntryForm({
 
         {needsHelp && <div className="text-left"><CrisisNotice /></div>}
 
-        <div className="mt-4 flex items-start gap-3 rounded-2xl bg-brand-50/60 p-4 text-left">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-raised text-brand-700"><Icon name={tipFor().icon} className="h-5 w-5" /></span>
-          <span>
-            <span className="block font-semibold text-ink">{tipFor().title}</span>
-            <span className="block text-sm leading-relaxed text-ink">{tipFor().text}</span>
-          </span>
-        </div>
+        {reflection && (
+          <div className="mt-4 rounded-2xl bg-surface p-5 text-left" aria-live="polite">
+            <p className="flex items-center gap-2 text-sm font-semibold text-brand-900"><Icon name="sparkle" className="h-4 w-4" /> Refleksi untukmu</p>
+            {reflection.status === "loading" ? (
+              <p className="mt-2 text-sm text-muted">Sedang membaca jurnalmu...</p>
+            ) : (
+              <>
+                <p className="mt-2 leading-relaxed text-ink">{reflection.text}</p>
+                <p className="mt-2 text-xs text-muted">Ditulis AI dari jurnalmu yang identitasnya sudah disamarkan. AI bisa keliru, dan ini bukan pengganti konselor atau psikolog.</p>
+              </>
+            )}
+          </div>
+        )}
+
+        {saved.mood <= 2 ? (
+          // Mood buruk: arahkan langsung ke bantuan yang ada di aplikasi (inti alur Instride: catat lalu dapat dukungan)
+          <div className="mt-4 rounded-2xl bg-brand-50/60 p-4 text-left">
+            <p className="font-semibold text-ink">Hari ini sedang berat, ya?</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink">Dua hal ini bisa kamu coba sekarang:</p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <Link href="/bantuan" className="btn-ghost flex-1"><Icon name="leaf" className="h-4 w-4" /> Latihan napas 1 menit</Link>
+              <Link href="/chat" className="btn-ghost flex-1"><Icon name="chat" className="h-4 w-4" /> Ngobrol dengan konselor</Link>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 flex items-start gap-3 rounded-2xl bg-brand-50/60 p-4 text-left">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-raised text-brand-700"><Icon name={tip.icon} className="h-5 w-5" /></span>
+            <span>
+              <span className="block font-semibold text-ink">{tip.title}</span>
+              <span className="block text-sm leading-relaxed text-ink">{tip.text}</span>
+            </span>
+          </div>
+        )}
 
         <div className="mt-6 flex flex-col items-center gap-2">
           <Link href="/ringkasan" className="btn w-full min-h-12 text-base">
@@ -258,6 +315,28 @@ export default function DailyEntryForm({
         </fieldset>
       </section>
 
+      <fieldset className="card card-raised rounded-3xl">
+        <legend className="sr-only">Aktivitas hari ini</legend>
+        <div className="flex items-center justify-between gap-3">
+          <h2 aria-hidden="true" className="font-serif text-2xl font-semibold text-brand-900">Hari ini ada apa?</h2>
+          <span className="rounded-full bg-surface px-3 py-1 text-sm font-medium text-muted ring-1 ring-brand-100">Opsional</span>
+        </div>
+        <p className="mt-1 text-ink">Pilih yang terjadi. Dari sini kamu bisa melihat apa yang memengaruhi mood-mu.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {ACTIVITIES.map((a) => {
+            const on = activities.includes(a.id);
+            return (
+              <button key={a.id} type="button" aria-pressed={on} onClick={() => toggleActivity(a.id)}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition-colors duration-150 ${
+                  on ? "bg-brand-700 text-on-brand ring-brand-700" : "bg-surface text-ink ring-brand-100 hover:ring-brand-700"
+                }`}>
+                <Icon name={a.icon} className="h-4 w-4" /> {a.label}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
       <section className="card card-raised rounded-3xl">
         <div className="flex items-center justify-between gap-3">
           <label htmlFor="journal" className="flex items-center gap-2 font-serif text-2xl font-semibold text-brand-900">
@@ -266,7 +345,18 @@ export default function DailyEntryForm({
           </label>
           <span className="rounded-full bg-surface px-3 py-1 text-sm font-medium text-muted ring-1 ring-brand-100">Opsional</span>
         </div>
-        <p className="mt-1 text-ink">Tuangkan beban pikiran, rasa syukur, atau apa pun yang terlintas.</p>
+        <p className="mt-1 text-ink">Tulis apa saja yang sedang kamu pikirkan. Tidak perlu rapi.</p>
+
+        {/* Pertanyaan pemantik: hanya ditampilkan, tidak ikut tersimpan atau dianalisis */}
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => setPromptIdx((i) => nextPrompt(i))}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-brand-900 ring-1 ring-brand-100 hover:ring-brand-700">
+            <Icon name="sparkle" className="h-4 w-4" /> {promptIdx === null ? "Beri aku pertanyaan" : "Pertanyaan lain"}
+          </button>
+          {promptIdx !== null && (
+            <p aria-live="polite" className="text-base font-semibold text-ink">{JOURNAL_PROMPTS[promptIdx]}</p>
+          )}
+        </div>
 
         <div className={`mt-4 rounded-2xl bg-surface ring-1 transition-shadow focus-within:ring-2 focus-within:ring-brand-700 ${
           fieldErrors.content || over ? "ring-negative" : "ring-brand-100"
@@ -276,7 +366,7 @@ export default function DailyEntryForm({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={6}
-            placeholder="Ceritakan harimu… Ada hal yang membebani atau yang kamu syukuri hari ini?"
+            placeholder="Hari ini ada cerita apa?"
             aria-invalid={fieldErrors.content ? "true" : undefined}
             aria-describedby={fieldErrors.content ? "journal-error" : undefined}
             className="block w-full resize-y rounded-2xl bg-transparent px-5 pt-4 text-base leading-relaxed text-ink placeholder:font-serif placeholder:italic placeholder:text-muted focus:outline-none"

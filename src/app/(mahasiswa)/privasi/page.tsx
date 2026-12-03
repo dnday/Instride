@@ -74,7 +74,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <ul className="list-disc space-y-1 pl-5">
         <li>Supabase: penyimpanan database (termasuk pesan chat) dan autentikasi.</li>
-        <li>Hugging Face: menjalankan model analisis sentimen (menerima teks jurnal tanpa identitas).</li>
+        <li>Hugging Face: menjalankan model sentimen, emosi, dan refleksi milik Instride (IndoBERT dan Qwen2.5).</li>
+        <li>Google (Gemini API): membuat refleksi singkat setelah kamu menulis jurnal. Pada layanan Gemini tingkat gratis, Google dapat memakai isi permintaan untuk meningkatkan produknya dan peninjau manusia dapat membacanya, karena itu yang dikirim hanya teks yang sudah disamarkan. Refleksi tidak disimpan oleh Instride.</li>
+        <li>Sebelum jurnal dikirim ke layanan mana pun di atas, identitas disamarkan di server Instride: nama, email, nomor HP, NIM, tautan, akun media sosial, dan nama orang atau tempat. Jurnal yang berisi ungkapan krisis tidak dikirim untuk refleksi.</li>
         <li>GitHub Pages: hosting halaman aplikasi (tidak menyimpan data jurnal).</li>
         <li>
           Fitur Dikte suara (opsional) memakai pengenalan suara bawaan browser. Di Chrome dan Edge, rekaman suaramu
@@ -110,7 +112,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
 export default function PrivasiPage() {
   return (
     <div className="relative isolate overflow-hidden">
-    <StudentPage title="Kebijakan Privasi" intro="Bagaimana Instride memproses data mood, jurnal, dan chat konselormu.">
+    <StudentPage title="Kebijakan Privasi" intro="Apa saja yang kami simpan, siapa yang bisa melihatnya, dan hakmu atas datamu.">
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Ringkasan privasi">
         {HIGHLIGHTS.map((h) => (
           <li key={h.title} className="card flex gap-4">
