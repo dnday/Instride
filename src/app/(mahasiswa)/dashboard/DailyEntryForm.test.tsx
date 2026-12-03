@@ -57,7 +57,7 @@ describe("DailyEntryForm", () => {
     typeJournal("hari ini baik");
     submit();
     await waitFor(() =>
-      expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 4, p_content: "hari ini baik" }),
+      expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 4, p_content: "hari ini baik", p_activities: [] }),
     );
     expect(await screen.findByText("Catatan harian tersimpan.")).toBeInTheDocument();
     expect(screen.getByText("Baik")).toBeInTheDocument(); // ringkasan mood yang baru disimpan
@@ -85,6 +85,19 @@ describe("DailyEntryForm", () => {
     expect(screen.getByRole("link", { name: /119 ext\. 8/ })).toHaveAttribute("href", "tel:119");
   });
 
+  it("tag aktivitas yang dipilih ikut dikirim, klik kedua membatalkan", async () => {
+    render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(4);
+    fireEvent.click(screen.getByRole("button", { name: /tidur cukup/i }));
+    fireEvent.click(screen.getByRole("button", { name: /olahraga/i }));
+    fireEvent.click(screen.getByRole("button", { name: /olahraga/i }));
+    expect(screen.getByRole("button", { name: /tidur cukup/i })).toHaveAttribute("aria-pressed", "true");
+    submit();
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 4, p_content: null, p_activities: ["tidur"] }),
+    );
+  });
+
   it("mood 1-2 mengarahkan ke Bantuan dan Chat Konselor, mood baik tidak", async () => {
     const { unmount } = render(<DailyEntryForm alreadyToday={false} />);
     pickMood(2);
@@ -106,7 +119,7 @@ describe("DailyEntryForm", () => {
     pickMood(3);
     typeJournal("   ");
     submit();
-    await waitFor(() => expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 3, p_content: null }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("save_daily_entry", { p_mood: 3, p_content: null, p_activities: [] }));
   });
 
   it("error penyimpanan ditampilkan dalam bahasa Indonesia dan isian dipertahankan", async () => {

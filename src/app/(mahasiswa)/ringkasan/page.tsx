@@ -12,6 +12,7 @@ import { MoodFace } from "@/components/MoodFace";
 import { enterEase } from "@/components/Motion";
 import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
 import { Skeleton, SummarySkeleton } from "@/components/Skeleton";
+import { activityInsight, activityLabel } from "@/lib/activities";
 import { bestWeekday, type DayEntry, mergeEntries, monthGrid, streak, trendSeries, weekDelta, weeklySummary } from "@/lib/history";
 import { MOOD_LABELS } from "@/lib/mood";
 
@@ -45,6 +46,7 @@ export default function PersonalDashboard() {
   const days = useMemo(() => (entries ? streak(entries) : 0), [entries]);
   const best = useMemo(() => (entries ? bestWeekday(entries) : null), [entries]);
   const delta = useMemo(() => (entries ? weekDelta(entries) : null), [entries]);
+  const act = useMemo(() => (entries ? activityInsight(entries) : null), [entries]);
 
   const shiftMonth = (by: number) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + by, 1));
   const thisMonth = month.getFullYear() === new Date().getFullYear() && month.getMonth() === new Date().getMonth();
@@ -104,8 +106,8 @@ export default function PersonalDashboard() {
           </m.section>
 
           {/* Wawasan: dihitung dari datamu sendiri */}
-          {(best || delta != null) && (
-            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-surface-raised sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          {(best || delta != null || act) && (
+            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-surface-raised sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-3">
               {best && (
                 <Insight icon="sun" title="Hari terbaikmu" delay={0.08}>
                   Dalam 30 hari terakhir, mood-mu paling baik di hari <strong>{best.name}</strong> (rata-rata{" "}
@@ -124,8 +126,21 @@ export default function PersonalDashboard() {
                   )}
                 </Insight>
               )}
+              {act && (
+                <Insight icon="sparkle" title="Yang memengaruhi mood-mu" delay={0.2}>
+                  Di hari dengan <strong>{activityLabel(act.id).toLowerCase()}</strong>, rata-rata mood-mu{" "}
+                  <span className="tnum">{fmtNum(act.withAvg)}</span>, dibanding <span className="tnum">{fmtNum(act.withoutAvg)}</span> di hari lain.
+                  <span className="mt-1 block text-xs text-muted">Pola dari catatanmu sendiri, bukan sebab-akibat.</span>
+                </Insight>
+              )}
             </div>
           )}
+
+          <div className="flex justify-end print:hidden">
+            <button type="button" onClick={() => window.print()} className="btn-ghost">
+              <Icon name="book" className="h-4 w-4" /> Unduh laporan (PDF)
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
             {/* Kalender mood: momen gerak halaman ini (sel terisi bertahap) */}

@@ -86,7 +86,7 @@ export function StudentNav() {
   const isActiveTab = (href: string) => isActive(href) || (href === "/ringkasan" && isActive("/riwayat"));
   if (guest)
     return (
-      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100">
+      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
         <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2">
           <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
           <div className="ml-auto flex items-center gap-1">
@@ -99,7 +99,7 @@ export function StudentNav() {
     );
   return (
     <>
-      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100">
+      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
         <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-6">
           <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
           <nav aria-label="Navigasi mahasiswa" className="hidden sm:block flex-1">
@@ -133,7 +133,7 @@ export function StudentNav() {
       </header>
 
       {/* Ponsel: tab bawah seperti aplikasi, mudah dijangkau jempol */}
-      <nav aria-label="Navigasi mahasiswa (ponsel)" className="sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-brand-100 bg-surface-raised/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="Navigasi mahasiswa (ponsel)" className="print:hidden sm:hidden fixed inset-x-0 bottom-0 z-30 border-t border-brand-100 bg-surface-raised/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
         <ul className="isolate grid grid-cols-5">
           {NAV.filter((n) => n.mobile !== false).map((n) => (
             <li key={n.href}>
@@ -234,7 +234,7 @@ export function loadWithBackgroundAnalysis(
 /** Ambil mood + jurnal (dengan sentimen) milik user; RLS membatasi ke data sendiri. */
 export async function loadHistory(supabase: SupabaseClient) {
   const [moods, journals] = await Promise.all([
-    supabase.from("moods").select("mood_value, recorded_at").order("recorded_at", { ascending: false }).limit(1000),
+    supabase.from("moods").select("mood_value, recorded_at, activities").order("recorded_at", { ascending: false }).limit(1000),
     supabase
       .from("journals")
       .select("journal_id, content, created_at, sentiment_analysis(sentiment)")
