@@ -40,7 +40,7 @@ Dasar pemilihan 10:
 Jika jurnal yang baru disimpan mengandung ungkapan ingin menyakiti diri atau mengakhiri hidup, aplikasi langsung menampilkan kartu bantuan berisi Layanan SEJIWA Kemenkes (119 ext. 8) dan nomor darurat 112 (`src/lib/crisis.ts`, `src/components/CrisisNotice.tsx`).
 
 - Dasar: WHO mendorong layanan kesehatan mental digital dan berbasis AI memiliki jalur rujukan krisis (workshop WHO, Januari 2026), serta menempatkan platform digital sebagai bagian dari sistem layanan kesehatan mental yang lebih luas (laporan WHO 2024).
-- Privasi: deteksi berjalan di perangkat pengguna, hasilnya tidak disimpan dan tidak dikirim ke kampus.
+- Privasi: deteksi berjalan di perangkat pengguna, hasilnya tidak disimpan dan tidak dikirim ke kampus. Di Chat Konselor, deteksi yang sama berjalan pada draf dan pesan yang pernah dikirim mahasiswa.
 - Bahasa pesan: tenang, tidak menghakimi, langsung berisi kontak.
 - Batasan: deteksi berbasis pola kata, bukan penilaian risiko klinis; salah deteksi hanya memunculkan kartu bantuan.
 
@@ -57,6 +57,22 @@ Jika jurnal yang baru disimpan mengandung ungkapan ingin menyakiti diri atau men
 | **Rencana keselamatan** enam langkah, hanya terbaca oleh pemiliknya, ditautkan dari kartu krisis. | Safety Planning Intervention (Stanley & Brown, 2012). |
 | **Distribusi emosi kampus**, agregat mingguan dengan batas 10 mahasiswa. | Ambang k = 10 pada bagian 2; label emosi pada baris di atas. |
 | **Tag aktivitas** (tidur, olahraga, dsb.) dan wawasan "yang memengaruhi mood-mu", disajikan sebagai pola, bukan sebab-akibat. | Kualitas tidur berkaitan dengan mood harian pada studi EMA (Triantafillou dkk., 2019); olahraga berkaitan dengan lebih sedikit hari kesehatan mental yang buruk (Chekroud dkk., 2018). |
+
+## 6. Chat konselor
+
+Mahasiswa dapat mengobrol dengan konselor kampus (migration `20261201000000_counselor_chat.sql`, `src/lib/chat.ts`). Berbeda dari statistik kampus, **isi pesan dibaca konselor secara langsung**, jadi aturan k = 10 tidak berlaku. Pengamannya ada pada hal berikut.
+
+| Keputusan | Alasan |
+| --- | --- |
+| Hanya mahasiswa yang dapat memulai percakapan; konselor tidak bisa menghubungi lebih dulu. | Agregat k-anonymity tidak boleh dipakai untuk menyasar individu. |
+| Persetujuan eksplisit dicatat (`conversations.consent_at`) sebelum chat dimulai, dengan ringkasan siapa membaca apa. | Isi pesan adalah data kesehatan (data pribadi spesifik, UU 27/2022). |
+| Konselor hanya melihat `display_name` pilihan mahasiswa (nama samaran atau nama asli), bukan email, profil, mood, atau jurnal. | Minimisasi data: konselor tidak perlu identitas akun untuk membalas. |
+| Pesan tidak bisa diedit atau dihapus satu per satu (UPDATE dan DELETE dicabut dari `authenticated`); percakapan dapat diakhiri oleh mahasiswa. | Menjaga integritas catatan percakapan. |
+| Semua percakapan dan pesan terhapus bersama akun (`ON DELETE CASCADE`). | Hak penghapusan; selaras dengan penghapusan akun di halaman Profil. |
+| Banner rujukan darurat (SEJIWA 119 ext. 8, 112) selalu tampil; chat dinyatakan bukan layanan darurat. | Konselor tidak selalu tersedia seketika. |
+
+Celah yang diketahui: pesan chat belum ikut dalam unduhan data pribadi (CSV dan JSON) di halaman Privasi, sehingga hak atas salinan data baru berlaku penuh untuk mood dan jurnal. Halaman `/privasi` menyebut hal ini terus terang.
+
 
 ## Sumber
 
