@@ -46,7 +46,7 @@ export function Onboarding() {
   const last = step === STEPS.length - 1;
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" onKeyDown={(e) => e.key === "Escape" && finish()}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm" onKeyDown={(e) => e.key === "Escape" && finish()}>
       <div role="dialog" aria-modal="true" aria-labelledby="onb-title" className="w-full max-w-md rounded-3xl bg-surface-raised p-6 sm:p-8 text-center shadow-xl">
         <p className="text-sm font-medium text-muted">{step + 1} dari {STEPS.length}</p>
         <div className="mt-5 flex h-20 items-center justify-center gap-2">
