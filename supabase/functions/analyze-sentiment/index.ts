@@ -17,6 +17,7 @@ import {
   type Source,
   withRetry,
 } from "../_shared/sentiment.ts";
+import { redact } from "../_shared/redact.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -85,7 +86,8 @@ async function viaModel(text: string, attempts: number): Promise<Sentiment | nul
   if (!remote) return null;
   return withRetry(
     async () => {
-      const label = pickTopLabel(await remote(text, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)));
+      // Identitas disamarkan sebelum teks keluar dari Supabase (data kesehatan)
+      const label = pickTopLabel(await remote(redact(text), AbortSignal.timeout(ATTEMPT_TIMEOUT_MS)));
       return label ? labelToSentiment(label) : null;
     },
     attempts,
@@ -159,7 +161,7 @@ Deno.serve(async (req) => {
       .slice(0, 20);
     const labelled = await Promise.all(
       needEmotion.map(async (j) => {
-        const label = await withRetry(async () => pickTopLabel(await viaSpace(j.content, AbortSignal.timeout(ATTEMPT_TIMEOUT_MS), "emotion")), 1, 0);
+        const label = await withRetry(async () => pickTopLabel(await viaSpace(redact(j.content), AbortSignal.timeout(ATTEMPT_TIMEOUT_MS), "emotion")), 1, 0);
         return { journal_id: j.journal_id, emotion: label ? EMOTION_LABELS[label] ?? null : null };
       }),
     );
