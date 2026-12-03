@@ -68,8 +68,12 @@ function Who5({ supabase }: { supabase: SupabaseClient }) {
         <p className="text-ink">Dalam <strong>dua minggu terakhir</strong>, seberapa sering kamu merasakan hal berikut?</p>
         {WHO5_ITEMS.map((q, i) => (
           <fieldset key={q} className="card">
-            <legend className="font-semibold text-ink">{i + 1}. {q}</legend>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {/* float-left w-full: tanpa ini legend menempel di garis kartu dan menyisakan celah kosong di bawahnya */}
+            <legend className="float-left mb-3 flex w-full items-start gap-3 p-0 font-semibold text-ink">
+              <span aria-hidden="true" className="tnum grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-50 text-sm text-brand-700">{i + 1}</span>
+              <span className="pt-0.5">{q}</span>
+            </legend>
+            <div className="clear-both grid grid-cols-2 gap-2 sm:grid-cols-3">
               {WHO5_OPTIONS.map((o) => (
                 <label key={o.value} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 text-sm ring-1 ${
                   answers[i] === o.value ? "bg-brand-50 text-brand-900 ring-brand-700" : "text-ink ring-brand-100"
@@ -83,7 +87,10 @@ function Who5({ supabase }: { supabase: SupabaseClient }) {
           </fieldset>
         ))}
         {error && <ErrorNote message={error} />}
-        <button type="submit" disabled={busy} className="btn w-full sm:w-auto">{busy ? "Menyimpan..." : "Lihat hasil"}</button>
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="submit" disabled={busy} className="btn w-full sm:w-auto">{busy ? "Menyimpan..." : "Lihat hasil"}</button>
+          <p className="tnum text-sm text-muted" aria-live="polite">{answers.filter((a) => a !== null).length} dari 5 dijawab</p>
+        </div>
       </form>
 
       {history.length > 0 && (
