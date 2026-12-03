@@ -198,7 +198,7 @@ export default function DailyEntryForm({
             ) : (
               <>
                 <p className="mt-2 leading-relaxed text-ink">{reflection.text}</p>
-                <p className="mt-2 text-xs text-muted">Dibuat model AI di server Instride sendiri, bisa keliru. Bukan saran profesional.</p>
+                <p className="mt-2 text-xs text-muted">Ditulis AI dari jurnalmu yang identitasnya sudah disamarkan. AI bisa keliru, dan ini bukan pengganti konselor atau psikolog.</p>
               </>
             )}
           </div>
