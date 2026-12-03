@@ -58,7 +58,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <ul className="list-disc space-y-1 pl-5">
         <li>Supabase: penyimpanan database dan autentikasi.</li>
-        <li>Hugging Face: server Instride sendiri yang menjalankan model sentimen, emosi, dan refleksi (IndoBERT dan Qwen2.5, menerima teks jurnal tanpa identitas, tanpa API pihak ketiga). Refleksi tidak disimpan.</li>
+        <li>Hugging Face: menjalankan model sentimen, emosi, dan refleksi milik Instride (IndoBERT dan Qwen2.5).</li>
+        <li>Anthropic (Claude API): membuat refleksi singkat setelah kamu menulis jurnal. Refleksi tidak disimpan.</li>
+        <li>Sebelum jurnal dikirim ke layanan mana pun di atas, identitas disamarkan di server Instride: nama, email, nomor HP, NIM, tautan, akun media sosial, dan nama orang atau tempat. Jurnal yang berisi ungkapan krisis tidak dikirim untuk refleksi.</li>
         <li>GitHub Pages: hosting halaman aplikasi (tidak menyimpan data jurnal).</li>
         <li>
           Fitur Dikte suara (opsional) memakai pengenalan suara bawaan browser. Di Chrome dan Edge, rekaman suaramu
