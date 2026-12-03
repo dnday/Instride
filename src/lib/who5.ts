@@ -31,18 +31,18 @@ export function who5Level(score: number): { level: "baik" | "rendah" | "sangat-r
     return {
       level: "sangat-rendah",
       title: "Kesejahteraanmu sedang sangat rendah",
-      text: "Skor setinggi ini rendahnya sering berkaitan dengan gejala depresi. Ini bukan diagnosis, tetapi sebaiknya kamu bicara dengan konselor atau psikolog.",
+      text: "Skor serendah ini sering berkaitan dengan gejala depresi. Ini bukan diagnosis, tetapi sebaiknya kamu bicara dengan konselor atau psikolog.",
     };
   if (score <= 50)
     return {
       level: "rendah",
       title: "Kesejahteraanmu sedang rendah",
-      text: "Dua minggu terakhir tampaknya berat. Bicara dengan konselor bisa membantu, dan latihan singkat di halaman Bantuan bisa jadi langkah awal.",
+      text: "Dua minggu terakhir sepertinya berat buatmu. Bicara dengan konselor bisa membantu, dan latihan singkat di halaman Bantuan bisa jadi awal yang baik.",
     };
   return {
     level: "baik",
     title: "Kesejahteraanmu cukup baik",
-    text: "Pertahankan hal-hal yang membuatmu merasa baik. Cek lagi dua minggu lagi untuk melihat perubahannya.",
+    text: "Teruskan hal-hal yang membuatmu merasa baik. Isi lagi dua minggu dari sekarang untuk melihat perubahannya.",
   };
 }
 

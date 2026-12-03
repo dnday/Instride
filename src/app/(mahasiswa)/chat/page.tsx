@@ -18,7 +18,7 @@ import { useChat } from "@/lib/useChat";
 export default function ChatKonselorPage() {
   const auth = useStudent();
   return (
-    <StudentPage title="Chat Konselor" intro="Bicara dengan konselor kampus. Kamu yang memulai dan kamu yang bisa mengakhiri kapan saja.">
+    <StudentPage title="Chat Konselor" intro="Bicara langsung dengan konselor kampus. Kamu yang memulai, dan kamu bisa mengakhirinya kapan saja.">
       {auth.status === "error" && <ErrorNote message={auth.message} />}
       {auth.status === "loading" && <ChatSkeleton />}
       {auth.status === "ready" && <Chat supabase={auth.supabase} user={auth.user} />}

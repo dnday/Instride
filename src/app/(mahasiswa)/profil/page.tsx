@@ -39,7 +39,7 @@ export default function ProfilPage() {
   const auth = useStudent();
   return (
     <div className="relative isolate overflow-hidden">
-      <StudentPage title="Profil & Pengaturan" intro="Kelola data akun dan preferensimu.">
+      <StudentPage title="Profil & Pengaturan" intro="Atur akun, tampilan, dan pengingatmu.">
         {auth.status === "error" && <ErrorNote message={auth.message} />}
         {auth.status === "loading" && <ProfileSkeleton />}
         {auth.status === "ready" && <Settings supabase={auth.supabase} user={auth.user} />}

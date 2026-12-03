@@ -52,7 +52,7 @@ export default function BantuanPage() {
               Lagi butuh bantuan?
             </h1>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink">
-              Coba latihan singkat di bawah buat menenangkan diri, atau hubungi nomor ini kapan saja. Gratis dan rahasia.
+              Coba latihan singkat di bawah untuk menenangkan diri, atau hubungi layanan ini kapan saja. Gratis dan rahasia.
             </p>
           </div>
 
@@ -109,7 +109,7 @@ export default function BantuanPage() {
 
         <section aria-labelledby="tips">
           <h2 id="tips" className="font-serif text-3xl font-semibold leading-tight text-ink">
-            Tips kalau lagi berat
+            Tips saat hari terasa berat
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {TIPS.map((t) => (

@@ -96,7 +96,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
 export default function PrivasiPage() {
   return (
     <div className="relative isolate overflow-hidden">
-    <StudentPage title="Kebijakan Privasi" intro="Bagaimana Instride memproses data mood dan jurnalmu.">
+    <StudentPage title="Kebijakan Privasi" intro="Apa saja yang kami simpan, siapa yang bisa melihatnya, dan hakmu atas datamu.">
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Ringkasan privasi">
         {HIGHLIGHTS.map((h) => (
           <li key={h.title} className="card flex gap-4">

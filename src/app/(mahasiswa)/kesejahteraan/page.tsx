@@ -15,7 +15,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "n
 export default function KesejahteraanPage() {
   const auth = useStudent();
   return (
-    <StudentPage title="Cek Kesejahteraan" intro="Lima pertanyaan WHO-5 tentang dua minggu terakhir. Hasilnya hanya untukmu.">
+    <StudentPage title="Cek Kesejahteraan" intro="Lima pertanyaan singkat tentang dua minggu terakhir. Hanya kamu yang bisa melihat hasilnya.">
       {auth.status === "error" && <ErrorNote message={auth.message} />}
       {auth.status === "loading" && <Loading />}
       {auth.status === "ready" && <Who5 supabase={auth.supabase} />}
