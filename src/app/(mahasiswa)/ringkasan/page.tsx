@@ -10,7 +10,7 @@ import { CardTitle, Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
 import { enterEase } from "@/components/Motion";
-import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
+import { ErrorNote, loadWithBackgroundAnalysis, StudentPage, useStudent } from "@/components/StudentShell";
 import { Skeleton, SummarySkeleton } from "@/components/Skeleton";
 import { activityInsight, activityLabel } from "@/lib/activities";
 import { Who5Prompt } from "@/components/Who5Prompt";
@@ -119,7 +119,7 @@ export default function PersonalDashboard() {
 
           {/* Wawasan: dihitung dari datamu sendiri */}
           {(best || delta != null || act) && (
-            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-surface-raised sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-3">
+            <div className="grid divide-y divide-brand-100 rounded-2xl border border-brand-100 bg-surface-raised sm:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] sm:divide-x sm:divide-y-0">
               {best && (
                 <Insight icon="sun" title="Hari terbaikmu" delay={0.08}>
                   Dalam 30 hari terakhir, mood-mu paling baik di hari <strong>{best.name}</strong> (rata-rata{" "}
@@ -182,26 +182,21 @@ export default function PersonalDashboard() {
                   ) : (
                     <li
                       key={c.date}
-                      // Latar tint + cincin warna mood; angka tetap ink agar kontras terjaga di semua warna
-                      style={{
-                        ["--i" as string]: i,
-                        ...(c.mood != null
-                          ? (() => {
-                              const m = Math.min(5, Math.max(1, Math.round(c.mood)));
-                              return {
-                                background: `rgb(var(--mood-${m}-tint))`,
-                                boxShadow: `inset 0 0 0 2px rgb(var(--mood-${m}))`,
-                              };
-                            })()
-                          : {}),
-                      }}
-                      className={`cell-in tnum flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-semibold leading-tight ${
-                        c.mood != null ? "text-ink" : c.journals ? "bg-brand-50 text-brand-900" : "bg-surface text-muted"
+                      // Hari tercatat diisi wajah mood (seperti "Year in Pixels"); hari kosong cukup angka redup
+                      style={{ ["--i" as string]: i }}
+                      className={`cell-in tnum relative flex aspect-square flex-col items-center justify-center rounded-2xl text-sm leading-tight ${
+                        c.mood != null ? "" : c.journals ? "bg-brand-50 font-semibold text-brand-900" : "text-muted/70"
                       }`}
                       aria-label={`${c.day}: ${c.mood != null ? `mood ${fmtNum(c.mood)}, ${MOOD_LABELS[Math.round(c.mood)]}` : "belum mencatat"}${c.journals ? `, ${c.journals} jurnal` : ""}`}
                     >
-                      {c.day}
-                      {c.mood != null && <span className="text-xs font-medium">{fmtNum(c.mood)}</span>}
+                      {c.mood != null ? (
+                        <>
+                          <MoodFace value={c.mood} className="h-[78%] w-[78%]" />
+                          <span className="absolute -bottom-0.5 right-0.5 rounded-full bg-surface-raised px-1 text-[10px] font-semibold text-ink">{c.day}</span>
+                        </>
+                      ) : (
+                        c.day
+                      )}
                     </li>
                   ),
                 )}
@@ -219,33 +214,31 @@ export default function PersonalDashboard() {
 
             <section className="card card-raised lg:col-span-2" aria-labelledby="sentimen">
               <CardTitle icon="chat" id="sentimen">Nada jurnal 7 hari</CardTitle>
-              <ul className="mt-4 space-y-3">
-                {summary.counts.map((c) => {
-                  const total = summary.counts.reduce((a, b) => a + b.count, 0) || 1;
-                  return (
-                    <li key={c.sentiment}>
-                      <div className="flex items-center justify-between">
-                        <SentimentBadge sentiment={c.sentiment} />
-                        <span className="tnum text-sm font-semibold text-ink">{c.count} jurnal</span>
-                      </div>
-                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface" aria-hidden="true">
-                        <div
-                          className="bar-grow h-full rounded-full"
-                          style={{
-                            width: `${(c.count / total) * 100}%`,
-                            background:
-                              c.sentiment === "Positif"
-                                ? "rgb(var(--brand-700))"
-                                : c.sentiment === "Netral"
-                                  ? "rgb(var(--neutral))"
-                                  : "rgb(var(--negative))",
-                          }}
-                        />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              {(() => {
+                const total = summary.counts.reduce((a, b) => a + b.count, 0);
+                const color = (s: string) => (s === "Positif" ? "rgb(var(--mood-4))" : s === "Netral" ? "rgb(var(--mood-3))" : "rgb(var(--mood-1))");
+                return (
+                  <>
+                    <div className="mt-5 flex h-4 gap-1 overflow-hidden rounded-full bg-surface" aria-hidden="true">
+                      {total > 0 && summary.counts.filter((c) => c.count > 0).map((c) => (
+                        <div key={c.sentiment} className="bar-grow h-full rounded-full" style={{ width: `${(c.count / total) * 100}%`, background: color(c.sentiment) }} />
+                      ))}
+                    </div>
+                    <ul className="mt-4 space-y-2">
+                      {summary.counts.map((c) => (
+                        <li key={c.sentiment} className="flex items-center justify-between text-sm">
+                          <span className="flex items-center gap-2 text-ink">
+                            <span aria-hidden="true" className="h-3 w-3 rounded-full" style={{ background: color(c.sentiment) }} />
+                            {c.sentiment}
+                          </span>
+                          <span className="tnum font-semibold text-ink">{c.count} jurnal</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {total === 0 && <p className="mt-3 text-sm text-muted">Belum ada jurnal minggu ini.</p>}
+                  </>
+                );
+              })()}
               <Link href="/riwayat" className="mt-6 inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline decoration-brand-100 decoration-2 underline-offset-4 hover:decoration-brand-700">
                 Baca semua jurnal
               </Link>

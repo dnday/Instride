@@ -42,9 +42,15 @@ export function useStudent(): AuthState {
     }
     (async () => {
       const user = await currentUser(supabase);
-      if (!user) return router.replace("/login");
+      if (!user) {
+        toast.success("Masuk dulu untuk membuka halaman ini.");
+        return router.replace("/login");
+      }
       const me = await loadProfile(supabase, user.id);
-      if (me.role === "konselor" || me.role === "admin") return router.replace(CAMPUS_DESTINATION);
+      if (me.role === "konselor" || me.role === "admin") {
+        toast.success("Halaman ini khusus mahasiswa. Kamu diarahkan ke Campus Dashboard.");
+        return router.replace(CAMPUS_DESTINATION);
+      }
       setState({ status: "ready", supabase, user });
     })();
   }, [router]);
@@ -85,23 +91,7 @@ export function StudentNav() {
   const isActive = (href: string) => path === href || path === `${href}/`;
   // Di ponsel, Riwayat bagian dari Tren
   const isActiveTab = (href: string) => isActive(href) || (href === "/ringkasan" && isActive("/riwayat"));
-  if (guest !== false)
-    return (
-      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2">
-          <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
-          <div className="ml-auto flex items-center gap-1">
-            <ThemeToggle />
-            {guest && (
-              <>
-                <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-ink hover:text-brand-700">Masuk</Link>
-                <Link href="/register" className="btn">Daftar</Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
-    );
+  if (guest !== false) return <PublicHeader guest={guest} />;
   return (
     <>
       <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
@@ -161,6 +151,47 @@ export function StudentNav() {
       </nav>
     </>
   );
+}
+
+/** Status login untuk halaman publik. null = belum diketahui. */
+function useSignedIn(): boolean | null {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => {
+    try {
+      currentUser(getSupabaseClient()).then((u) => setSignedIn(!!u));
+    } catch {
+      setSignedIn(false);
+    }
+  }, []);
+  return signedIn;
+}
+
+/** Header halaman publik (Privasi, Bantuan untuk tamu): sama untuk semua orang, tanpa menu mahasiswa. */
+export function PublicHeader({ guest }: { guest?: boolean | null }) {
+  const signedIn = useSignedIn();
+  const isGuest = guest !== undefined ? guest : signedIn === null ? null : !signedIn;
+  return (
+    <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2">
+        <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeToggle />
+          {isGuest === true && (
+            <>
+              <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-ink hover:text-brand-700">Masuk</Link>
+              <Link href="/register" className="btn">Daftar</Link>
+            </>
+          )}
+          {isGuest === false && <Link href="/dashboard" className="btn">Buka aplikasi</Link>}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** Hanya tampil untuk pengguna yang sudah masuk (fitur yang butuh akun di halaman publik). */
+export function SignedInOnly({ children }: { children: ReactNode }) {
+  return useSignedIn() ? <>{children}</> : null;
 }
 
 export function StudentPage({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {

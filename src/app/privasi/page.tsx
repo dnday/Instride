@@ -1,8 +1,7 @@
 import Link from "next/link";
 
-import { ExportData } from "@/components/ExportData";
 import { Icon, type IconName } from "@/components/Icon";
-import { StudentPage } from "@/components/StudentShell";
+import { PublicHeader, StudentPage } from "@/components/StudentShell";
 
 const HIGHLIGHTS: { icon: IconName; title: string; text: string }[] = [
   { icon: "lock", title: "Hanya dengan persetujuanmu", text: "Mood, jurnal, dan pesan chat adalah data kesehatan, jadi hanya diproses setelah kamu setuju." },
@@ -111,7 +110,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
 // Halaman publik: ditautkan dari formulir pendaftaran sebelum akun dibuat
 export default function PrivasiPage() {
   return (
-    <div className="relative isolate overflow-hidden">
+    <div className="relative isolate min-h-screen overflow-hidden bg-surface">
+    <PublicHeader />
     <StudentPage title="Kebijakan Privasi" intro="Apa saja yang kami simpan, siapa yang bisa melihatnya, dan hakmu atas datamu.">
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-label="Ringkasan privasi">
         {HIGHLIGHTS.map((h) => (
@@ -126,8 +126,6 @@ export default function PrivasiPage() {
           </li>
         ))}
       </ul>
-
-      <ExportData />
 
       <section aria-labelledby="detail-privasi" className="space-y-3">
         <h2 id="detail-privasi" className="type-h3">Selengkapnya</h2>

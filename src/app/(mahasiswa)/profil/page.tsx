@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
+import { ExportData } from "@/components/ExportData";
 import { CardTitle, Icon } from "@/components/Icon";
 import { ErrorNote, loadHistory, type Session, StudentPage, useStudent } from "@/components/StudentShell";
 import { ProfileSkeleton } from "@/components/Skeleton";
@@ -388,6 +389,7 @@ function Settings({ supabase, user }: Session) {
 
       <section aria-labelledby="grup-data" className="space-y-3">
         <h2 id="grup-data" className="type-h3">Data &amp; privasi</h2>
+        <ExportData />
         <DataSection supabase={supabase} user={user} />
       </section>
     </div>
