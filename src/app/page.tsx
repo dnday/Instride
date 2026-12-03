@@ -139,7 +139,7 @@ const riwayat = [
 ];
 
 const footerLinks: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
-  { title: "Instride", links: [{ label: "Cara kerja", href: "#cara-kerja" }, { label: "Fitur", href: "#fitur" }, { label: "Privasi", href: "#privasi" }] },
+  { title: "Instride", links: [{ label: "Cara kerja", href: "#cara-kerja" }, { label: "Fitur", href: "#fitur" }, { label: "Privasi", href: "#privasi" }, { label: "Kebijakan privasi", href: "/privasi" }] },
   { title: "Akun", links: [{ label: "Masuk", href: "/login" }, { label: "Daftar", href: "/register" }, { label: "Bantuan", href: "/bantuan" }] },
   {
     title: "Darurat",

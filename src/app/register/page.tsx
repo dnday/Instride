@@ -135,7 +135,8 @@ export default function RegisterPage() {
             <span>
               Saya menyetujui mood dan jurnal saya diproses untuk analisis sentimen dan statistik kampus yang anonim,
               sesuai{" "}
-              <Link href="/privasi" className="font-semibold text-brand-700 underline">
+              {/* Tab baru supaya isian formulir tidak hilang */}
+              <Link href="/privasi" target="_blank" rel="noopener" className="font-semibold text-brand-700 underline">
                 Kebijakan Privasi
               </Link>
               .
