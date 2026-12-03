@@ -36,5 +36,6 @@ runcmd:
   - echo '/swapfile none swap sw 0 0' >> /etc/fstab
   # Satu item: penanda siap hanya ditulis bila build berhasil (item runcmd berjalan sendiri-sendiri,
   # dan workflow ai-backup hanya mematikan VM yang sudah siap)
-  - cd /opt/instride-ai && docker compose up -d --build && touch /var/log/instride-ai-ready
+  # Build diulang sampai 3 kali bila unduhan dari PyPI gagal sesaat
+  - cd /opt/instride-ai && for i in 1 2 3; do docker compose up -d --build && touch /var/log/instride-ai-ready && break; sleep 30; done
 YAML
