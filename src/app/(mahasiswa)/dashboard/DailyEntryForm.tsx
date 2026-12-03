@@ -158,17 +158,34 @@ export default function DailyEntryForm({
         className="card card-raised relative overflow-hidden rounded-3xl px-6 py-8 text-center sm:px-10"
         role="status"
       >
-        <m.div
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ ...springSoft, delay: 0.05 }}
-          className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-brand-50"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-16 w-16">
-            <circle cx="12" cy="12" r="11" fill="rgb(var(--brand-900))" />
-            <path className="check-draw" d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="rgb(var(--surface-raised))" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </m.div>
+        <div className="relative mx-auto h-28 w-28">
+          {/* Percikan: 10 titik warna mood menyebar sekali lalu hilang */}
+          {Array.from({ length: 10 }, (_, i) => {
+            const a = (i / 10) * Math.PI * 2;
+            return (
+              <m.span key={i} aria-hidden="true" className="absolute left-1/2 top-1/2 h-2.5 w-2.5 rounded-full"
+                style={{ background: i % 2 ? color.fill : "rgb(var(--brand-700))", marginLeft: -5, marginTop: -5 }}
+                initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
+                animate={{ x: Math.cos(a) * 70, y: Math.sin(a) * 70, scale: [0, 1.2, 0.6], opacity: [1, 1, 0] }}
+                transition={{ duration: 0.9, delay: 0.15, ease: enterEase }} />
+            );
+          })}
+          <m.div
+            initial={{ scale: 0.4, opacity: 0, rotate: -15 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 18, delay: 0.05 }}
+            className="grid h-28 w-28 place-items-center rounded-full"
+            style={{ backgroundColor: `rgb(var(--mood-${saved.mood}-tint))` }}
+          >
+            <MoodFace value={saved.mood} className="h-20 w-20" />
+          </m.div>
+          <m.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...springSoft, delay: 0.35 }}
+            className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full bg-brand-900 ring-4 ring-surface-raised">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5">
+              <path className="check-draw" d="M6 12.5l4 4L18 8.5" fill="none" stroke="rgb(var(--surface-raised))" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </m.span>
+        </div>
         <h2 className="mt-6 font-serif text-3xl font-semibold text-brand-900">Catatan harian tersimpan.</h2>
         <p className="mx-auto mt-2 max-w-xs text-lg leading-relaxed text-ink">Terima kasih sudah bercerita hari ini.</p>
 
@@ -194,7 +211,12 @@ export default function DailyEntryForm({
           <div className="mt-4 rounded-2xl bg-surface p-5 text-left" aria-live="polite">
             <p className="flex items-center gap-2 text-sm font-semibold text-brand-900"><Icon name="sparkle" className="h-4 w-4" /> Refleksi untukmu</p>
             {reflection.status === "loading" ? (
-              <p className="mt-2 text-sm text-muted">Sedang membaca jurnalmu...</p>
+              <p className="mt-2 flex items-center gap-2 text-sm text-muted">
+                Sedang membaca jurnalmu
+                <span aria-hidden="true" className="inline-flex gap-1">
+                  {[0, 1, 2].map((i) => <span key={i} className="typing-dot h-1.5 w-1.5 rounded-full bg-current" />)}
+                </span>
+              </p>
             ) : (
               <>
                 <p className="mt-2 leading-relaxed text-ink">{reflection.text}</p>
@@ -293,8 +315,13 @@ export default function DailyEntryForm({
                 >
                   <m.span
                     className="relative grid place-items-center rounded-full"
-                    animate={{ scale: active ? 1.08 : 1, boxShadow: active ? `0 0 0 3px ${color.fill}` : "0 0 0 0px rgba(0,0,0,0)" }}
-                    transition={springSoft}
+                    animate={{
+                      scale: active ? 1.1 : mood ? 0.92 : 1,
+                      opacity: !mood || active ? 1 : 0.5,
+                      rotate: active ? [0, -10, 8, -4, 0] : 0,
+                      boxShadow: active ? `0 0 0 3px ${color.fill}` : "0 0 0 0px rgba(0,0,0,0)",
+                    }}
+                    transition={{ ...springSoft, rotate: { duration: 0.5, ease: "easeOut" } }}
                   >
                     <MoodFace value={v} className="h-14 w-14 sm:h-[4.5rem] sm:w-[4.5rem]" />
                     <AnimatePresence>
@@ -432,22 +459,27 @@ export default function DailyEntryForm({
       </section>
 
       {/* Bilah simpan menempel di bawah (di atas tab ponsel) agar tidak perlu menggulir ke akhir */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-1 sm:bottom-4">
+      <m.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...springSoft, delay: 0.2 }}
+        className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-1 sm:bottom-4">
         <div className="flex items-center gap-3 rounded-full border border-brand-100 bg-surface-raised/95 p-2 pl-3 shadow-lg backdrop-blur">
           <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted">
-            {mood ? <MoodFace value={mood} className="h-8 w-8 shrink-0" /> : <span className="h-8 w-8 shrink-0 rounded-full border border-dashed border-brand-200" />}
+            <AnimatePresence mode="popLayout" initial={false}>
+              <m.span key={mood ?? 0} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={springSoft} className="shrink-0">
+                {mood ? <MoodFace value={mood} className="h-8 w-8" /> : <span className="block h-8 w-8 rounded-full border border-dashed border-brand-200" />}
+              </m.span>
+            </AnimatePresence>
             <span className="truncate">
               {mood ? MOOD_LABELS[mood] : "Pilih mood dulu"}
               {activities.length > 0 && ` · ${activities.length} aktivitas`}
               {content.trim() && " · jurnal"}
             </span>
           </span>
-          <button type="submit" disabled={submitting} className="btn min-h-12 px-6 text-base">
+          <button type="submit" disabled={submitting} className={`btn min-h-12 px-6 text-base ${mood && !submitting ? "ring-pulse" : ""}`}>
             <Icon name="checkCircle" className="h-5 w-5" />
             {submitting ? "Menyimpan..." : <>Simpan<span className="sr-only"> catatan</span></>}
           </button>
         </div>
-      </div>
+      </m.div>
     </form>
   );
 }

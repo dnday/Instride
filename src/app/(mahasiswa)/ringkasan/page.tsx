@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 
 import { m } from "framer-motion";
-import { springSoft } from "@/components/Motion";
+import { CountUp, springSoft } from "@/components/Motion";
 
 import { CardTitle, Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
@@ -166,7 +166,7 @@ export default function PersonalDashboard() {
                   ].map((st, i) => (
                     <m.div key={st.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...springSoft, delay: 0.05 * i }} className="text-center">
                       <Icon name={st.icon} className="mx-auto h-4 w-4 text-muted" />
-                      <dd className="tnum mt-1 font-serif text-3xl font-bold text-ink">{st.value.toLocaleString("id-ID")}</dd>
+                      <dd className="tnum mt-1 font-serif text-3xl font-bold text-ink"><CountUp value={st.value} /></dd>
                       <dt className="text-[11px] font-semibold uppercase leading-tight tracking-wide text-muted">{st.label}</dt>
                     </m.div>
                   ))}

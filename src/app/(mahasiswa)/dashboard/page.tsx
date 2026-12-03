@@ -9,6 +9,8 @@ import DailyEntryForm from "./DailyEntryForm";
 import { DashboardSkeleton } from "@/components/Skeleton";
 import { Onboarding } from "@/components/Onboarding";
 import { Icon } from "@/components/Icon";
+import { CountUp } from "@/components/Motion";
+import { m } from "framer-motion";
 import { MoodFace } from "@/components/MoodFace";
 import { dayKey, mergeEntries, streak, type DayEntry } from "@/lib/history";
 
@@ -133,7 +135,7 @@ function WeekStrip({ entries }: { entries: DayEntry[] }) {
       <div className="shrink-0 text-center">
         <p className="tnum flex items-center justify-center gap-1 text-2xl font-bold text-ink">
           <Icon name="flame" className={`h-5 w-5 ${run > 0 ? "text-[rgb(var(--mood-5))]" : "text-muted"}`} />
-          {run}
+          <CountUp value={run} />
         </p>
         <p className="text-[11px] font-medium leading-tight text-muted">hari<br />beruntun</p>
       </div>
@@ -143,10 +145,12 @@ function WeekStrip({ entries }: { entries: DayEntry[] }) {
             aria-label={`${d.label} ${d.date}: ${d.mood != null ? `mood ${Math.round(d.mood)}` : "belum dicatat"}`}>
             <span className={`text-[11px] font-semibold ${d.today ? "text-ink" : "text-muted"}`}>{d.today ? "Hari ini" : d.label}</span>
             {d.mood != null ? (
-              <MoodFace value={d.mood} className="h-8 w-8 sm:h-9 sm:w-9" />
+              <m.span initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 420, damping: 20, delay: 0.1 + i * 0.05 }}>
+                <MoodFace value={d.mood} className="h-8 w-8 sm:h-9 sm:w-9" />
+              </m.span>
             ) : (
               <span className={`grid h-8 w-8 place-items-center rounded-full text-xs sm:h-9 sm:w-9 ${
-                d.today ? "border-2 border-dashed border-brand-700 text-ink" : "border border-brand-100 text-muted"
+                d.today ? "ring-pulse border-2 border-dashed border-brand-700 text-ink" : "border border-brand-100 text-muted"
               }`}>{d.date}</span>
             )}
           </li>

@@ -158,6 +158,9 @@ body {
 @keyframes bar-grow { from { transform: scaleX(0); } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fade { from { opacity: 0; } }
+@keyframes line-draw { from { transform: scaleY(0); } }
+@keyframes ring-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--brand-700) / 0.45); } 50% { box-shadow: 0 0 0 6px rgb(var(--brand-700) / 0); } }
+@keyframes dot-bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-4px); opacity: 1; } }
 
 /* Semua orang: cross-fade opacity (pengganti gerak bila reduce motion) */
 .page-enter > *, .hero-enter > * > *, .pop-in, .step-in, .cell-in { animation: fade var(--dur-state) ease-out both; }
@@ -178,6 +181,14 @@ body {
   .bar-grow { transform-origin: left; animation: bar-grow var(--dur-focal) var(--ease-out) both; }
   /* Centang tergambar */
   .check-draw { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw 400ms 120ms var(--ease-out) forwards; }
+  /* Garis waktu Riwayat tergambar dari atas */
+  .line-draw { transform-origin: top; animation: line-draw 600ms 150ms var(--ease-out) both; }
+  /* Hari ini belum dicatat: cincin berdenyut lembut mengajak mencatat */
+  .ring-pulse { animation: ring-pulse 2.4s ease-in-out infinite; }
+  /* Titik "sedang menulis" */
+  .typing-dot { animation: dot-bounce 1.2s ease-in-out infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.3s; }
 
   /* Pilihan mood: transition (bisa berbalik bila pengguna ganti pilihan di tengah gerak) */
   .mood-option { transition: scale var(--dur-state) var(--ease-out), background-color var(--dur-state) ease-out, border-color var(--dur-state) ease-out; }
