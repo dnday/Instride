@@ -1,0 +1,20 @@
+# VM AI cadangan: model IndoBERT (sentimen + emosi) di belakang Caddy (HTTPS otomatis).
+# Dibuat oleh deploy/ai/make-cloud-init.sh; .env berisi DOMAIN dan API_KEY (= secret SENTIMENT_KEY).
+services:
+  ai:
+    build: ../../ml/space
+    environment:
+      API_KEY: ${API_KEY}
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    command: caddy reverse-proxy --from ${DOMAIN} --to ai:7860
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

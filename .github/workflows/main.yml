@@ -97,10 +97,12 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           SENTIMENT_URL: ${{ vars.SENTIMENT_URL }}
           SENTIMENT_KEY: ${{ secrets.SENTIMENT_KEY }}
+          SENTIMENT_BACKUP_URL: ${{ vars.SENTIMENT_BACKUP_URL }}
         run: |
           if [ -n "$SENTIMENT_URL" ] && [ -n "$SENTIMENT_KEY" ]; then
             supabase secrets set SENTIMENT_URL="$SENTIMENT_URL" SENTIMENT_KEY="$SENTIMENT_KEY" --project-ref "$SUPABASE_PROJECT_REF" --yes
           fi
+          if [ -n "$SENTIMENT_BACKUP_URL" ]; then supabase secrets set SENTIMENT_BACKUP_URL="$SENTIMENT_BACKUP_URL" --project-ref "$SUPABASE_PROJECT_REF" --yes; fi
           if [ -n "$HF_TOKEN" ]; then supabase secrets set HF_TOKEN="$HF_TOKEN" --project-ref "$SUPABASE_PROJECT_REF" --yes; fi
           if [ -n "$HF_MODEL" ]; then supabase secrets set HF_MODEL="$HF_MODEL" --project-ref "$SUPABASE_PROJECT_REF" --yes; fi
           if [ -n "$GEMINI_API_KEY" ]; then supabase secrets set GEMINI_API_KEY="$GEMINI_API_KEY" --project-ref "$SUPABASE_PROJECT_REF" --yes; fi

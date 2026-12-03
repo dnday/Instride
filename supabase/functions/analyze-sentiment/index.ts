@@ -30,16 +30,27 @@ const json = (body: unknown, status = 200) =>
 // HF Inference gratis tidak melayani model unggahan sendiri, jadi model hasil fine-tuning butuh SENTIMENT_URL.
 const SENTIMENT_URL = Deno.env.get("SENTIMENT_URL");
 const SENTIMENT_KEY = Deno.env.get("SENTIMENT_KEY");
+// Cadangan bila Space mati: app.py yang sama di VM AI sendiri (deploy/ai), kunci API sama.
+// VM hanya menyala saat Space mati (.github/workflows/ai-backup.yml); saat mati, panggilan gagal cepat lalu ke InSet.
+const SENTIMENT_BACKUP_URL = Deno.env.get("SENTIMENT_BACKUP_URL");
 const HF_TOKEN = Deno.env.get("HF_TOKEN");
 const MODEL = Deno.env.get("HF_MODEL") ?? DEFAULT_MODEL;
 
-/** Space Gradio (ZeroGPU): POST minta event_id, lalu GET hasilnya sebagai SSE. */
+/** Space dulu; bila gagal atau tidak menjawab, VM cadangan (bila diatur). */
 async function viaSpace(text: string, signal: AbortSignal, endpoint = "predict"): Promise<unknown | null> {
-  const base = SENTIMENT_URL!.replace(/\/+$/, "");
+  const primary = await callGradio(SENTIMENT_URL!, SENTIMENT_KEY!, text, signal, endpoint).catch(() => null);
+  if (primary !== null || !SENTIMENT_BACKUP_URL) return primary;
+  // VM selalu hangat saat menyala (CPU, ~0,3 detik); batas pendek supaya VM yang sedang mati tidak memperlambat
+  return callGradio(SENTIMENT_BACKUP_URL, SENTIMENT_KEY!, text, AbortSignal.timeout(8000), endpoint);
+}
+
+/** API Gradio: POST minta event_id, lalu GET hasilnya sebagai SSE. */
+async function callGradio(url: string, key: string, text: string, signal: AbortSignal, endpoint: string): Promise<unknown | null> {
+  const base = url.replace(/\/+$/, "");
   const start = await fetch(`${base}/gradio_api/call/${endpoint}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ data: [text, SENTIMENT_KEY] }),
+    body: JSON.stringify({ data: [text, key] }),
     signal,
   });
   if (!start.ok) return null;
