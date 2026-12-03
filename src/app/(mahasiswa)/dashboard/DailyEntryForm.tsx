@@ -17,6 +17,7 @@ import { MoodFace } from "@/components/MoodFace";
 import { enterEase, pressMotion, springSoft } from "@/components/Motion";
 import { toast } from "@/components/Toast";
 import { MOOD_COLORS, MOOD_LABELS } from "@/lib/mood";
+import { ACTIVITIES } from "@/lib/activities";
 import { appendDictation, useDictation } from "@/lib/useDictation";
 
 const MOOD_OPTIONS = [1, 2, 3, 4, 5] as const;
@@ -62,6 +63,8 @@ export default function DailyEntryForm({
   const [submitting, setSubmitting] = useState(false);
   const [savedNow, setSavedNow] = useState(false);
   const [promptIdx, setPromptIdx] = useState<number | null>(null);
+  const [activities, setActivities] = useState<string[]>([]);
+  const toggleActivity = (id: string) => setActivities((cur) => (cur.includes(id) ? cur.filter((a) => a !== id) : [...cur, id]));
   const [needsHelp, setNeedsHelp] = useState(false);
   const [saved, setSaved] = useState<{ mood: number; time: string; withJournal: boolean } | null>(null);
 
@@ -95,6 +98,7 @@ export default function DailyEntryForm({
         p_mood: mood,
         // Jurnal kosong dikirim sebagai null supaya hanya mood yang tersimpan
         p_content: cleanJournal(content),
+        p_activities: activities,
       });
       if (error) {
         const mapped = mapSaveError(error);
@@ -116,6 +120,7 @@ export default function DailyEntryForm({
       });
       setMood(null);
       setContent("");
+      setActivities([]);
       setFieldErrors({});
       setSavedNow(true);
       toast.success("Catatan harian tersimpan.");
@@ -283,6 +288,28 @@ export default function DailyEntryForm({
           )}
         </fieldset>
       </section>
+
+      <fieldset className="card card-raised rounded-3xl">
+        <legend className="sr-only">Aktivitas hari ini</legend>
+        <div className="flex items-center justify-between gap-3">
+          <h2 aria-hidden="true" className="font-serif text-2xl font-semibold text-brand-900">Hari ini ada apa?</h2>
+          <span className="rounded-full bg-surface px-3 py-1 text-sm font-medium text-muted ring-1 ring-brand-100">Opsional</span>
+        </div>
+        <p className="mt-1 text-ink">Pilih yang terjadi. Dari sini kamu bisa melihat apa yang memengaruhi mood-mu.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {ACTIVITIES.map((a) => {
+            const on = activities.includes(a.id);
+            return (
+              <button key={a.id} type="button" aria-pressed={on} onClick={() => toggleActivity(a.id)}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition-colors duration-150 ${
+                  on ? "bg-brand-700 text-on-brand ring-brand-700" : "bg-surface text-ink ring-brand-100 hover:ring-brand-700"
+                }`}>
+                <Icon name={a.icon} className="h-4 w-4" /> {a.label}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <section className="card card-raised rounded-3xl">
         <div className="flex items-center justify-between gap-3">

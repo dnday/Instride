@@ -3,7 +3,7 @@ import type { Sentiment } from "../../supabase/functions/_shared/sentiment";
 export type { Sentiment };
 export const SENTIMENTS: Sentiment[] = ["Positif", "Netral", "Negatif"];
 
-export type MoodRow = { mood_value: number; recorded_at: string };
+export type MoodRow = { mood_value: number; recorded_at: string; activities?: string[] | null };
 export type JournalRow = {
   journal_id: number;
   content: string;
@@ -14,15 +14,19 @@ export type JournalRow = {
 
 export type Journal = { id: number; content: string; sentiment: Sentiment | null };
 /** Satu hari catatan: rata-rata mood hari itu + semua jurnal hari itu. */
-export type DayEntry = { date: string; mood: number | null; journals: Journal[] };
+export type DayEntry = { date: string; mood: number | null; journals: Journal[]; activities?: string[] };
 
 /** Tanggal lokal YYYY-MM-DD (bukan UTC, agar jurnal jam 01.00 WIB tidak masuk hari sebelumnya). */
 export const dayKey = (d: Date | string) => new Date(d).toLocaleDateString("en-CA");
 
 export function mergeEntries(moods: MoodRow[], journals: JournalRow[]): DayEntry[] {
-  const days = new Map<string, { moods: number[]; journals: Journal[] }>();
-  const day = (k: string) => days.get(k) ?? days.set(k, { moods: [], journals: [] }).get(k)!;
-  for (const m of moods) day(dayKey(m.recorded_at)).moods.push(m.mood_value);
+  const days = new Map<string, { moods: number[]; journals: Journal[]; activities: Set<string> }>();
+  const day = (k: string) => days.get(k) ?? days.set(k, { moods: [], journals: [], activities: new Set() }).get(k)!;
+  for (const m of moods) {
+    const d = day(dayKey(m.recorded_at));
+    d.moods.push(m.mood_value);
+    for (const a of m.activities ?? []) d.activities.add(a);
+  }
   for (const j of journals)
     day(dayKey(j.created_at)).journals.push({
       id: j.journal_id,
@@ -34,6 +38,7 @@ export function mergeEntries(moods: MoodRow[], journals: JournalRow[]): DayEntry
       date,
       mood: d.moods.length ? d.moods.reduce((a, b) => a + b, 0) / d.moods.length : null,
       journals: d.journals,
+      activities: Array.from(d.activities),
     }))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
