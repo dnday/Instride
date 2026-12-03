@@ -1,16 +1,42 @@
-# Deploy ke VM Azure (IaaS). Manual karena VM DTETI hanya menyala H-1 presentasi.
-# Secrets: VM_HOST (IP publik), VM_USER, VM_SSH_KEY (private key)
+# Deploy otomatis ke VM Azure (IaaS) setiap kali CI di main berhasil; bisa juga dijalankan manual.
+# Secret: VM_SSH_KEY (private key khusus deploy). VM_HOST dan VM_USER bukan rahasia, jadi ditulis di sini.
+# Bila VM sedang di-Stop, job selesai dengan peringatan, bukan gagal.
 name: Deploy VM
-on: workflow_dispatch
+on:
+  workflow_run:
+    workflows: ["CI/CD - Instride"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vm
+  cancel-in-progress: false
+
+env:
+  VM_HOST: instride-ugm.eastasia.cloudapp.azure.com
+  VM_USER: azureuser
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
+      - name: Cek VM menyala
+        id: up
+        run: |
+          if timeout 10 bash -c "</dev/tcp/$VM_HOST/22"; then echo "up=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::VM $VM_HOST tidak bisa dihubungi (mungkin di-Stop). Deploy dilewati."; fi
+
       - name: Pull dan build ulang container di VM
+        if: steps.up.outputs.up == 'true'
         env:
           KEY: ${{ secrets.VM_SSH_KEY }}
         run: |
           echo "$KEY" > key && chmod 600 key
-          ssh -i key -o StrictHostKeyChecking=accept-new ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} \
+          ssh -i key -o StrictHostKeyChecking=accept-new "$VM_USER@$VM_HOST" \
             "cd /opt/instride && sudo git pull --ff-only && sudo docker compose up -d --build && sudo docker image prune -f"
+          rm key
+          sleep 15
+          curl -fsS -o /dev/null -w "https://$VM_HOST -> %{http_code}\n" "https://$VM_HOST/"
