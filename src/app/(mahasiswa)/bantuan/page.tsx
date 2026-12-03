@@ -49,10 +49,10 @@ export default function BantuanPage() {
           <div className="lg:col-span-6">
             <Illustration name="header-calm" className="mb-4 h-16 w-36 justify-start" />
             <h1 className="font-serif text-4xl font-semibold leading-tight text-ink text-balance sm:text-5xl">
-              Ambil jeda sebentar. Kamu tidak sendirian.
+              Lagi butuh bantuan?
             </h1>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink">
-              Latihan singkat untuk menenangkan diri, dan kontak yang bisa dihubungi kapan saja.
+              Coba latihan singkat di bawah buat menenangkan diri, atau hubungi nomor ini kapan saja. Gratis dan rahasia.
             </p>
           </div>
 
@@ -109,7 +109,7 @@ export default function BantuanPage() {
 
         <section aria-labelledby="tips">
           <h2 id="tips" className="font-serif text-3xl font-semibold leading-tight text-ink">
-            Untuk hari-hari yang berat
+            Tips kalau lagi berat
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {TIPS.map((t) => (

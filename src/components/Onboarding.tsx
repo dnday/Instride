@@ -8,9 +8,9 @@ import { MoodFace } from "@/components/MoodFace";
 export const ONBOARDED_KEY = "instride:onboarded";
 
 const STEPS: { title: string; text: string; icon?: IconName; moods?: boolean }[] = [
-  { title: "Catat setiap hari", text: "Pilih satu dari lima karakter mood, lalu tulis atau dikte jurnal singkat. Cukup satu menit.", moods: true },
-  { title: "Lihat polamu", text: "IndoBERT memberi label sentimen pada jurnalmu. Di Dashboard Saya kamu bisa melihat tren, kalender, dan hari beruntun.", icon: "chart" },
-  { title: "Kampus bantu lebih awal", text: "Kampus hanya melihat rata-rata minimal 10 mahasiswa, tidak pernah namamu. Kalau hari terasa berat, ada latihan napas dan chat konselor.", icon: "heart" },
+  { title: "Catat tiap hari", text: "Pilih mood-mu, lalu tulis atau rekam cerita singkat soal harimu. Satu menit cukup.", moods: true },
+  { title: "Lihat polanya", text: "Di Dashboard Saya kelihatan kapan mood-mu naik turun, dan apa yang memengaruhinya.", icon: "chart" },
+  { title: "Kampus cuma lihat angka", text: "Kampus lihat rata-rata dari minimal 10 mahasiswa, bukan namamu. Kalau lagi berat, ada latihan napas dan chat konselor.", icon: "heart" },
 ];
 
 function seen() {

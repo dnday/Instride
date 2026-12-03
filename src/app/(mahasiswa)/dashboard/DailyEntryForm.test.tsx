@@ -104,7 +104,7 @@ describe("DailyEntryForm", () => {
     const { unmount } = render(<DailyEntryForm alreadyToday={false} />);
     pickMood(2);
     submit();
-    expect(await screen.findByText("Hari ini terasa berat.")).toBeInTheDocument();
+    expect(await screen.findByText("Lagi berat ya hari ini?")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /latihan napas/i })).toHaveAttribute("href", "/bantuan");
     expect(screen.getByRole("link", { name: /ngobrol dengan konselor/i })).toHaveAttribute("href", "/chat");
     unmount();
@@ -113,7 +113,7 @@ describe("DailyEntryForm", () => {
     pickMood(4);
     submit();
     expect(await screen.findByText("Catatan harian tersimpan.")).toBeInTheDocument();
-    expect(screen.queryByText("Hari ini terasa berat.")).toBeNull();
+    expect(screen.queryByText("Lagi berat ya hari ini?")).toBeNull();
   });
 
   it("menampilkan refleksi AI untuk jurnal biasa, tidak meminta refleksi untuk jurnal berisi ungkapan krisis", async () => {

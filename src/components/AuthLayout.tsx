@@ -41,10 +41,10 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
           </div>
 
           <h2 className="mt-10 max-w-md text-4xl font-extrabold leading-[1.1] tracking-tight">
-            Ruang tenang untuk mengenali perasaanmu.
+            Catat perasaanmu tiap hari.
           </h2>
           <p className="mt-3 max-w-md text-base leading-relaxed">
-            Catat mood setiap hari, lihat polanya, dan dapatkan bantuan saat perlu.
+            Lama-lama kamu tahu apa yang bikin harimu naik turun, dan ada bantuan kalau lagi berat.
           </p>
 
           <figure className="mt-8 max-w-md rounded-3xl bg-white/80 p-5 shadow-sm">
