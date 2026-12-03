@@ -322,15 +322,22 @@ export default function DailyEntryForm({
           <span className="rounded-full bg-surface px-3 py-1 text-sm font-medium text-muted ring-1 ring-brand-100">Opsional</span>
         </div>
         <p className="mt-1 text-ink">Pilih yang terjadi. Dari sini kamu bisa melihat apa yang memengaruhi mood-mu.</p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 grid grid-cols-4 gap-2">
           {ACTIVITIES.map((a) => {
             const on = activities.includes(a.id);
             return (
               <button key={a.id} type="button" aria-pressed={on} onClick={() => toggleActivity(a.id)}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition-colors duration-150 ${
-                  on ? "bg-brand-700 text-on-brand ring-brand-700" : "bg-surface text-ink ring-brand-100 hover:ring-brand-700"
-                }`}>
-                <Icon name={a.icon} className="h-4 w-4" /> {a.label}
+                className="group flex flex-col items-center gap-1.5 rounded-2xl py-2 text-center text-xs font-medium text-ink">
+                <m.span
+                  animate={{ scale: on ? [1, 1.18, 1] : 1, rotate: on ? [0, -8, 0] : 0 }}
+                  whileTap={{ scale: 0.9 }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
+                  className={`grid h-12 w-12 place-items-center rounded-full transition-colors duration-150 ${
+                    on ? "bg-brand-700 text-on-brand" : "bg-surface ring-1 ring-brand-100 group-hover:ring-brand-700"
+                  }`}>
+                  <Icon name={a.icon} className="h-5 w-5" />
+                </m.span>
+                <span className="leading-tight">{a.label}</span>
               </button>
             );
           })}

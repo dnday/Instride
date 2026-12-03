@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BreathingExercise, GroundingExercise } from "@/components/CalmTools";
 import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
+import { SignedInOnly } from "@/components/StudentShell";
 
 const CONTACTS: { name: string; detail: string; action: string; href: string; icon: IconName; tone: string }[] = [
   { name: "Layanan SEJIWA Kemenkes", detail: "Konseling psikologi gratis, 24 jam", action: "119 ext. 8", href: "tel:119", icon: "phone", tone: "bg-brand-700" },
@@ -58,7 +59,7 @@ export default function BantuanPage() {
 
           <section aria-labelledby="darurat" className="lg:col-span-6">
             <div className="rounded-2xl border border-brand-100 bg-surface-raised p-6">
-              <h2 id="darurat" className="font-serif text-xl font-semibold text-ink">Butuh bantuan sekarang?</h2>
+              <h2 id="darurat" className="font-serif text-xl font-semibold text-ink">Hubungi sekarang</h2>
               <p className="mt-1 text-sm text-ink">Gratis, rahasia, dan bisa dihubungi 24 jam.</p>
               <ul className="mt-4 divide-y divide-brand-100">
                 {CONTACTS.map((c) => (
@@ -93,7 +94,8 @@ export default function BantuanPage() {
           <GroundingExercise />
         </div>
 
-        {/* Alat pribadi yang butuh akun (hanya pemiliknya yang bisa membaca) */}
+        {/* Alat pribadi yang butuh akun: tidak ditampilkan ke tamu supaya tidak dilempar ke halaman masuk */}
+        <SignedInOnly>
         <div className="grid gap-4 md:grid-cols-2">
           <Link href="/rencana-aman" className="flex gap-4 rounded-2xl border border-brand-100 bg-surface-raised p-5 transition-colors hover:border-brand-700">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="lifebuoy" className="h-5 w-5" /></span>
@@ -106,6 +108,7 @@ export default function BantuanPage() {
               <span className="block text-sm text-muted">Lima pertanyaan tentang dua minggu terakhir.</span></span>
           </Link>
         </div>
+        </SignedInOnly>
 
         <section aria-labelledby="tips">
           <h2 id="tips" className="font-serif text-3xl font-semibold leading-tight text-ink">
