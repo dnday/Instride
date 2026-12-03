@@ -85,6 +85,22 @@ describe("DailyEntryForm", () => {
     expect(screen.getByRole("link", { name: /119 ext\. 8/ })).toHaveAttribute("href", "tel:119");
   });
 
+  it("mood 1-2 mengarahkan ke Bantuan dan Chat Konselor, mood baik tidak", async () => {
+    const { unmount } = render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(2);
+    submit();
+    expect(await screen.findByText("Hari ini terasa berat.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /latihan napas/i })).toHaveAttribute("href", "/bantuan");
+    expect(screen.getByRole("link", { name: /ngobrol dengan konselor/i })).toHaveAttribute("href", "/chat");
+    unmount();
+
+    render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(4);
+    submit();
+    expect(await screen.findByText("Catatan harian tersimpan.")).toBeInTheDocument();
+    expect(screen.queryByText("Hari ini terasa berat.")).toBeNull();
+  });
+
   it("jurnal kosong/spasi dikirim sebagai null (hanya mood)", async () => {
     render(<DailyEntryForm alreadyToday={false} />);
     pickMood(3);

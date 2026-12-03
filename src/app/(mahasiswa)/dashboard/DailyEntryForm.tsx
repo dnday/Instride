@@ -119,6 +119,7 @@ export default function DailyEntryForm({
   // ---------- Layar sukses (desain Stitch "Catatan Tersimpan"), teks disesuaikan dengan kenyataan ----------
   if (savedNow && saved) {
     const color = MOOD_COLORS[saved.mood];
+    const tip = tipFor();
     return (
       <m.section
         initial={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -159,13 +160,25 @@ export default function DailyEntryForm({
 
         {needsHelp && <div className="text-left"><CrisisNotice /></div>}
 
-        <div className="mt-4 flex items-start gap-3 rounded-2xl bg-brand-50/60 p-4 text-left">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-raised text-brand-700"><Icon name={tipFor().icon} className="h-5 w-5" /></span>
-          <span>
-            <span className="block font-semibold text-ink">{tipFor().title}</span>
-            <span className="block text-sm leading-relaxed text-ink">{tipFor().text}</span>
-          </span>
-        </div>
+        {saved.mood <= 2 ? (
+          // Mood buruk: arahkan langsung ke bantuan yang ada di aplikasi (inti alur Instride: catat lalu dapat dukungan)
+          <div className="mt-4 rounded-2xl bg-brand-50/60 p-4 text-left">
+            <p className="font-semibold text-ink">Hari ini terasa berat.</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink">Kalau mau, coba salah satu langkah kecil ini.</p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <Link href="/bantuan" className="btn-ghost flex-1"><Icon name="leaf" className="h-4 w-4" /> Latihan napas 1 menit</Link>
+              <Link href="/chat" className="btn-ghost flex-1"><Icon name="chat" className="h-4 w-4" /> Ngobrol dengan konselor</Link>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-4 flex items-start gap-3 rounded-2xl bg-brand-50/60 p-4 text-left">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-raised text-brand-700"><Icon name={tip.icon} className="h-5 w-5" /></span>
+            <span>
+              <span className="block font-semibold text-ink">{tip.title}</span>
+              <span className="block text-sm leading-relaxed text-ink">{tip.text}</span>
+            </span>
+          </div>
+        )}
 
         <div className="mt-6 flex flex-col items-center gap-2">
           <Link href="/ringkasan" className="btn w-full min-h-12 text-base">
