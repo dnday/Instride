@@ -1,6 +1,6 @@
 "use client";
 
-import { domMax, LazyMotion, m, MotionConfig } from "framer-motion";
+import { LazyMotion, m, MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
 
 /**
@@ -9,9 +9,12 @@ import type { ReactNode } from "react";
  * - reducedMotion="user": bila pengguna memilih kurangi gerak, animasi transform/layout dimatikan,
  *   opacity tetap (sesuai better-ui & impeccable).
  */
+// Fitur animasi diunduh setelah halaman tampil; elemen tetap muncul dalam keadaan akhirnya sampai fitur siap
+const loadFeatures = () => import("./motionFeatures").then((mod) => mod.default);
+
 export function MotionProvider({ children }: { children: ReactNode }) {
   return (
-    <LazyMotion features={domMax} strict>
+    <LazyMotion features={loadFeatures} strict>
       <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}>
         {children}
       </MotionConfig>
