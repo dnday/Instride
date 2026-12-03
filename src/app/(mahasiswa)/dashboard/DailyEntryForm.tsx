@@ -30,7 +30,8 @@ function tipFor(hour = new Date().getHours()): { icon: IconName; title: string; 
   return { icon: "leaf", title: "Jeda sebentar", text: "Latihan napas 1 menit di halaman Bantuan bisa membantu di tengah hari yang padat." };
 }
 
-/** Pertanyaan pemantik jurnal reflektif (journaling prompts), dipakai bergiliran. */
+/** Pertanyaan pemantik jurnal: rasa syukur (Emmons & McCullough 2003), expressive writing (Pennebaker 1997),
+ *  self-compassion (Neff 2003). Dasar lengkap: PRIVASI_DAN_DASAR_KLINIS.md bagian 5. */
 export const JOURNAL_PROMPTS = [
   "Apa satu hal yang bikin hari ini berat?",
   "Apa yang kamu syukuri hari ini, sekecil apa pun?",
