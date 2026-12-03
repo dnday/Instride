@@ -1,7 +1,6 @@
 // Edge Function: refleksi singkat untuk satu jurnal milik user. Hasilnya tidak disimpan.
 // Jurnal adalah data kesehatan (UU 27/2022), jadi SELALU diredaksi di sini dulu (nama, email, nomor, NIM, tautan, akun)
-// sebelum dikirim ke model mana pun. Urutan penyedia: Claude API (bila ANTHROPIC_API_KEY ada), lalu Space Instride sendiri.
-import Anthropic from "npm:@anthropic-ai/sdk";
+// sebelum dikirim ke model mana pun. Urutan penyedia: Gemini API (bila GEMINI_API_KEY ada), lalu Space Instride sendiri.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { hasCrisisLanguage } from "../_shared/crisis.ts";
 import { redact } from "../_shared/redact.ts";
@@ -16,7 +15,6 @@ const json = (body: unknown, status = 200) =>
 
 const SPACE_URL = Deno.env.get("SENTIMENT_URL");
 const SPACE_KEY = Deno.env.get("SENTIMENT_KEY");
-const claude = Deno.env.get("ANTHROPIC_API_KEY") ? new Anthropic() : null;
 
 const SYSTEM =
   "Kamu pendamping refleksi di aplikasi jurnal mahasiswa bernama Instride. Balas dalam bahasa Indonesia yang hangat, " +
@@ -25,20 +23,31 @@ const SYSTEM =
   "memberi saran medis atau obat, jangan menghakimi, jangan menggurui, dan jangan menyebut dirimu AI. Teks bisa berisi " +
   "penanda seperti [nama], [email], atau [nomor] karena identitas sudah disamarkan; jangan menebak atau menyebut isinya.";
 
-async function viaClaude(text: string): Promise<string | null> {
-  const response = await claude!.beta.messages.create({
-    model: "claude-opus-5-5",
-    max_tokens: 2000,
-    // Balasan dua kalimat: effort rendah cukup dan lebih cepat
-    output_config: { effort: "low" },
-    // Bila Claude menolak karena kebijakan keamanan, server mencoba model cadangan dalam panggilan yang sama
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    system: SYSTEM,
-    messages: [{ role: "user", content: text }],
+const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY");
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-flash-latest"; // alias ke model Flash terbaru
+
+/** Gemini API (REST generateContent). Teks yang masuk ke sini sudah diredaksi. */
+async function viaGemini(text: string): Promise<string | null> {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY! },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: "user", parts: [{ text }] }],
+      // Ruang token longgar: model Flash generasi baru bisa berpikir dulu sebelum menjawab
+      generationConfig: { maxOutputTokens: 2048, temperature: 0.7 },
+    }),
+    signal: AbortSignal.timeout(20000),
   });
-  if (response.stop_reason === "refusal") return null;
-  const out = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
+  if (!res.ok) {
+    console.error("reflect: Gemini gagal", res.status);
+    return null;
+  }
+  const data = await res.json();
+  const cand = data?.candidates?.[0];
+  // Diblokir filter keamanan atau terpotong: jangan tampilkan apa pun
+  if (!cand || (cand.finishReason && cand.finishReason !== "STOP")) return null;
+  const out = (cand.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("").trim();
   return out ? out.slice(0, 500) : null;
 }
 
@@ -62,14 +71,10 @@ async function viaSpace(text: string): Promise<string | null> {
 }
 
 async function reflectOn(text: string): Promise<string | null> {
-  if (claude) {
-    try {
-      const out = await viaClaude(text);
-      if (out) return out;
-    } catch (e) {
-      // Kunci salah, kuota habis, atau gangguan jaringan: lanjut ke Space sendiri
-      console.error("reflect: Claude gagal", e instanceof Anthropic.APIError ? e.status : e);
-    }
+  if (GEMINI_KEY) {
+    // Kunci salah, kuota habis, atau gangguan jaringan: lanjut ke Space sendiri
+    const out = await viaGemini(text).catch(() => null);
+    if (out) return out;
   }
   if (SPACE_URL && SPACE_KEY) return withRetry(() => viaSpace(text).catch(() => null), 2, 2000);
   return null;
@@ -77,7 +82,7 @@ async function reflectOn(text: string): Promise<string | null> {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (!claude && !(SPACE_URL && SPACE_KEY)) return json({ reflection: null, reason: "unavailable" });
+  if (!GEMINI_KEY && !(SPACE_URL && SPACE_KEY)) return json({ reflection: null, reason: "unavailable" });
 
   const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
