@@ -80,6 +80,11 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
             <p className="mt-1 text-muted">{subtitle}</p>
           </div>
           <div className="card sm:p-8">{children}</div>
+          <nav aria-label="Tautan lain" className="mt-6 flex justify-center gap-4 text-sm text-muted">
+            <Link href="/privasi" className="hover:text-ink hover:underline">Kebijakan privasi</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/bantuan" className="hover:text-ink hover:underline">Bantuan 24 jam</Link>
+          </nav>
         </PageEnter>
       </main>
     </div>

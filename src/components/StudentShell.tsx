@@ -56,7 +56,8 @@ export function StudentNav() {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   // Halaman publik (Privasi, Bantuan) juga memakai layout ini: tamu mendapat header Masuk/Daftar, bukan menu mahasiswa
-  const [guest, setGuest] = useState(false);
+  // null = belum diketahui; selama itu hanya logo yang tampil supaya menu mahasiswa tidak berkedip untuk tamu
+  const [guest, setGuest] = useState<boolean | null>(null);
   useEffect(() => {
     try {
       currentUser(getSupabaseClient()).then((u) => setGuest(!u));
@@ -84,15 +85,19 @@ export function StudentNav() {
   const isActive = (href: string) => path === href || path === `${href}/`;
   // Di ponsel, Riwayat bagian dari Tren
   const isActiveTab = (href: string) => isActive(href) || (href === "/ringkasan" && isActive("/riwayat"));
-  if (guest)
+  if (guest !== false)
     return (
       <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
         <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2">
           <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
-            <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-ink hover:text-brand-700">Masuk</Link>
-            <Link href="/register" className="btn">Daftar</Link>
+            {guest && (
+              <>
+                <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-ink hover:text-brand-700">Masuk</Link>
+                <Link href="/register" className="btn">Daftar</Link>
+              </>
+            )}
           </div>
         </div>
       </header>
