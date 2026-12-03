@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BreathingExercise, GroundingExercise } from "@/components/CalmTools";
 import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
-import { SignedInOnly } from "@/components/StudentShell";
+import { StudentOnly } from "@/components/StudentShell";
 
 const CONTACTS: { name: string; detail: string; action: string; href: string; icon: IconName; tone: string }[] = [
   { name: "Layanan SEJIWA Kemenkes", detail: "Konseling psikologi gratis, 24 jam", action: "119 ext. 8", href: "tel:119", icon: "phone", tone: "bg-brand-700" },
@@ -95,7 +95,7 @@ export default function BantuanPage() {
         </div>
 
         {/* Alat pribadi yang butuh akun: tidak ditampilkan ke tamu supaya tidak dilempar ke halaman masuk */}
-        <SignedInOnly>
+        <StudentOnly>
         <div className="grid gap-4 md:grid-cols-2">
           <Link href="/rencana-aman" className="flex gap-4 rounded-2xl border border-brand-100 bg-surface-raised p-5 transition-colors hover:border-brand-700">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><Icon name="lifebuoy" className="h-5 w-5" /></span>
@@ -108,7 +108,7 @@ export default function BantuanPage() {
               <span className="block text-sm text-muted">Lima pertanyaan tentang dua minggu terakhir.</span></span>
           </Link>
         </div>
-        </SignedInOnly>
+        </StudentOnly>
 
         <section aria-labelledby="tips">
           <h2 id="tips" className="font-serif text-3xl font-semibold leading-tight text-ink">

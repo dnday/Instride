@@ -63,14 +63,7 @@ export function StudentNav() {
   const [loggingOut, setLoggingOut] = useState(false);
   // Halaman publik (Privasi, Bantuan) juga memakai layout ini: tamu mendapat header Masuk/Daftar, bukan menu mahasiswa
   // null = belum diketahui; selama itu hanya logo yang tampil supaya menu mahasiswa tidak berkedip untuk tamu
-  const [guest, setGuest] = useState<boolean | null>(null);
-  useEffect(() => {
-    try {
-      currentUser(getSupabaseClient()).then((u) => setGuest(!u));
-    } catch {
-      setGuest(true);
-    }
-  }, [path]);
+  const viewer = useViewer(path);
   async function logout() {
     if (loggingOut) return;
     setLoggingOut(true);
@@ -91,7 +84,8 @@ export function StudentNav() {
   const isActive = (href: string) => path === href || path === `${href}/`;
   // Di ponsel, Riwayat bagian dari Tren
   const isActiveTab = (href: string) => isActive(href) || (href === "/ringkasan" && isActive("/riwayat"));
-  if (guest !== false) return <PublicHeader guest={guest} />;
+  // Menu mahasiswa hanya untuk mahasiswa; tamu dan konselor/admin mendapat header publik
+  if (viewer !== "mahasiswa") return <PublicHeader viewer={viewer} />;
   return (
     <>
       <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
@@ -153,45 +147,56 @@ export function StudentNav() {
   );
 }
 
-/** Status login untuk halaman publik. null = belum diketahui. */
-function useSignedIn(): boolean | null {
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+type Viewer = "tamu" | "mahasiswa" | "kampus" | null; // null = belum diketahui
+
+/** Siapa yang melihat halaman publik: tamu, mahasiswa, atau konselor/admin. */
+function useViewer(dep?: unknown): Viewer {
+  const [viewer, setViewer] = useState<Viewer>(null);
   useEffect(() => {
+    let supabase: SupabaseClient;
     try {
-      currentUser(getSupabaseClient()).then((u) => setSignedIn(!!u));
+      supabase = getSupabaseClient();
     } catch {
-      setSignedIn(false);
+      setViewer("tamu");
+      return;
     }
-  }, []);
-  return signedIn;
+    (async () => {
+      const u = await currentUser(supabase);
+      if (!u) return setViewer("tamu");
+      const me = await loadProfile(supabase, u.id);
+      setViewer(me.role === "konselor" || me.role === "admin" ? "kampus" : "mahasiswa");
+    })().catch(() => setViewer("tamu"));
+  }, [dep]);
+  return viewer;
 }
 
-/** Header halaman publik (Privasi, Bantuan untuk tamu): sama untuk semua orang, tanpa menu mahasiswa. */
-export function PublicHeader({ guest }: { guest?: boolean | null }) {
-  const signedIn = useSignedIn();
-  const isGuest = guest !== undefined ? guest : signedIn === null ? null : !signedIn;
+/** Header halaman publik (Privasi, dan Bantuan untuk tamu/konselor): tanpa menu mahasiswa. */
+export function PublicHeader({ viewer: given }: { viewer?: Viewer }) {
+  const own = useViewer();
+  const viewer = given !== undefined ? given : own;
   return (
     <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
       <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2">
         <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
-          {isGuest === true && (
+          {viewer === "tamu" && (
             <>
               <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-ink hover:text-brand-700">Masuk</Link>
               <Link href="/register" className="btn">Daftar</Link>
             </>
           )}
-          {isGuest === false && <Link href="/dashboard" className="btn">Buka aplikasi</Link>}
+          {viewer === "mahasiswa" && <Link href="/dashboard" className="btn">Buka aplikasi</Link>}
+          {viewer === "kampus" && <Link href={CAMPUS_DESTINATION} className="btn">Campus Dashboard</Link>}
         </div>
       </div>
     </header>
   );
 }
 
-/** Hanya tampil untuk pengguna yang sudah masuk (fitur yang butuh akun di halaman publik). */
-export function SignedInOnly({ children }: { children: ReactNode }) {
-  return useSignedIn() ? <>{children}</> : null;
+/** Hanya tampil untuk mahasiswa yang sudah masuk (fitur pribadi di halaman publik). */
+export function StudentOnly({ children }: { children: ReactNode }) {
+  return useViewer() === "mahasiswa" ? <>{children}</> : null;
 }
 
 export function StudentPage({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
