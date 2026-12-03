@@ -27,7 +27,7 @@ export function DemoControls() {
       return;
     }
     if (action === "seed") {
-      toast.success(`Data demo dibuat: ${data.students} mahasiswa, ${data.moods} mood, ${data.journals} jurnal. Memuat ulang…`);
+      toast.success(`Data demo dibuat: ${data.students} mahasiswa, ${data.moods} mood, ${data.journals} jurnal, ${data.who5} WHO-5. Memuat ulang…`);
       setTimeout(() => window.location.reload(), 1200);
     } else {
       toast.success(`${data.removed} akun demo dihapus. Memuat ulang…`);
@@ -44,7 +44,7 @@ export function DemoControls() {
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" className="btn" disabled={busy !== null} onClick={() => run("seed")}>
-          {busy === "seed" ? "Membuat data… (±30 detik)" : "Isi data demo"}
+          {busy === "seed" ? "Membuat data… (±1 menit)" : "Isi data demo"}
         </button>
         <button type="button" className="btn-ghost" disabled={busy !== null} onClick={() => run("clear")}>
           {busy === "clear" ? "Menghapus…" : "Hapus data demo"}

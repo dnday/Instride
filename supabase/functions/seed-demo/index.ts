@@ -6,19 +6,37 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const DOMAIN = "@demo.instride.test";
-const STUDENTS = 24;
-const WEEKS = 8;
+const STUDENTS = 40;
+const WEEKS = 10;
 
-const JOURNALS: [string, "Positif" | "Netral" | "Negatif"][] = [
-  ["Presentasi kelompok lancar, dosen memberi masukan yang membangun.", "Positif"],
-  ["Hari ini kuliah seperti biasa, lalu mengerjakan laporan praktikum.", "Netral"],
-  ["Tugas menumpuk dan aku kurang tidur, rasanya capek sekali.", "Negatif"],
-  ["Senang bisa makan malam bareng teman kos setelah ujian.", "Positif"],
-  ["Cemas menunggu nilai UTS keluar minggu depan.", "Negatif"],
-  ["Ikut rapat organisasi, membahas program kerja semester ini.", "Netral"],
-  ["Akhirnya revisi proposal disetujui pembimbing, lega.", "Positif"],
-  ["Kepikiran terus soal tenggat skripsi, susah fokus.", "Negatif"],
+type Sent = "Positif" | "Netral" | "Negatif";
+type Emo = "Senang" | "Cinta" | "Sedih" | "Takut" | "Marah";
+// Kalimat jurnal contoh (fiktif) dengan label sentimen dan emosi yang konsisten
+const JOURNALS: [string, Sent, Emo][] = [
+  ["Presentasi kelompok lancar, dosen memberi masukan yang membangun.", "Positif", "Senang"],
+  ["Senang bisa makan malam bareng teman kos setelah ujian.", "Positif", "Senang"],
+  ["Akhirnya revisi proposal disetujui pembimbing, lega.", "Positif", "Senang"],
+  ["Ditelepon ibu, ngobrol lama soal rumah. Kangen tapi hangat.", "Positif", "Cinta"],
+  ["Teman sekelompok bantu aku menyelesaikan bagian yang susah.", "Positif", "Cinta"],
+  ["Pagi ini sempat lari keliling GSP, badan jadi lebih segar.", "Positif", "Senang"],
+  ["Hari ini kuliah seperti biasa, lalu mengerjakan laporan praktikum.", "Netral", "Senang"],
+  ["Ikut rapat organisasi, membahas program kerja semester ini.", "Netral", "Senang"],
+  ["Seharian di perpustakaan, belum tahu hasilnya bagus atau tidak.", "Netral", "Takut"],
+  ["Kuliah pagi, siangnya tidur sebentar, malam lanjut tugas.", "Netral", "Sedih"],
+  ["Tugas menumpuk dan aku kurang tidur, rasanya capek sekali.", "Negatif", "Sedih"],
+  ["Cemas menunggu nilai UTS keluar minggu depan.", "Negatif", "Takut"],
+  ["Kepikiran terus soal tenggat skripsi, susah fokus.", "Negatif", "Takut"],
+  ["Kesal karena anggota kelompok tidak mengerjakan bagiannya.", "Negatif", "Marah"],
+  ["Merasa sendirian di kos, semua teman sedang pulang kampung.", "Negatif", "Sedih"],
+  ["Begadang lagi buat laporan, besok pagi masih ada kuis.", "Negatif", "Sedih"],
 ];
+const ACT_GOOD = ["tidur", "olahraga", "teman", "keluarga", "istirahat"];
+const ACT_BAD = ["tugas", "begadang"];
+
+// PRNG deterministik supaya data demo sama setiap kali di-seed
+function rng(seed: number) {
+  return () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -47,8 +65,9 @@ Deno.serve(async (req) => {
 
   const now = Date.now();
   const day = 86_400_000;
-  const moods: { user_id: string; mood_value: number; recorded_at: string }[] = [];
-  const journals: { user_id: string; content: string; created_at: string; sentiment: string }[] = [];
+  const moods: { user_id: string; mood_value: number; recorded_at: string; activities: string[] }[] = [];
+  const journals: { user_id: string; content: string; created_at: string; sentiment: Sent; emotion: Emo }[] = [];
+  const who5: { user_id: string; items: number[]; created_at: string }[] = [];
 
   for (let n = 1; n <= STUDENTS; n++) {
     const { data: created, error } = await admin.auth.admin.createUser({
@@ -58,18 +77,30 @@ Deno.serve(async (req) => {
     });
     if (error || !created.user) return json({ error: `gagal membuat akun demo: ${error?.message}` }, 500);
     const id = created.user.id;
-    const base = 2.6 + (n % 5) * 0.35; // tiap mahasiswa punya kecenderungan mood berbeda
+    const r = rng(n * 7919);
+    const base = 2.4 + r() * 1.8; // kecenderungan mood tiap mahasiswa berbeda
+    const diligence = 0.55 + r() * 0.4; // seberapa rajin mencatat
     for (let d = WEEKS * 7 - 1; d >= 0; d--) {
-      if ((n * 7 + d * 3) % 10 < 4) continue; // ~60% hari tercatat
-      const wave = Math.sin((d + n) / 6) * 0.9; // naik turun alami per minggu
-      const value = Math.max(1, Math.min(5, Math.round(base + wave + (((n + d) % 3) - 1) * 0.5)));
-      const at = new Date(now - d * day - ((n * 37) % 600) * 60_000).toISOString();
-      moods.push({ user_id: id, mood_value: value, recorded_at: at });
-      if ((n + d) % 2 === 0) {
-        const pool = JOURNALS.filter(([, s]) => (value >= 4 ? s !== "Negatif" : value <= 2 ? s !== "Positif" : true));
-        const [content, sentiment] = pool[(n + d) % pool.length];
-        journals.push({ user_id: id, content, created_at: at, sentiment });
+      if (r() > diligence) continue;
+      // Pola semester: turun menjelang UTS (minggu ke-4..5 dari sekarang) lalu pulih, plus naik turun mingguan
+      const exam = d >= 21 && d <= 35 ? -0.8 : 0;
+      const weekend = new Date(now - d * day).getDay() % 6 === 0 ? 0.4 : 0;
+      const value = Math.max(1, Math.min(5, Math.round(base + exam + weekend + Math.sin((d + n) / 5) * 0.7 + (r() - 0.5))));
+      const at = new Date(now - d * day - Math.floor(r() * 600) * 60_000).toISOString();
+      const pick = (pool: string[], k: number) => pool.filter(() => r() < k);
+      const activities = [...pick(value >= 4 ? ACT_GOOD : ACT_GOOD.slice(2), 0.35), ...(value <= 2 ? pick(ACT_BAD, 0.6) : []), ...(r() < 0.5 ? ["kuliah"] : [])];
+      moods.push({ user_id: id, mood_value: value, recorded_at: at, activities: Array.from(new Set(activities)) });
+      if (r() < 0.6) {
+        const want: Sent = value >= 4 ? "Positif" : value <= 2 ? "Negatif" : r() < 0.5 ? "Netral" : r() < 0.5 ? "Positif" : "Negatif";
+        const pool = JOURNALS.filter(([, s]) => s === want);
+        const [content, sentiment, emotion] = pool[Math.floor(r() * pool.length)];
+        journals.push({ user_id: id, content, created_at: at, sentiment, emotion });
       }
+    }
+    // WHO-5 tiap dua minggu; separuh mahasiswa mengisi di minggu ganjil, separuh di minggu genap (agar tiap minggu >= 10 orang)
+    for (let w = n % 2; w < WEEKS; w += 2) {
+      const lvl = Math.max(0, Math.min(5, Math.round(base - 0.5 + (w >= 3 && w <= 5 ? -0.8 : 0))));
+      who5.push({ user_id: id, items: [0, 1, 2, 3, 4].map(() => Math.max(0, Math.min(5, lvl + Math.round((r() - 0.5) * 2)))), created_at: new Date(now - w * 7 * day - 3600_000).toISOString() });
     }
   }
 
@@ -77,14 +108,16 @@ Deno.serve(async (req) => {
   if (mErr) return json({ error: mErr.message }, 500);
   const { data: inserted, error: jErr } = await admin
     .from("journals")
-    .insert(journals.map(({ sentiment: _s, ...j }) => j))
+    .insert(journals.map(({ sentiment: _s, emotion: _e, ...j }) => j))
     .select("journal_id, created_at");
   if (jErr || !inserted) return json({ error: jErr?.message }, 500);
   const { error: sErr } = await admin.from("sentiment_analysis").insert(
-    inserted.map((j, i) => ({ journal_id: j.journal_id, sentiment: journals[i].sentiment, analyzed_at: j.created_at })),
+    inserted.map((j, i) => ({ journal_id: j.journal_id, sentiment: journals[i].sentiment, emotion: journals[i].emotion, analyzed_at: j.created_at })),
   );
   if (sErr) return json({ error: sErr.message }, 500);
+  const { error: wErr } = await admin.from("who5_responses").insert(who5);
+  if (wErr) return json({ error: wErr.message }, 500);
   await admin.rpc("refresh_wellbeing_aggregation"); // arsip mingguan; dashboard tetap real-time
 
-  return json({ removed, students: STUDENTS, moods: moods.length, journals: journals.length });
+  return json({ removed, students: STUDENTS, moods: moods.length, journals: journals.length, who5: who5.length });
 });
