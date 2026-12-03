@@ -33,7 +33,7 @@ function tipFor(hour = new Date().getHours()): { icon: IconName; title: string; 
 /** Pertanyaan pemantik jurnal: rasa syukur (Emmons & McCullough 2003), expressive writing (Pennebaker 1997),
  *  self-compassion (Neff 2003). Dasar lengkap: PRIVASI_DAN_DASAR_KLINIS.md bagian 5. */
 export const JOURNAL_PROMPTS = [
-  "Apa satu hal yang bikin hari ini berat?",
+  "Apa satu hal yang membuat hari ini berat?",
   "Apa yang kamu syukuri hari ini, sekecil apa pun?",
   "Kapan hari ini kamu merasa paling tenang?",
   "Apa yang sedang paling sering kamu pikirkan?",
@@ -170,7 +170,7 @@ export default function DailyEntryForm({
           </svg>
         </m.div>
         <h2 className="mt-6 font-serif text-3xl font-semibold text-brand-900">Catatan harian tersimpan.</h2>
-        <p className="mx-auto mt-2 max-w-xs text-lg leading-relaxed text-ink">Makasih sudah cerita hari ini.</p>
+        <p className="mx-auto mt-2 max-w-xs text-lg leading-relaxed text-ink">Terima kasih sudah bercerita hari ini.</p>
 
         <div className="mt-6 rounded-2xl bg-surface p-5 text-left">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -207,7 +207,7 @@ export default function DailyEntryForm({
         {saved.mood <= 2 ? (
           // Mood buruk: arahkan langsung ke bantuan yang ada di aplikasi (inti alur Instride: catat lalu dapat dukungan)
           <div className="mt-4 rounded-2xl bg-brand-50/60 p-4 text-left">
-            <p className="font-semibold text-ink">Lagi berat ya hari ini?</p>
+            <p className="font-semibold text-ink">Hari ini sedang berat, ya?</p>
             <p className="mt-1 text-sm leading-relaxed text-ink">Dua hal ini bisa kamu coba sekarang:</p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <Link href="/bantuan" className="btn-ghost flex-1"><Icon name="leaf" className="h-4 w-4" /> Latihan napas 1 menit</Link>
@@ -345,7 +345,7 @@ export default function DailyEntryForm({
           </label>
           <span className="rounded-full bg-surface px-3 py-1 text-sm font-medium text-muted ring-1 ring-brand-100">Opsional</span>
         </div>
-        <p className="mt-1 text-ink">Tulis apa aja yang lagi kamu pikirin. Nggak perlu rapi.</p>
+        <p className="mt-1 text-ink">Tulis apa saja yang sedang kamu pikirkan. Tidak perlu rapi.</p>
 
         {/* Pertanyaan pemantik: hanya ditampilkan, tidak ikut tersimpan atau dianalisis */}
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -366,7 +366,7 @@ export default function DailyEntryForm({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={6}
-            placeholder="Hari ini ada apa aja?"
+            placeholder="Hari ini ada cerita apa?"
             aria-invalid={fieldErrors.content ? "true" : undefined}
             aria-describedby={fieldErrors.content ? "journal-error" : undefined}
             className="block w-full resize-y rounded-2xl bg-transparent px-5 pt-4 text-base leading-relaxed text-ink placeholder:font-serif placeholder:italic placeholder:text-muted focus:outline-none"

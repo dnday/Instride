@@ -190,11 +190,11 @@ export default function Home() {
               ))}
             </div>
             <h1 className="mt-10 max-w-3xl font-serif text-[2.5rem] leading-[1.05] sm:text-6xl lg:text-7xl text-ink text-balance">
-              Gimana perasaanmu hari ini?
+              Bagaimana perasaanmu hari ini?
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              Catat mood dan tulis cerita singkat tiap hari. Kamu bisa lihat polanya, dan dapat bantuan kalau lagi berat.
-              Kampus cuma lihat angka rata-rata, bukan namamu.
+              Catat mood dan tulis cerita singkat setiap hari. Kamu bisa melihat polanya, dan mendapat bantuan saat hari terasa berat.
+              Kampus hanya melihat angka rata-rata, bukan namamu.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href="/register" className="btn">Mulai mencatat</Link>
@@ -249,9 +249,9 @@ export default function Home() {
           <div className="wrap">
             <div className="grid items-center gap-10 lg:grid-cols-2">
               <div>
-                <h2 className="font-serif text-4xl sm:text-5xl text-ink text-balance">Jurnalmu cuma bisa kamu baca</h2>
+                <h2 className="font-serif text-4xl sm:text-5xl text-ink text-balance">Jurnalmu hanya bisa kamu baca</h2>
                 <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-                  Kampus cuma lihat angka rata-rata dari minimal 10 mahasiswa. Nama dan isi jurnalmu tidak pernah ikut
+                  Kampus hanya melihat angka rata-rata dari minimal 10 mahasiswa. Nama dan isi jurnalmu tidak pernah ikut
                   dikirim. Aturan ini dikunci langsung di database.
                 </p>
               </div>
@@ -301,7 +301,7 @@ export default function Home() {
               <div>
                 <h2 id="mulai" className="font-serif text-4xl sm:text-5xl text-balance">Mulai catat hari ini</h2>
                 <p className="mt-5 max-w-xl text-lg leading-relaxed">
-                  Daftar pakai email kampus atau akun Google. Gratis, dan cuma butuh satu menit sehari.
+                  Daftar pakai email kampus atau akun Google. Gratis, dan cukup satu menit sehari.
                 </p>
                 <Link href="/register"
                   className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#111] px-6 font-semibold text-white transition-transform duration-150 ease-out active:scale-[0.96]">
