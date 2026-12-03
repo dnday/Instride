@@ -90,7 +90,6 @@ export default function CampusDashboard() {
         <PageEnter className="space-y-6">
           <div>
             <h1 className="font-serif text-3xl font-semibold text-ink">Ringkasan Wellbeing Kampus</h1>
-            <p className="mt-1 text-muted">Tren wellbeing mahasiswa secara agregat dan anonim.</p>
           </div>
 
           {state.status === "loading" && <CampusSkeleton />}

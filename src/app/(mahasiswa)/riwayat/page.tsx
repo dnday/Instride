@@ -87,7 +87,7 @@ export default function RiwayatPage() {
   }
 
   return (
-    <StudentPage title="Riwayat Jurnal" intro="Semua mood dan jurnal yang pernah kamu catat.">
+    <StudentPage title="Riwayat Jurnal">
       {auth.status === "error" && <ErrorNote message={auth.message} />}
       {error && <ErrorNote message={error} />}
 

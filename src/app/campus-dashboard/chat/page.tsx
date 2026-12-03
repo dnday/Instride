@@ -68,7 +68,6 @@ export default function KotakMasukKonselor() {
         <PageEnter className="space-y-6">
           <div>
             <h1 className="font-serif text-3xl font-semibold text-ink">Kotak Masuk Chat</h1>
-            <p className="mt-1 text-muted">Percakapan yang dimulai mahasiswa. Kamu hanya melihat nama yang mereka pilih.</p>
           </div>
           {state.status === "loading" && <Skeleton className="h-96 w-full rounded-2xl" />}
           {state.status === "error" && (
