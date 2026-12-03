@@ -260,9 +260,8 @@ export default function DailyEntryForm({
         style={mood ? { backgroundColor: `rgb(var(--mood-${mood}-tint))` } : undefined}
       >
         <fieldset>
-          <Step n={1} label="Mood" />
           <legend className="sr-only">Bagaimana harimu?</legend>
-          <p aria-hidden="true" className="mt-2 font-serif text-2xl font-semibold text-ink">
+          <p aria-hidden="true" className="font-serif text-2xl font-semibold text-ink">
             {mood ? (
               <>Hari ini terasa{" "}
                 <m.span key={mood} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={springSoft}
@@ -330,8 +329,10 @@ export default function DailyEntryForm({
 
       <fieldset className="px-1 pt-4">
         <legend className="sr-only">Aktivitas hari ini</legend>
-        <Step n={2} label="Aktivitas" optional />
-        <h2 aria-hidden="true" className="mt-2 font-serif text-2xl font-semibold text-ink">Hari ini ada apa?</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 aria-hidden="true" className="font-serif text-2xl font-semibold text-ink">Hari ini ada apa?</h2>
+          <Skippable />
+        </div>
         <p className="mt-1 text-sm text-muted">Dari sini kamu bisa melihat apa yang memengaruhi mood-mu.</p>
         <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
           {ACTIVITIES.map((a) => {
@@ -356,8 +357,10 @@ export default function DailyEntryForm({
       </fieldset>
 
       <section className="px-1 pt-4">
-        <Step n={3} label="Jurnal" optional />
-        <label htmlFor="journal" className="mt-2 block font-serif text-2xl font-semibold text-ink"><span className="sr-only">Jurnal: </span>Ceritakan sedikit</label>
+        <div className="flex items-center justify-between gap-3">
+        <label htmlFor="journal" className="block font-serif text-2xl font-semibold text-ink"><span className="sr-only">Jurnal: </span>Ceritakan sedikit</label>
+          <Skippable />
+        </div>
         <p className="mt-1 text-sm text-muted">Tulis apa saja yang sedang kamu pikirkan. Tidak perlu rapi.</p>
 
         {/* Pertanyaan pemantik: hanya ditampilkan, tidak ikut tersimpan atau dianalisis */}
@@ -449,13 +452,7 @@ export default function DailyEntryForm({
   );
 }
 
-/** Penanda langkah bernomor (1 Mood, 2 Aktivitas, 3 Jurnal). */
-function Step({ n, label, optional }: { n: number; label: string; optional?: boolean }) {
-  return (
-    <p aria-hidden="true" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
-      <span className="tnum grid h-6 w-6 place-items-center rounded-full bg-brand-700 text-[11px] text-on-brand">{n}</span>
-      {label}
-      {optional && <span className="font-medium normal-case tracking-normal">· opsional</span>}
-    </p>
-  );
+/** Penanda bagian yang boleh dilewati. */
+function Skippable() {
+  return <span className="shrink-0 rounded-full bg-surface-raised px-3 py-1 text-xs font-medium text-muted ring-1 ring-brand-100">Boleh dilewati</span>;
 }

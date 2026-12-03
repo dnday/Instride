@@ -144,3 +144,40 @@ export function weekDelta(entries: DayEntry[], now = new Date()) {
   const previous = avg(13, 7);
   return current == null || previous == null ? null : current - previous;
 }
+
+/** Hari beruntun terpanjang sepanjang catatan (bukan hanya yang sedang berjalan). */
+export function longestStreak(entries: DayEntry[]) {
+  const keys = Array.from(new Set(entries.map((e) => e.date))).sort();
+  let best = 0;
+  let run = 0;
+  let prev: Date | null = null;
+  for (const k of keys) {
+    const d = new Date(`${k}T00:00:00`);
+    run = prev && Math.round((d.getTime() - prev.getTime()) / 864e5) === 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return best;
+}
+
+/** Jumlah kata di semua jurnal. */
+export const totalWords = (entries: DayEntry[]) =>
+  entries.reduce((n, e) => n + e.journals.reduce((m, j) => m + (j.content.trim() ? j.content.trim().split(/\s+/).length : 0), 0), 0);
+
+/** Grid konsistensi: `weeks` kolom x 7 baris (Sen–Min), nilai 0–3 = tidak ada / mood / mood+jurnal / beberapa jurnal. */
+export function consistencyGrid(entries: DayEntry[], weeks = 16, now = new Date()) {
+  const byDate = new Map(entries.map((e) => [e.date, e]));
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const start = new Date(end);
+  start.setDate(end.getDate() - ((end.getDay() + 6) % 7) - (weeks - 1) * 7); // Senin, `weeks` minggu lalu
+  return Array.from({ length: weeks }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => {
+      const day = new Date(start);
+      day.setDate(start.getDate() + w * 7 + d);
+      const key = dayKey(day);
+      const e = byDate.get(key);
+      const level = day > end ? -1 : !e ? 0 : e.journals.length > 1 ? 3 : e.journals.length === 1 && e.mood != null ? 2 : 1;
+      return { key, level };
+    }),
+  );
+}

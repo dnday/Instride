@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 
 import { m } from "framer-motion";
+import { springSoft } from "@/components/Motion";
 
 import { CardTitle, Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
@@ -14,7 +15,7 @@ import { ErrorNote, loadWithBackgroundAnalysis, StudentPage, useStudent } from "
 import { Skeleton, SummarySkeleton } from "@/components/Skeleton";
 import { activityInsight, activityLabel } from "@/lib/activities";
 import { Who5Prompt } from "@/components/Who5Prompt";
-import { bestWeekday, type DayEntry, mergeEntries, monthGrid, streak, trendSeries, weekDelta, weeklySummary } from "@/lib/history";
+import { bestWeekday, type DayEntry, mergeEntries, monthGrid, streak, trendSeries, weekDelta, weeklySummary, consistencyGrid, longestStreak, totalWords } from "@/lib/history";
 import { MOOD_LABELS } from "@/lib/mood";
 
 // Recharts (~100 KB) dimuat setelah halaman tampil, supaya ringkasan & kalender tidak menunggu grafik
@@ -48,6 +49,7 @@ export default function PersonalDashboard() {
   const best = useMemo(() => (entries ? bestWeekday(entries) : null), [entries]);
   const delta = useMemo(() => (entries ? weekDelta(entries) : null), [entries]);
   const act = useMemo(() => (entries ? activityInsight(entries) : null), [entries]);
+  const grid = useMemo(() => (entries ? consistencyGrid(entries) : null), [entries]);
   // Emosi yang paling sering muncul di jurnal 7 hari terakhir (label IndoBERT EmoT)
   const topEmotion = useMemo(() => {
     if (!entries) return null;
@@ -149,6 +151,45 @@ export default function PersonalDashboard() {
                 </Insight>
               )}
             </div>
+          )}
+
+          {/* Konsistensi ala Reflection.app: angka besar + grid harian 16 minggu */}
+          {grid && (
+            <section aria-labelledby="konsistensi" className="grid gap-6 rounded-2xl border border-brand-100 bg-surface-raised p-5 sm:p-6 lg:grid-cols-[auto_1fr] lg:items-center">
+              <div>
+                <h2 id="konsistensi" className="font-semibold text-ink">Konsistensimu</h2>
+                <dl className="mt-4 grid grid-cols-3 gap-6">
+                  {[
+                    { label: "hari tercatat", value: entries!.length, icon: "calendar" as const },
+                    { label: "kata ditulis", value: totalWords(entries!), icon: "pen" as const },
+                    { label: "beruntun terpanjang", value: longestStreak(entries!), icon: "flame" as const },
+                  ].map((st, i) => (
+                    <m.div key={st.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...springSoft, delay: 0.05 * i }} className="text-center">
+                      <Icon name={st.icon} className="mx-auto h-4 w-4 text-muted" />
+                      <dd className="tnum mt-1 font-serif text-3xl font-bold text-ink">{st.value.toLocaleString("id-ID")}</dd>
+                      <dt className="text-[11px] font-semibold uppercase leading-tight tracking-wide text-muted">{st.label}</dt>
+                    </m.div>
+                  ))}
+                </dl>
+              </div>
+              <div className="min-w-0">
+                <div className="overflow-x-auto pb-1">
+                  <div role="img" aria-label="Grid konsistensi 16 minggu terakhir" className="inline-grid grid-flow-col grid-rows-7 gap-1">
+                    {grid.flat().map((c, i) => (
+                      <span key={c.key} title={c.level >= 0 ? c.key : undefined} style={{ ["--i" as string]: i }}
+                        className={`cell-in h-3.5 w-3.5 rounded-[4px] sm:h-4 sm:w-4 ${
+                          c.level < 0 ? "opacity-0" : c.level === 0 ? "bg-surface ring-1 ring-inset ring-brand-100" : c.level === 1 ? "bg-brand-700/35" : c.level === 2 ? "bg-brand-700/70" : "bg-brand-700"
+                        }`} />
+                    ))}
+                  </div>
+                </div>
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
+                  Sedikit
+                  {["bg-surface ring-1 ring-inset ring-brand-100", "bg-brand-700/35", "bg-brand-700/70", "bg-brand-700"].map((c) => <span key={c} className={`h-3 w-3 rounded-[3px] ${c}`} />)}
+                  Banyak · 16 minggu terakhir
+                </p>
+              </div>
+            </section>
           )}
 
           <div className="flex justify-end print:hidden">
