@@ -13,6 +13,7 @@ import { enterEase } from "@/components/Motion";
 import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, useStudent } from "@/components/StudentShell";
 import { Skeleton, SummarySkeleton } from "@/components/Skeleton";
 import { activityInsight, activityLabel } from "@/lib/activities";
+import { Who5Prompt } from "@/components/Who5Prompt";
 import { bestWeekday, type DayEntry, mergeEntries, monthGrid, streak, trendSeries, weekDelta, weeklySummary } from "@/lib/history";
 import { MOOD_LABELS } from "@/lib/mood";
 
@@ -113,6 +114,8 @@ export default function PersonalDashboard() {
               {topEmotion && <Chip icon="heart">Emosi terbanyak: {topEmotion.toLowerCase()}</Chip>}
             </ul>
           </m.section>
+
+          {auth.status === "ready" && <Who5Prompt supabase={auth.supabase} />}
 
           {/* Wawasan: dihitung dari datamu sendiri */}
           {(best || delta != null || act) && (

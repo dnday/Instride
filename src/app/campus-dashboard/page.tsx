@@ -5,6 +5,7 @@ import { CampusHeader } from "@/components/CampusHeader";
 import { DemoControls } from "@/components/DemoControls";
 import { Icon, type IconName } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
+import { CampusExtras } from "@/components/CampusExtras";
 import { MoodFace } from "@/components/MoodFace";
 import { trendAlert } from "@/lib/campusTrend";
 import { PageEnter } from "@/components/Motion";
@@ -95,6 +96,7 @@ export default function CampusDashboard() {
           {state.status === "loading" && <CampusSkeleton />}
           {state.status === "error" && <Notice {...state} />}
           {state.status === "ready" && <Overview stats={state.stats} />}
+          {state.status === "ready" && <CampusExtras />}
           {state.status === "ready" && <DemoControls />}
 
           <aside className="flex gap-4 rounded-2xl border border-brand-100 bg-brand-50 p-5">
