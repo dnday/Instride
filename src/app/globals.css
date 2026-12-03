@@ -242,8 +242,9 @@ a { text-underline-offset: 3px; }
   .btn-ghost {
     @apply btn bg-transparent text-brand-900 border border-brand-700 hover:bg-brand-50;
   }
+  /* 16px di ponsel: font input di bawah 16px membuat iOS Safari memperbesar halaman saat input difokus */
   .field {
-    @apply min-h-11 w-full rounded-xl border border-brand-100 bg-surface-raised px-3 text-sm text-ink;
+    @apply min-h-11 w-full rounded-xl border border-brand-100 bg-surface-raised px-3 text-base text-ink sm:text-sm;
   }
   .label {
     @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted;

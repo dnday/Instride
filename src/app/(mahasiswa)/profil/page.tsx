@@ -290,7 +290,7 @@ function Settings({ supabase, user }: Session) {
                   return (
                     <button key={opt.value} type="button" role="radio" aria-checked={active}
                       onClick={() => chooseTheme(opt.value)}
-                      className={`min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ${
+                      className={`min-h-11 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ${
                         active ? "bg-brand-700 text-on-brand" : "text-muted hover:text-ink"
                       }`}>
                       {opt.label}
@@ -347,7 +347,7 @@ function Settings({ supabase, user }: Session) {
                 {notifPermission === "default" && (
                   <button
                     type="button"
-                    className="btn-ghost min-h-9 px-3.5 py-1.5 text-sm"
+                    className="btn-ghost px-3.5 py-1.5 text-sm"
                     disabled={busy === "notif"}
                     onClick={() => void askNotificationPermission()}
                   >
@@ -358,7 +358,7 @@ function Settings({ supabase, user }: Session) {
                 {notifPermission === "granted" && (
                   <button
                     type="button"
-                    className="btn-ghost min-h-9 px-3.5 py-1.5 text-sm"
+                    className="btn-ghost px-3.5 py-1.5 text-sm"
                     onClick={() => void testNotification()}
                   >
                     Kirim tes notifikasi
