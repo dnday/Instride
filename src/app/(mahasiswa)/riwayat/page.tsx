@@ -182,7 +182,7 @@ export default function RiwayatPage() {
               className="group/day relative grid grid-cols-[3rem_1fr] gap-x-4 pb-8 last:pb-0"
             >
               {/* Garis penghubung antarhari */}
-              <span aria-hidden="true" className="absolute bottom-0 left-6 top-14 w-px -translate-x-1/2 bg-brand-100 group-last/day:hidden" />
+              <span aria-hidden="true" className="line-draw absolute bottom-0 left-6 top-14 w-px -translate-x-1/2 bg-brand-100 group-last/day:hidden" />
               {e.mood == null ? (
                 <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-dashed border-brand-200 text-muted" aria-label="Tanpa mood">–</span>
               ) : (

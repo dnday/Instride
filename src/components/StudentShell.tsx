@@ -201,7 +201,7 @@ export function StudentOnly({ children }: { children: ReactNode }) {
 
 export function StudentPage({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
   return (
-    <main className="max-w-5xl mx-auto px-4 sm:px-8 pt-8 pb-24 sm:pb-12 space-y-6">
+    <main className="page-enter max-w-5xl mx-auto px-4 sm:px-8 pt-8 pb-24 sm:pb-12 space-y-6">
       <div>
         <h1 className="font-serif text-3xl font-semibold text-ink">{title}</h1>
         {intro && <p className="mt-1 text-muted">{intro}</p>}
