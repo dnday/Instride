@@ -54,6 +54,9 @@ export default function PersonalDashboard() {
     const since = new Date(Date.now() - 6 * 864e5).toLocaleDateString("en-CA");
     const counts = new Map<string, number>();
     for (const e of entries) if (e.date >= since) for (const j of e.journals) if (j.emotion) counts.set(j.emotion, (counts.get(j.emotion) ?? 0) + 1);
+    // Minimal 3 jurnal berlabel: satu jurnal saja terlalu sedikit dan sering bertentangan dengan mood
+    const total = Array.from(counts.values()).reduce((x, y) => x + y, 0);
+    if (total < 3) return null;
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   }, [entries]);
 
@@ -154,7 +157,7 @@ export default function PersonalDashboard() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
             {/* Kalender mood: momen gerak halaman ini (sel terisi bertahap) */}
             <section className="card card-raised lg:col-span-3" aria-labelledby="kalender">
               <div className="flex items-center justify-between gap-2">
