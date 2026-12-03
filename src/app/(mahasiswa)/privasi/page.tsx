@@ -59,7 +59,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
       <ul className="list-disc space-y-1 pl-5">
         <li>Supabase: penyimpanan database dan autentikasi.</li>
         <li>Hugging Face: menjalankan model sentimen, emosi, dan refleksi milik Instride (IndoBERT dan Qwen2.5).</li>
-        <li>Anthropic (Claude API): membuat refleksi singkat setelah kamu menulis jurnal. Refleksi tidak disimpan.</li>
+        <li>Google (Gemini API): membuat refleksi singkat setelah kamu menulis jurnal. Pada layanan Gemini tingkat gratis, Google dapat memakai isi permintaan untuk meningkatkan produknya dan peninjau manusia dapat membacanya, karena itu yang dikirim hanya teks yang sudah disamarkan. Refleksi tidak disimpan oleh Instride.</li>
         <li>Sebelum jurnal dikirim ke layanan mana pun di atas, identitas disamarkan di server Instride: nama, email, nomor HP, NIM, tautan, akun media sosial, dan nama orang atau tempat. Jurnal yang berisi ungkapan krisis tidak dikirim untuk refleksi.</li>
         <li>GitHub Pages: hosting halaman aplikasi (tidak menyimpan data jurnal).</li>
         <li>
