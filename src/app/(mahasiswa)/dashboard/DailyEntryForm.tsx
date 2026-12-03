@@ -64,6 +64,7 @@ export default function DailyEntryForm({
   const [savedNow, setSavedNow] = useState(false);
   const [promptIdx, setPromptIdx] = useState<number | null>(null);
   const [activities, setActivities] = useState<string[]>([]);
+  const [reflection, setReflection] = useState<{ status: "loading" } | { status: "done"; text: string } | null>(null);
   const toggleActivity = (id: string) => setActivities((cur) => (cur.includes(id) ? cur.filter((a) => a !== id) : [...cur, id]));
   const [needsHelp, setNeedsHelp] = useState(false);
   const [saved, setSaved] = useState<{ mood: number; time: string; withJournal: boolean } | null>(null);
@@ -94,7 +95,7 @@ export default function DailyEntryForm({
         router.replace("/login");
         return;
       }
-      const { error } = await supabase.rpc("save_daily_entry", {
+      const { data, error } = await supabase.rpc("save_daily_entry", {
         p_mood: mood,
         // Jurnal kosong dikirim sebagai null supaya hanya mood yang tersimpan
         p_content: cleanJournal(content),
@@ -112,7 +113,17 @@ export default function DailyEntryForm({
         return;
       }
       // Rujukan krisis dicek di perangkat saja; hasilnya tidak disimpan
-      setNeedsHelp(hasCrisisLanguage(content));
+      const crisis = hasCrisisLanguage(content);
+      setNeedsHelp(crisis);
+      // Refleksi AI hanya untuk jurnal tanpa ungkapan krisis (Edge Function juga memeriksa ulang)
+      const journalId = (data as { journal_id?: number } | null)?.journal_id;
+      setReflection(journalId && !crisis ? { status: "loading" } : null);
+      if (journalId && !crisis) {
+        supabase.functions
+          .invoke("reflect", { body: { journal_id: journalId } })
+          .then(({ data: r }) => setReflection(r?.reflection ? { status: "done", text: r.reflection } : null))
+          .catch(() => setReflection(null));
+      }
       setSaved({
         mood: mood as number,
         time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
@@ -177,6 +188,20 @@ export default function DailyEntryForm({
         </div>
 
         {needsHelp && <div className="text-left"><CrisisNotice /></div>}
+
+        {reflection && (
+          <div className="mt-4 rounded-2xl bg-surface p-5 text-left" aria-live="polite">
+            <p className="flex items-center gap-2 text-sm font-semibold text-brand-900"><Icon name="sparkle" className="h-4 w-4" /> Refleksi untukmu</p>
+            {reflection.status === "loading" ? (
+              <p className="mt-2 text-sm text-muted">Sedang membaca jurnalmu...</p>
+            ) : (
+              <>
+                <p className="mt-2 leading-relaxed text-ink">{reflection.text}</p>
+                <p className="mt-2 text-xs text-muted">Dibuat model AI di server Instride sendiri, bisa keliru. Bukan saran profesional.</p>
+              </>
+            )}
+          </div>
+        )}
 
         {saved.mood <= 2 ? (
           // Mood buruk: arahkan langsung ke bantuan yang ada di aplikasi (inti alur Instride: catat lalu dapat dukungan)

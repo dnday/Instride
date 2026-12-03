@@ -104,6 +104,7 @@ jobs:
           supabase functions deploy analyze-sentiment --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
           supabase functions deploy delete-account --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
           supabase functions deploy seed-demo --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
+          supabase functions deploy reflect --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
 
   deploy:
     if: github.event_name != 'pull_request'

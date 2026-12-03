@@ -7,9 +7,10 @@ const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push: vi.fn() }) }));
 
 const rpc = vi.fn();
+const invoke = vi.fn();
 const getUser = vi.fn();
 vi.mock("@/lib/supabaseClient", () => ({
-  getSupabaseClient: () => ({ auth: { getUser }, rpc }),
+  getSupabaseClient: () => ({ auth: { getUser }, rpc, functions: { invoke } }),
   SupabaseConfigError: class extends Error {},
 }));
 
@@ -22,6 +23,7 @@ const typeJournal = (text: string) =>
 beforeEach(() => {
   replace.mockReset();
   rpc.mockReset().mockResolvedValue({ data: { mood_id: 1, journal_id: 1 }, error: null });
+  invoke.mockReset().mockResolvedValue({ data: { reflection: null } });
   getUser.mockReset().mockResolvedValue({ data: { user: { id: "u1" } } });
 });
 
@@ -112,6 +114,25 @@ describe("DailyEntryForm", () => {
     submit();
     expect(await screen.findByText("Catatan harian tersimpan.")).toBeInTheDocument();
     expect(screen.queryByText("Hari ini terasa berat.")).toBeNull();
+  });
+
+  it("menampilkan refleksi AI untuk jurnal biasa, tidak meminta refleksi untuk jurnal berisi ungkapan krisis", async () => {
+    invoke.mockResolvedValue({ data: { reflection: "Kedengarannya tugas itu berat. Apa yang paling membantu tadi?" } });
+    const { unmount } = render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(3);
+    typeJournal("tugas numpuk banget");
+    submit();
+    expect(await screen.findByText(/apa yang paling membantu tadi/i)).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith("reflect", { body: { journal_id: 1 } });
+    unmount();
+
+    invoke.mockClear();
+    render(<DailyEntryForm alreadyToday={false} />);
+    pickMood(1);
+    typeJournal("rasanya pengen mati aja");
+    submit();
+    expect(await screen.findByText("Catatan harian tersimpan.")).toBeInTheDocument();
+    expect(invoke).not.toHaveBeenCalled();
   });
 
   it("jurnal kosong/spasi dikirim sebagai null (hanya mood)", async () => {
