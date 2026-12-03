@@ -53,6 +53,9 @@ Jika jurnal yang baru disimpan mengandung ungkapan ingin menyakiti diri atau men
 | Refleksi **tidak mendiagnosis, tidak memberi saran medis**, tidak dibuat untuk jurnal berisi ungkapan krisis; pengguna diarahkan ke layanan manusia (SEJIWA 119 ext. 8). | Prinsip keselamatan dan otonomi manusia pada pedoman WHO *Ethics and governance of artificial intelligence for health* (2021); rujukan krisis pada bagian 4. |
 | **Redaksi identitas** sebelum teks dikirim ke layanan AI (nama, email, nomor HP, NIM, tautan, akun, angka identitas, nama orang/tempat). | Daftar pengenal pada metode *Safe Harbor* HIPAA, 45 CFR §164.514(b)(2), dipakai sebagai acuan; UU 27/2022 mewajibkan pelindungan data kesehatan sebagai data pribadi spesifik. |
 | **Pertanyaan pemantik** jurnal (rasa syukur, hal yang membebani, belas kasih pada diri sendiri). | Menulis hal yang disyukuri meningkatkan kesejahteraan (Emmons & McCullough, 2003); pertanyaan "apa yang akan kamu katakan pada temanmu" mengikuti konsep *self-compassion* (Neff, 2003); menulis hal yang membebani mengikuti *expressive writing* (Pennebaker, 1997). |
+| **Cek kesejahteraan WHO-5** tiap 2 minggu; skor ≤ 50 memunculkan saran ke konselor, ≤ 28 disebut sangat rendah. Kampus hanya melihat rata-rata dan persentase skor rendah, minimal 10 responden per minggu. | WHO-5 Well-Being Index; ambang dari tinjauan sistematis Topp dkk. (2015); versi Indonesia divalidasi Latifa dkk. (2023). Bukan alat diagnosis. |
+| **Rencana keselamatan** enam langkah, hanya terbaca oleh pemiliknya, ditautkan dari kartu krisis. | Safety Planning Intervention (Stanley & Brown, 2012). |
+| **Distribusi emosi kampus**, agregat mingguan dengan batas 10 mahasiswa. | Ambang k = 10 pada bagian 2; label emosi pada baris di atas. |
 | **Tag aktivitas** (tidur, olahraga, dsb.) dan wawasan "yang memengaruhi mood-mu", disajikan sebagai pola, bukan sebab-akibat. | Kualitas tidur berkaitan dengan mood harian pada studi EMA (Triantafillou dkk., 2019); olahraga berkaitan dengan lebih sedikit hari kesehatan mental yang buruk (Chekroud dkk., 2018). |
 
 ## Sumber
@@ -79,3 +82,5 @@ Jika jurnal yang baru disimpan mengandung ungkapan ingin menyakiti diri atau men
 - Neff, K. D. (2003). Self-compassion: An alternative conceptualization of a healthy attitude toward oneself. *Self and Identity*, 2(2), 85–101.
 - Triantafillou, S. dkk. (2019). Relationship between sleep quality and mood: Ecological momentary assessment study. *JMIR Mental Health*, 6(3), e12613.
 - Chekroud, S. R. dkk. (2018). Association between physical exercise and mental health in 1.2 million individuals in the USA. *The Lancet Psychiatry*, 5(9), 739–746.
+- Topp, C. W., Østergaard, S. D., Søndergaard, S., & Bech, P. (2015). The WHO-5 Well-Being Index: A systematic review of the literature. *Psychotherapy and Psychosomatics*, 84(3), 167–176.
+- Stanley, B., & Brown, G. K. (2012). Safety planning intervention: A brief intervention to mitigate suicide risk. *Cognitive and Behavioral Practice*, 19(2), 256–264.
