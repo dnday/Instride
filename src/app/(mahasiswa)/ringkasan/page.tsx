@@ -47,6 +47,14 @@ export default function PersonalDashboard() {
   const best = useMemo(() => (entries ? bestWeekday(entries) : null), [entries]);
   const delta = useMemo(() => (entries ? weekDelta(entries) : null), [entries]);
   const act = useMemo(() => (entries ? activityInsight(entries) : null), [entries]);
+  // Emosi yang paling sering muncul di jurnal 7 hari terakhir (label IndoBERT EmoT)
+  const topEmotion = useMemo(() => {
+    if (!entries) return null;
+    const since = new Date(Date.now() - 6 * 864e5).toLocaleDateString("en-CA");
+    const counts = new Map<string, number>();
+    for (const e of entries) if (e.date >= since) for (const j of e.journals) if (j.emotion) counts.set(j.emotion, (counts.get(j.emotion) ?? 0) + 1);
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  }, [entries]);
 
   const shiftMonth = (by: number) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + by, 1));
   const thisMonth = month.getFullYear() === new Date().getFullYear() && month.getMonth() === new Date().getMonth();
@@ -102,6 +110,7 @@ export default function PersonalDashboard() {
               <Chip icon="flame" tone={days > 1 ? "warm" : "plain"}>{days > 1 ? `${days} hari beruntun` : "Mulai hari beruntunmu"}</Chip>
               <Chip icon="calendar">{summary.daysLogged} dari 7 hari tercatat</Chip>
               <Chip icon="pen">{summary.counts.reduce((a, c) => a + c.count, 0)} jurnal minggu ini</Chip>
+              {topEmotion && <Chip icon="heart">Emosi terbanyak: {topEmotion.toLowerCase()}</Chip>}
             </ul>
           </m.section>
 

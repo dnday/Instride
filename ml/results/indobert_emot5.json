@@ -1,0 +1,77 @@
+{
+  "base_model": "indobenchmark/indobert-base-p1",
+  "dataset": "EmoT (IndoNLU)",
+  "test_size": 440,
+  "hyperparameters": {
+    "task": "emot",
+    "base": "indobenchmark/indobert-base-p1",
+    "epochs": 3,
+    "batch": 16,
+    "lr": 2e-05,
+    "max_len": 128
+  },
+  "device": "cuda",
+  "train_minutes": 3.1,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.024,
+      "valid_macro_f1": 0.7155
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5191,
+      "valid_macro_f1": 0.7522
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.2599,
+      "valid_macro_f1": 0.7286
+    }
+  ],
+  "test": {
+    "sadness": {
+      "precision": 0.6730769230769231,
+      "recall": 0.7,
+      "f1-score": 0.6862745098039216,
+      "support": 100.0
+    },
+    "anger": {
+      "precision": 0.7830188679245284,
+      "recall": 0.7545454545454545,
+      "f1-score": 0.7685185185185185,
+      "support": 110.0
+    },
+    "fear": {
+      "precision": 0.875,
+      "recall": 0.7538461538461538,
+      "f1-score": 0.8099173553719008,
+      "support": 65.0
+    },
+    "happy": {
+      "precision": 0.6956521739130435,
+      "recall": 0.7920792079207921,
+      "f1-score": 0.7407407407407407,
+      "support": 101.0
+    },
+    "love": {
+      "precision": 0.8135593220338984,
+      "recall": 0.75,
+      "f1-score": 0.7804878048780488,
+      "support": 64.0
+    },
+    "accuracy": 0.75,
+    "macro avg": {
+      "precision": 0.7680614573896787,
+      "recall": 0.7500941632624801,
+      "f1-score": 0.757187785862626,
+      "support": 440.0
+    },
+    "weighted avg": {
+      "precision": 0.7560078044426756,
+      "recall": 0.75,
+      "f1-score": 0.7513071600991198,
+      "support": 440.0
+    }
+  }
+}

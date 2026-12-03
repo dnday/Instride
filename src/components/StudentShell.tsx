@@ -242,7 +242,7 @@ export async function loadHistory(supabase: SupabaseClient) {
     supabase.from("moods").select("mood_value, recorded_at, activities").order("recorded_at", { ascending: false }).limit(1000),
     supabase
       .from("journals")
-      .select("journal_id, content, created_at, sentiment_analysis(sentiment)")
+      .select("journal_id, content, created_at, sentiment_analysis(sentiment, emotion)")
       .order("created_at", { ascending: false })
       .limit(1000),
   ]);

@@ -48,3 +48,4 @@ generate_dashboard.mjs
 
 # File cloud-init hasil generate berisi nilai env
 /deploy/cloud-init.generated.yaml
+/ml/model_emot/

@@ -58,7 +58,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <ul className="list-disc space-y-1 pl-5">
         <li>Supabase: penyimpanan database dan autentikasi.</li>
-        <li>Hugging Face: menjalankan model analisis sentimen (menerima teks jurnal tanpa identitas).</li>
+        <li>Hugging Face: server Instride sendiri yang menjalankan model sentimen, emosi, dan refleksi (IndoBERT dan Qwen2.5, menerima teks jurnal tanpa identitas, tanpa API pihak ketiga). Refleksi tidak disimpan.</li>
         <li>GitHub Pages: hosting halaman aplikasi (tidak menyimpan data jurnal).</li>
         <li>
           Fitur Dikte suara (opsional) memakai pengenalan suara bawaan browser. Di Chrome dan Edge, rekaman suaramu

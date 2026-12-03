@@ -18,6 +18,23 @@ Leksikon InSet sangat lemah di kelas netral (recall 0,07) karena hampir semua ka
 sengaja **tidak** disetel agar tidak ada angka buatan. Bila tidak ada model maupun leksikon yang bisa dihubungi,
 jurnal dibiarkan "Menunggu analisis" dan dicoba lagi nanti, bukan diberi label tebakan.
 
+## Model emosi (EmoT, 5 kelas)
+
+`python ml/train_sentiment.py --task emot` melatih IndoBERT pada EmoT (IndoNLU, Saputri dkk. 2018, CC BY-SA 4.0) dengan
+hyperparameter yang sama. Model: [mnrsu/instride-emotion](https://huggingface.co/mnrsu/instride-emotion).
+
+| Data uji EmoT (440 tweet) | Akurasi | Macro-F1 | F1 sedih | F1 marah | F1 takut | F1 senang | F1 cinta |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| IndoBERT fine-tuned | 0,750 | 0,757 | 0,686 | 0,769 | 0,810 | 0,741 | 0,781 |
+
+Rincian di `results/indobert_emot5.json`. EmoT berisi tweet, bukan jurnal.
+
+## Refleksi
+
+Setelah jurnal disimpan, Edge Function `reflect` meminta dua kalimat refleksi dari Qwen2.5-1.5B-Instruct (Apache 2.0) yang
+berjalan di Space Instride sendiri (ZeroGPU), tanpa API pihak ketiga. Jurnal dengan ungkapan krisis tidak dikirim ke model;
+aplikasi menampilkan kontak SEJIWA 119 ext. 8. Hasil refleksi tidak disimpan.
+
 ## Evaluasi di luar SmSA
 
 Karena SmSA bukan jurnal, model diuji lagi pada dua data lain. Rincian ada di `results/*_jurnal.json` dan `results/*_emot.json`.

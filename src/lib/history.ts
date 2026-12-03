@@ -9,10 +9,10 @@ export type JournalRow = {
   content: string;
   created_at: string;
   // Array (relasi 1-n) atau objek (relasi 1-1 setelah journal_id UNIQUE), tergantung deteksi PostgREST
-  sentiment_analysis?: { sentiment: Sentiment }[] | { sentiment: Sentiment } | null;
+  sentiment_analysis?: { sentiment: Sentiment; emotion?: string | null }[] | { sentiment: Sentiment; emotion?: string | null } | null;
 };
 
-export type Journal = { id: number; content: string; sentiment: Sentiment | null };
+export type Journal = { id: number; content: string; sentiment: Sentiment | null; emotion?: string | null };
 /** Satu hari catatan: rata-rata mood hari itu + semua jurnal hari itu. */
 export type DayEntry = { date: string; mood: number | null; journals: Journal[]; activities?: string[] };
 
@@ -32,6 +32,7 @@ export function mergeEntries(moods: MoodRow[], journals: JournalRow[]): DayEntry
       id: j.journal_id,
       content: j.content,
       sentiment: [j.sentiment_analysis].flat()[0]?.sentiment ?? null,
+      emotion: [j.sentiment_analysis].flat()[0]?.emotion ?? null,
     });
   return Array.from(days.entries())
     .map(([date, d]) => ({
