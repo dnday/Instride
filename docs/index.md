@@ -23,8 +23,8 @@ Instride adalah aplikasi web untuk membantu mahasiswa memantau wellbeing secara 
 | | |
 |---|---|
 | Aplikasi (GitHub Pages) | [dnday.github.io/Instride/app](app/) |
-| Aplikasi (VM Azure, IaaS) | Menyala mulai H-1 presentasi. Panduan di [README](https://github.com/dnday/Instride#hosting-vm-iaas) |
-| Video demo | Menyusul setelah presentasi |
+| Aplikasi (VM Azure, IaaS) | [instride-ugm.eastasia.cloudapp.azure.com](https://instride-ugm.eastasia.cloudapp.azure.com) |
+| Video demo | [YouTube](https://www.youtube.com/watch?v=282qLlCvM2E) |
 | Kode sumber | [github.com/dnday/Instride](https://github.com/dnday/Instride) |
 
 ![Landing page Instride](assets/final/landing.jpg)

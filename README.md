@@ -2,7 +2,9 @@
 
 Platform pemantauan wellbeing mahasiswa: mood tracker & jurnal harian dengan analisis sentimen dan emosi (IndoBERT), refleksi AI dengan redaksi identitas, cek kesejahteraan WHO-5, rencana keselamatan, chat konselor, serta Campus Dashboard agregat & anonim untuk unit konseling.
 
-- Aplikasi: https://dnday.github.io/Instride/app/
+- Aplikasi (GitHub Pages): https://dnday.github.io/Instride/app/
+- Aplikasi (VM Azure, IaaS): https://instride-ugm.eastasia.cloudapp.azure.com
+- Video demo: https://www.youtube.com/watch?v=282qLlCvM2E
 - Halaman kelompok: https://dnday.github.io/Instride/
 
 ## Arsitektur
@@ -19,7 +21,7 @@ flowchart LR
     K[GitHub Actions<br/>Keep AI awake] -.->|ping tiap 6 jam| H
     G[GitHub Actions] -->|lint, test, build, deploy| P
     G -->|supabase db push| S
-    G -.->|Deploy VM manual| V
+    G -->|Deploy VM otomatis| V
 ```
 
 - **Frontend**: Next.js 14 (App Router, `output: 'export'`) + Tailwind CSS, disajikan di `/Instride/app`.
@@ -72,15 +74,17 @@ Akun konselor dibuat dengan mendaftar biasa, lalu admin mengubah kolom `role` me
 2. **migrate**: `supabase db push` ke project produksi.
 3. **deploy**: publikasi ke GitHub Pages.
 
-Secrets yang dibutuhkan: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN`. Untuk AI: `SENTIMENT_URL` dan `SENTIMENT_KEY` (HF Space) serta `GEMINI_API_KEY` (refleksi). Workflow lain: **Docker Check** (uji image VM), **Deploy VM** (manual), **Keep AI awake** (ping Space tiap 6 jam).
+Secrets yang dibutuhkan: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN`. Untuk AI: `SENTIMENT_URL` dan `SENTIMENT_KEY` (HF Space) serta `GEMINI_API_KEY` (refleksi). Workflow lain: **Docker Check** (uji image VM), **Deploy VM** (otomatis setelah CI lulus), **AI backup VM** (nyalakan VM AI saat Space mati), **Keep AI awake** (ping Space tiap 6 jam).
 
 ## Hosting VM (IaaS)
 
-Aplikasi juga berjalan di VM Azure DTETI (`reguler-kelompok-6`, Ubuntu 24.04, Standard_B2ls_v2) memakai Docker dan Caddy dengan HTTPS otomatis. VM dipasang sepenuhnya lewat cloud-init, tanpa SSH:
+Aplikasi juga berjalan di VM Azure (`instride-vm`, East Asia, Ubuntu 24.04, Standard_B2als_v2) di https://instride-ugm.eastasia.cloudapp.azure.com, memakai Docker dan Caddy dengan HTTPS otomatis. Setiap push ke main yang lulus CI otomatis ter-deploy ke VM. VM dipasang sepenuhnya lewat cloud-init, tanpa SSH:
 
 1. `bash deploy/make-cloud-init.sh reguler-kelompok-6.<region>.cloudapp.azure.com`
 2. Buat VM di Azure Portal dan tempel `deploy/cloud-init.generated.yaml` ke **Custom data**.
 3. Set **DNS name label** pada Public IP, lalu `bash deploy/check.sh https://<domain>`.
+
+VM AI cadangan (`deploy/ai`, Standard_B1ms) menjalankan IndoBERT bila Hugging Face Space mati. Workflow **AI backup VM** mengecek Space tiap 10 menit: VM dinyalakan saat Space tidak menjawab dan di-deallocate lagi saat Space pulih, jadi biayanya hanya disk.
 
 Langkah lengkap ada di [docs/DEPLOY_VM.md](docs/DEPLOY_VM.md) (Azure) dan [docs/DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md) (Oracle Cloud Free). Setup ini diuji otomatis oleh workflow **Docker Check**.
 
