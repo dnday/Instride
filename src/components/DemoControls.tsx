@@ -6,7 +6,7 @@ import { toast } from "@/components/Toast";
 import { currentUser, loadProfile } from "@/lib/session";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 
-/** Hanya untuk admin: isi atau hapus data demo (24 mahasiswa @demo.instride.test, 8 minggu). */
+/** Hanya untuk admin: isi atau hapus data demo (40 mahasiswa @demo.instride.test, 10 minggu). */
 export function DemoControls() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [busy, setBusy] = useState<"seed" | "clear" | null>(null);
@@ -39,7 +39,7 @@ export function DemoControls() {
     <section className="rounded-2xl border border-dashed border-brand-100 bg-surface-raised p-5">
       <h2 className="font-semibold text-ink">Data demo (khusus admin)</h2>
       <p className="mt-1 text-sm text-muted">
-        Membuat 24 mahasiswa fiktif (email @demo.instride.test) dengan mood dan jurnal 8 minggu terakhir agar dashboard
+        Membuat 40 mahasiswa fiktif (email @demo.instride.test) dengan mood, aktivitas, jurnal, emosi, dan WHO-5 selama 10 minggu terakhir agar dashboard
         bisa dicoba. Hapus sebelum dipakai sungguhan karena ikut terhitung di statistik.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
