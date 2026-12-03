@@ -8,6 +8,7 @@ import { ErrorNote, loadWithBackgroundAnalysis, SentimentBadge, StudentPage, use
 import { Icon } from "@/components/Icon";
 import { Illustration } from "@/components/Illustration";
 import { MoodFace } from "@/components/MoodFace";
+import { ACTIVITIES, activityLabel } from "@/lib/activities";
 import { enterEase, springSoft } from "@/components/Motion";
 import { HistorySkeleton } from "@/components/Skeleton";
 import { toast } from "@/components/Toast";
@@ -167,7 +168,7 @@ export default function RiwayatPage() {
           )}
         </div>
       ) : (
-        <ul className="space-y-4">
+        <ul>
           <AnimatePresence initial={false}>
           {shown.map((e, i) => {
             const level = e.mood == null ? null : moodLevel(e.mood);
@@ -178,32 +179,41 @@ export default function RiwayatPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0, transition: { duration: 0.35, ease: enterEase, delay: Math.min(i, 6) * 0.04 } }}
               exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.15 } }}
-              className="overflow-hidden rounded-2xl border border-brand-100 bg-surface-raised"
-              style={level ? { borderLeft: `5px solid rgb(var(--mood-${level}))` } : undefined}
+              className="group/day relative grid grid-cols-[3rem_1fr] gap-x-4 pb-8 last:pb-0"
             >
-              <div
-                className="flex flex-wrap items-center gap-3 p-4 sm:px-5"
-                style={level ? { backgroundColor: `rgb(var(--mood-${level}-tint))` } : undefined}
-              >
-                {e.mood == null ? (
-                  <span className="grid h-11 w-11 place-items-center rounded-full border-2 border-dashed border-brand-200 text-muted" aria-label="Tanpa mood">–</span>
-                ) : (
-                  <span role="img" aria-label={`Mood ${e.mood.toFixed(1)} dari 5`}>
-                    <MoodFace value={e.mood} className="h-11 w-11" />
-                  </span>
+              {/* Garis penghubung antarhari */}
+              <span aria-hidden="true" className="absolute bottom-0 left-6 top-14 w-px -translate-x-1/2 bg-brand-100 group-last/day:hidden" />
+              {e.mood == null ? (
+                <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-dashed border-brand-200 text-muted" aria-label="Tanpa mood">–</span>
+              ) : (
+                <span role="img" aria-label={`Mood ${e.mood.toFixed(1)} dari 5`}>
+                  <MoodFace value={e.mood} className="h-12 w-12" />
+                </span>
+              )}
+              <div className="min-w-0 pt-1">
+                <h2 className="font-semibold text-ink">
+                  {fmtDay(e.date)}
+                  {level && (
+                    <span className="ml-2 rounded-full px-2 py-0.5 text-xs font-semibold text-ink"
+                      style={{ backgroundColor: `rgb(var(--mood-${level}-tint))` }}>
+                      {MOOD_LABELS[level]}
+                    </span>
+                  )}
+                </h2>
+                {e.activities && e.activities.length > 0 && (
+                  <ul aria-label="Aktivitas" className="mt-2 flex flex-wrap gap-1.5">
+                    {e.activities.map((id) => {
+                      const a = ACTIVITIES.find((x) => x.id === id);
+                      return (
+                        <li key={id} className="inline-flex items-center gap-1 rounded-full bg-surface-raised px-2.5 py-1 text-xs font-medium text-muted ring-1 ring-brand-100">
+                          {a && <Icon name={a.icon} className="h-3.5 w-3.5" />} {activityLabel(id)}
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-semibold text-ink">{fmtDay(e.date)}</h2>
-                  <p className="text-sm text-ink/70">
-                    {e.mood != null
-                      ? `Mood ${Number.isInteger(e.mood) ? e.mood : e.mood.toFixed(1)} · ${MOOD_LABELS[Math.round(e.mood)]}`
-                      : "Tanpa mood"}
-                    {e.journals.length > 0 && ` · ${e.journals.length} jurnal`}
-                  </p>
-                </div>
-              </div>
               {e.journals.length > 0 && (
-                <ul className="space-y-3 p-4 sm:p-5">
+                <ul className="mt-3 space-y-3">
                   <AnimatePresence initial={false}>
                   {e.journals.map((j) => {
                     const long = j.content.length > COLLAPSE_AT || j.content.includes("\n");
@@ -214,7 +224,7 @@ export default function RiwayatPage() {
                       layout
                       exit={{ opacity: 0, x: -24, transition: { duration: 0.18 } }}
                       transition={springSoft}
-                      className="rounded-xl bg-surface p-4"
+                      className="rounded-2xl border border-brand-100 bg-surface-raised p-4"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex flex-wrap items-center gap-2">
@@ -265,6 +275,7 @@ export default function RiwayatPage() {
                   </AnimatePresence>
                 </ul>
               )}
+              </div>
             </m.li>
             );
           })}
