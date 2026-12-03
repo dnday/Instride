@@ -67,7 +67,7 @@ export default function PersonalDashboard() {
 
   return (
     <div className="relative isolate overflow-hidden">
-    <StudentPage title="Dashboard Saya" intro="Ringkasan catatanmu. Hanya kamu yang bisa melihatnya.">
+    <StudentPage title="Dashboard Saya">
       {auth.status === "error" && <ErrorNote message={auth.message} />}
       {error && <ErrorNote message={error} />}
       {!entries || !summary || !series || !cells ? (

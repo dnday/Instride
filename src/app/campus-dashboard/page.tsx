@@ -90,7 +90,6 @@ export default function CampusDashboard() {
         <PageEnter className="space-y-6">
           <div>
             <h1 className="font-serif text-3xl font-semibold text-ink">Ringkasan Wellbeing Kampus</h1>
-            <p className="mt-1 text-muted">Tren wellbeing mahasiswa secara agregat dan anonim.</p>
           </div>
 
           {state.status === "loading" && <CampusSkeleton />}
@@ -98,20 +97,6 @@ export default function CampusDashboard() {
           {state.status === "ready" && <Overview stats={state.stats} />}
           {state.status === "ready" && <CampusExtras />}
           {state.status === "ready" && <DemoControls />}
-
-          <aside className="flex gap-4 rounded-2xl border border-brand-100 bg-brand-50 p-5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-700 text-on-brand">
-              <Icon name="shield" className="h-5 w-5" />
-            </span>
-            <div className="text-sm">
-              <p className="font-semibold text-ink">Kenapa ada minggu yang tidak tampil?</p>
-              <p className="mt-1 max-w-[70ch] text-muted">
-                Data hanya ditampilkan secara agregat, tanpa nama, email, atau isi jurnal. Minggu dengan kurang dari 10
-                mahasiswa aktif disembunyikan (k-anonymity, k = 10) supaya tidak ada mahasiswa yang bisa dikenali dari
-                angka rata-rata.
-              </p>
-            </div>
-          </aside>
         </PageEnter>
       </main>
     </div>
@@ -139,8 +124,7 @@ function Overview({ stats }: { stats: Stat[] }) {
         <Illustration name="empty-summary" className="mx-auto mb-3 h-28 w-40" />
         <h2 className="text-lg font-semibold text-ink">Belum cukup data untuk ditampilkan</h2>
         <p className="mt-2 text-muted max-w-lg mx-auto">
-          Statistik muncul setelah minimal 10 mahasiswa mencatat mood atau jurnal dalam satu minggu. Batas ini menjaga
-          agar tidak ada mahasiswa yang dapat dikenali dari data agregat.
+          Statistik muncul setelah minimal 10 mahasiswa mencatat mood atau jurnal dalam satu minggu.
         </p>
         <button type="button" onClick={() => window.location.reload()} className="btn-ghost mt-5">
           Muat ulang data

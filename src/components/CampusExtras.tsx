@@ -45,7 +45,7 @@ export function CampusExtras() {
 
       <section className="rounded-2xl border border-brand-100 bg-surface-raised p-5 sm:p-6">
         <h2 className="font-semibold text-ink">Emosi dalam jurnal</h2>
-        <p className="text-sm text-muted">Label emosi IndoBERT minggu terakhir yang memenuhi batas 10 mahasiswa</p>
+        <p className="text-sm text-muted">Label emosi IndoBERT minggu terakhir</p>
         {emotions.length ? (
           <ul className="mt-5 space-y-3">
             {emotions.map((e) => (
