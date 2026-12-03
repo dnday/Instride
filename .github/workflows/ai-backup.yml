@@ -1,0 +1,65 @@
+# VM AI cadangan hanya menyala saat Hugging Face Space mati, supaya kredit Azure tidak terbuang.
+# Tiap 10 menit: Space tidak menjawab -> nyalakan VM (+ isi API_KEY); Space sehat -> deallocate VM.
+# Login Azure lewat OIDC (tanpa secret); identitasnya hanya berperan Virtual Machine Contributor di VM ini.
+name: AI backup VM
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: ai-backup
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    if: vars.AZURE_CLIENT_ID != ''
+    env:
+      RG: ${{ vars.AI_VM_RG }}
+      VM: ${{ vars.AI_VM_NAME || 'instride-ai' }}
+    steps:
+      - name: Cek Space
+        id: space
+        env:
+          URL: ${{ vars.SENTIMENT_URL }}
+          KEY: ${{ secrets.SENTIMENT_KEY }}
+        run: |
+          # Dua kesempatan (Space tidur butuh waktu bangun); sehat = predict mengembalikan "event: complete"
+          for i in 1 2; do
+            id=$(curl -s -m 60 -X POST "${URL%/}/gradio_api/call/predict" -H 'Content-Type: application/json' \
+              -d "{\"data\":[\"hari ini baik\",\"$KEY\"]}" | jq -r '.event_id // empty') || true
+            if [ -n "$id" ] && curl -s -m 60 "${URL%/}/gradio_api/call/predict/$id" | grep -q '^event: complete'; then
+              echo "up=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            sleep 20
+          done
+          echo "up=false" >> "$GITHUB_OUTPUT"
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Nyalakan atau matikan VM
+        env:
+          UP: ${{ steps.space.outputs.up }}
+          KEY: ${{ secrets.SENTIMENT_KEY }}
+        run: |
+          state=$(az vm get-instance-view -g "$RG" -n "$VM" --query "instanceView.statuses[?starts_with(code,'PowerState/')].code | [0]" -o tsv)
+          echo "Space sehat: $UP, VM: $state"
+          if [ "$UP" = false ]; then
+            [ "$state" = PowerState/running ] || az vm start -g "$RG" -n "$VM"
+            # Kunci API ke .env lalu (re)start container; aman diulang
+            az vm run-command invoke -g "$RG" -n "$VM" --command-id RunShellScript --query "value[0].message" -o tsv \
+              --scripts "sed -i 's|^API_KEY=.*|API_KEY=$KEY|' /opt/instride-ai/.env && cd /opt/instride-ai && docker compose up -d"
+          elif [ "$state" = PowerState/running ]; then
+            # Jangan matikan saat cloud-init pertama masih membangun image
+            ready=$(az vm run-command invoke -g "$RG" -n "$VM" --command-id RunShellScript --query "value[0].message" -o tsv \
+              --scripts "test -f /var/log/instride-ai-ready && echo READY")
+            if echo "$ready" | grep -q READY; then az vm deallocate -g "$RG" -n "$VM" --no-wait; fi
+          fi

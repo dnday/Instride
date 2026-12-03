@@ -13,9 +13,14 @@ import os
 import secrets
 
 import gradio as gr
-import spaces
 import torch
 from transformers import AutoModelForCausalLM, AutoModelForSequenceClassification, AutoTokenizer
+
+try:
+    from spaces import GPU
+except ImportError:  # di VM cadangan (deploy/ai): CPU saja, tanpa ZeroGPU
+    def GPU(**_):
+        return lambda f: f
 
 API_KEY = os.environ.get("API_KEY", "")
 
@@ -29,12 +34,14 @@ def _classifier(model_id: str):
 SENTIMENT = _classifier(os.environ.get("MODEL_ID", "mnrsu/instride"))
 EMOTION = _classifier(os.environ.get("EMOTION_MODEL_ID", "mnrsu/instride-emotion"))
 
-# Model bahasa terbuka (Apache 2.0) yang cukup kecil untuk dijalankan sendiri, termasuk di VM nanti
+# Model bahasa terbuka (Apache 2.0). LLM_ID kosong = tanpa refleksi (VM cadangan CPU; refleksi utama lewat Gemini)
 LLM_ID = os.environ.get("LLM_ID", "Qwen/Qwen2.5-1.5B-Instruct")
-llm_tok = AutoTokenizer.from_pretrained(LLM_ID)
-llm = AutoModelForCausalLM.from_pretrained(LLM_ID, torch_dtype=torch.bfloat16)
-if torch.cuda.is_available():
-    llm = llm.to("cuda")
+llm_tok = llm = None
+if LLM_ID:
+    llm_tok = AutoTokenizer.from_pretrained(LLM_ID)
+    llm = AutoModelForCausalLM.from_pretrained(LLM_ID, torch_dtype=torch.bfloat16)
+    if torch.cuda.is_available():
+        llm = llm.to("cuda")
 
 SYSTEM = (
     "Kamu pendamping refleksi di aplikasi jurnal mahasiswa bernama Instride. Balas dalam bahasa Indonesia yang hangat, "
@@ -71,7 +78,7 @@ def emotion(text: str, key: str) -> list[dict]:
     return _scores(EMOTION, _check(text, key))
 
 
-@spaces.GPU(duration=30)
+@GPU(duration=30)
 def _generate(text: str) -> str:
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": text[:2000]}]
     ids = llm_tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt").to(llm.device)
@@ -80,10 +87,13 @@ def _generate(text: str) -> str:
 
 
 def reflect(text: str, key: str) -> str:
-    return _generate(_check(text, key))
+    text = _check(text, key)
+    if llm is None:
+        raise gr.Error("refleksi tidak tersedia")
+    return _generate(text)
 
 
-@spaces.GPU(duration=20)
+@GPU(duration=20)
 def try_on_gpu(text: str) -> dict:
     if not (text or "").strip():
         return {}
