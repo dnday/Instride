@@ -174,3 +174,19 @@ test("R9.1: RLS aktif di semua tabel", async () => {
   assert.equal(rows.length, 5);
   assert.ok(rows.every((r) => r.rowsecurity === true));
 });
+
+test("Kelola peran: hanya admin, tidak bisa ubah peran sendiri", async () => {
+  const ADMIN = id(77);
+  await signup(77, "Admin");
+  await as("service_role", null, `SELECT set_user_role('${ADMIN}', 'admin')`);
+  await assert.rejects(as("authenticated", ALICE, "SELECT * FROM admin_list_users('')"));
+  await assert.rejects(as("authenticated", KONSELOR, `SELECT admin_set_role('${BOB}', 'konselor')`));
+  const list = await as("authenticated", ADMIN, "SELECT * FROM admin_list_users('bob')");
+  assert.deepEqual(list.map((u) => u.name), ["Bob"]);
+  await as("authenticated", ADMIN, `SELECT admin_set_role('${BOB}', 'konselor')`);
+  const [bob] = (await db.query(`SELECT role FROM users WHERE user_id = '${BOB}'`)).rows;
+  assert.equal(bob.role, "konselor");
+  await as("authenticated", ADMIN, `SELECT admin_set_role('${BOB}', 'mahasiswa')`);
+  await assert.rejects(as("authenticated", ADMIN, `SELECT admin_set_role('${ADMIN}', 'mahasiswa')`));
+  await assert.rejects(as("authenticated", ADMIN, `SELECT admin_set_role('${BOB}', 'superadmin')`));
+});
