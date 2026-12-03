@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
+    inputs:
+      paksa_nyala:
+        description: "Anggap Space mati (uji VM cadangan)"
+        type: boolean
+        default: false
 
 permissions:
   id-token: write
@@ -47,8 +52,9 @@ jobs:
 
       - name: Nyalakan atau matikan VM
         env:
-          UP: ${{ steps.space.outputs.up }}
+          UP: ${{ inputs.paksa_nyala && 'false' || steps.space.outputs.up }}
           KEY: ${{ secrets.SENTIMENT_KEY }}
+          BACKUP: ${{ vars.SENTIMENT_BACKUP_URL }}
         run: |
           state=$(az vm get-instance-view -g "$RG" -n "$VM" --query "instanceView.statuses[?starts_with(code,'PowerState/')].code | [0]" -o tsv)
           echo "Space sehat: $UP, VM: $state"
@@ -57,6 +63,15 @@ jobs:
             # Kunci API ke .env lalu (re)start container; aman diulang
             az vm run-command invoke -g "$RG" -n "$VM" --command-id RunShellScript --query "value[0].message" -o tsv \
               --scripts "sed -i 's|^API_KEY=.*|API_KEY=$KEY|' /opt/instride-ai/.env && cd /opt/instride-ai && docker compose up -d"
+            # Uji: VM menjawab predict dengan kunci asli (model dimuat ~1 menit setelah start)
+            for i in $(seq 1 12); do
+              id=$(curl -s -m 20 -X POST "${BACKUP%/}/gradio_api/call/predict" -H 'Content-Type: application/json'                 -d "{\"data\":[\"hari ini baik\",\"$KEY\"]}" | jq -r '.event_id // empty') || true
+              if [ -n "$id" ] && curl -s -m 20 "${BACKUP%/}/gradio_api/call/predict/$id" | grep -q '^event: complete'; then
+                echo "VM AI menjawab"; exit 0
+              fi
+              sleep 15
+            done
+            echo "::warning::VM AI menyala tetapi belum menjawab"
           elif [ "$state" = PowerState/running ]; then
             # Jangan matikan saat cloud-init pertama masih membangun image
             ready=$(az vm run-command invoke -g "$RG" -n "$VM" --command-id RunShellScript --query "value[0].message" -o tsv \
