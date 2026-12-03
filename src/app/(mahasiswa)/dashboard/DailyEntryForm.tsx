@@ -29,6 +29,18 @@ function tipFor(hour = new Date().getHours()): { icon: IconName; title: string; 
   return { icon: "leaf", title: "Jeda sebentar", text: "Latihan napas 1 menit di halaman Bantuan bisa membantu di tengah hari yang padat." };
 }
 
+/** Pertanyaan pemantik jurnal reflektif (journaling prompts), dipakai bergiliran. */
+export const JOURNAL_PROMPTS = [
+  "Apa satu hal yang bikin hari ini berat?",
+  "Apa yang kamu syukuri hari ini, sekecil apa pun?",
+  "Kapan hari ini kamu merasa paling tenang?",
+  "Apa yang sedang paling sering kamu pikirkan?",
+  "Siapa yang ingin kamu ajak bicara minggu ini, dan kenapa?",
+  "Apa satu hal kecil yang bisa kamu lakukan besok untuk dirimu?",
+  "Kalau temanmu mengalami harimu, apa yang akan kamu katakan padanya?",
+] as const;
+export const nextPrompt = (i: number | null) => (i === null ? Math.floor(Math.random() * JOURNAL_PROMPTS.length) : (i + 1) % JOURNAL_PROMPTS.length);
+
 type FieldErrors = { mood?: string; content?: string };
 
 /**
@@ -49,6 +61,7 @@ export default function DailyEntryForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [savedNow, setSavedNow] = useState(false);
+  const [promptIdx, setPromptIdx] = useState<number | null>(null);
   const [needsHelp, setNeedsHelp] = useState(false);
   const [saved, setSaved] = useState<{ mood: number; time: string; withJournal: boolean } | null>(null);
 
@@ -280,6 +293,17 @@ export default function DailyEntryForm({
           <span className="rounded-full bg-surface px-3 py-1 text-sm font-medium text-muted ring-1 ring-brand-100">Opsional</span>
         </div>
         <p className="mt-1 text-ink">Tuangkan beban pikiran, rasa syukur, atau apa pun yang terlintas.</p>
+
+        {/* Pertanyaan pemantik: hanya ditampilkan, tidak ikut tersimpan atau dianalisis */}
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => setPromptIdx((i) => nextPrompt(i))}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-brand-900 ring-1 ring-brand-100 hover:ring-brand-700">
+            <Icon name="sparkle" className="h-4 w-4" /> {promptIdx === null ? "Beri aku pertanyaan" : "Pertanyaan lain"}
+          </button>
+          {promptIdx !== null && (
+            <p aria-live="polite" className="text-base font-semibold text-ink">{JOURNAL_PROMPTS[promptIdx]}</p>
+          )}
+        </div>
 
         <div className={`mt-4 rounded-2xl bg-surface ring-1 transition-shadow focus-within:ring-2 focus-within:ring-brand-700 ${
           fieldErrors.content || over ? "ring-negative" : "ring-brand-100"
