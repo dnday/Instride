@@ -33,12 +33,15 @@ Instride adalah aplikasi web untuk membantu mahasiswa memantau wellbeing secara 
 
 - **Catatan harian**: pilih satu dari lima karakter mood lalu tulis atau dikte jurnal (Web Speech API).
 - **Analisis sentimen**: IndoBERT yang di-fine-tune pada dataset SmSA (akurasi 0,916, macro-F1 0,888), dengan cadangan leksikon InSet.
-- **Dashboard Saya**: ringkasan 7 hari, tren mood, kalender bulanan, hari beruntun, dan hari terbaik.
+- **Deteksi emosi**: IndoBERT pada EmoT, lima emosi (akurasi 0,750, macro-F1 0,757).
+- **Refleksi AI**: dua kalimat setelah menulis jurnal (Gemini, cadangan Qwen2.5 di Space sendiri). Identitas diredaksi dulu di server; jurnal berisi ungkapan krisis tidak dikirim.
+- **Dashboard Saya**: ringkasan 7 hari, tren mood, kalender, hari beruntun, emosi terbanyak, wawasan tag aktivitas, dan laporan PDF.
+- **Cek kesejahteraan WHO-5** tiap dua minggu dan **rencana keselamatan** enam langkah (Stanley & Brown, 2012).
 - **Bantuan**: latihan napas, grounding 5-4-3-2-1, kontak SEJIWA 119 ext. 8 dan 112, serta deteksi kata krisis di perangkat.
-- **Campus Dashboard**: tren mood dan sentimen agregat untuk unit konseling dengan k-anonymity (k = 10).
-- **Chat konselor** (sedang dikerjakan): dimulai oleh mahasiswa, dengan persetujuan eksplisit dan nama samaran.
-- **Privasi**: persetujuan saat daftar, halaman privasi, serta hapus data dan akun, sesuai UU 27/2022 tentang Pelindungan Data Pribadi.
-- **Mode gelap, PWA, dan pengingat harian**.
+- **Chat konselor**: dimulai oleh mahasiswa, dengan persetujuan eksplisit dan nama samaran.
+- **Campus Dashboard**: tren mood, sentimen, WHO-5, dan emosi agregat dengan k-anonymity (k = 10), plus peringatan bila tren memburuk.
+- **Privasi**: persetujuan saat daftar, ekspor data, serta hapus data dan akun, sesuai UU 27/2022 tentang Pelindungan Data Pribadi.
+- **Lainnya**: onboarding, pertanyaan pemantik jurnal, lupa password, mode gelap, PWA, dan pengingat harian.
 
 ![Cara kerja Instride](assets/final/cara-kerja.jpg)
 
@@ -48,9 +51,10 @@ Instride adalah aplikasi web untuk membantu mahasiswa memantau wellbeing secara 
 |---|---|
 | Next.js 14 (static export) | Satu basis kode React untuk semua halaman dan bisa disajikan sebagai file statis di GitHub Pages maupun VM |
 | Supabase (Postgres, Auth, RLS, Edge Functions) | Aturan akses ditegakkan di database lewat Row Level Security, bukan hanya di tampilan. Auth dan login Google sudah tersedia |
-| IndoBERT di Hugging Face Space (ZeroGPU) | Model bahasa Indonesia, jauh lebih akurat daripada leksikon (0,916 berbanding 0,552 pada data uji yang sama) |
+| IndoBERT di Hugging Face Space (ZeroGPU) | Model bahasa Indonesia, jauh lebih akurat daripada leksikon (0,916 berbanding 0,552 pada data uji yang sama), dipakai untuk sentimen dan emosi |
+| Gemini API dengan redaksi identitas | Refleksi yang tetap tersedia walau Space sedang tidur; hanya teks tanpa identitas yang dikirim |
 | Docker dan Caddy di VM Azure | Deploy satu perintah dan HTTPS otomatis dari Let's Encrypt |
-| GitHub Actions | Lint, 140 test otomatis, build, migration database, dan deploy di setiap push |
+| GitHub Actions | Lint, 195 test otomatis, build, migration database, dan deploy di setiap push |
 | Vitest, React Testing Library, PGlite | Menguji komponen dan seluruh kebijakan RLS terhadap PostgreSQL sungguhan di memori |
 
 ### Pengujian dan Privasi

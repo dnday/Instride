@@ -1,6 +1,6 @@
 # Instride
 
-Platform pemantauan wellbeing mahasiswa: mood tracker & jurnal harian dengan analisis sentimen AI (IndoBERT), serta Campus Dashboard agregat & anonim untuk unit konseling.
+Platform pemantauan wellbeing mahasiswa: mood tracker & jurnal harian dengan analisis sentimen dan emosi (IndoBERT), refleksi AI dengan redaksi identitas, cek kesejahteraan WHO-5, rencana keselamatan, chat konselor, serta Campus Dashboard agregat & anonim untuk unit konseling.
 
 - Aplikasi: https://dnday.github.io/Instride/app/
 - Halaman kelompok: https://dnday.github.io/Instride/
@@ -13,8 +13,10 @@ flowchart LR
     U -->|HTTPS| V[VM Azure<br/>Docker + Caddy]
     U -->|supabase-js + JWT| S[(Supabase<br/>Auth + PostgreSQL + RLS + Realtime)]
     S --- C[pg_cron<br/>agregasi harian]
-    S --- E[Edge Functions<br/>analyze-sentiment, delete-account, seed-demo]
-    E -->|API key| H[Hugging Face Space<br/>IndoBERT]
+    S --- E[Edge Functions<br/>analyze-sentiment, reflect, delete-account, seed-demo]
+    E -->|teks diredaksi| H[Hugging Face Space<br/>IndoBERT sentimen + emosi, Qwen2.5]
+    E -->|teks diredaksi| GM[Gemini API<br/>refleksi]
+    K[GitHub Actions<br/>Keep AI awake] -.->|ping tiap 6 jam| H
     G[GitHub Actions] -->|lint, test, build, deploy| P
     G -->|supabase db push| S
     G -.->|Deploy VM manual| V
@@ -22,7 +24,7 @@ flowchart LR
 
 - **Frontend**: Next.js 14 (App Router, `output: 'export'`) + Tailwind CSS, disajikan di `/Instride/app`.
 - **Backend**: Supabase. Tidak ada server sendiri; keamanan data ditegakkan di database lewat Row Level Security.
-- **Privasi**: konselor hanya mengakses `campus_wellbeing_stats()`, yaitu agregat mingguan dengan k-anonymity (k = 10). Periode atau metrik yang berasal dari kurang dari 10 mahasiswa tidak ditampilkan.
+- **Privasi**: konselor hanya mengakses fungsi agregat (`campus_wellbeing_stats`, `campus_who5_stats`, `campus_emotion_stats`) dengan k-anonymity (k = 10). Teks jurnal diredaksi (nama, email, nomor, NIM, tautan, akun) sebelum dikirim ke layanan AI mana pun.
 
 ## Setup lokal
 
@@ -53,9 +55,11 @@ Menambah perubahan skema:
 
 | Objek | Keterangan |
 |---|---|
-| `users`, `moods`, `journals`, `sentiment_analysis` | Data pribadi; tiap mahasiswa hanya bisa mengakses miliknya sendiri |
+| `users`, `moods` (dengan tag aktivitas), `journals`, `sentiment_analysis` (sentimen dan emosi) | Data pribadi; tiap mahasiswa hanya bisa mengakses miliknya sendiri |
+| `who5_responses`, `safety_plans` | Skor WHO-5 dan rencana keselamatan, hanya pemiliknya |
+| `conversations`, `messages` | Chat konselor, dimulai mahasiswa dengan persetujuan dan nama samaran |
 | `wellbeing_aggregation` | Arsip agregat mingguan, diperbarui `pg_cron` setiap hari 00:05 WIB, hanya bisa dibaca konselor/admin |
-| `campus_wellbeing_stats()` | Agregat real-time untuk Campus Dashboard (konselor/admin) |
+| `campus_wellbeing_stats()`, `campus_who5_stats()`, `campus_emotion_stats()` | Agregat untuk Campus Dashboard (konselor/admin), minimal 10 mahasiswa per minggu |
 | Trigger `on_auth_user_created` | Membuat profil `users` (role `mahasiswa`) saat signup |
 
 Akun konselor dibuat dengan mendaftar biasa, lalu admin mengubah kolom `role` menjadi `konselor` lewat Table Editor Supabase.
@@ -68,7 +72,7 @@ Akun konselor dibuat dengan mendaftar biasa, lalu admin mengubah kolom `role` me
 2. **migrate**: `supabase db push` ke project produksi.
 3. **deploy**: publikasi ke GitHub Pages.
 
-Secrets yang dibutuhkan: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN`.
+Secrets yang dibutuhkan: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN`. Untuk AI: `SENTIMENT_URL` dan `SENTIMENT_KEY` (HF Space) serta `GEMINI_API_KEY` (refleksi). Workflow lain: **Docker Check** (uji image VM), **Deploy VM** (manual), **Keep AI awake** (ping Space tiap 6 jam).
 
 ## Hosting VM (IaaS)
 
@@ -87,6 +91,7 @@ Langkah lengkap ada di [docs/DEPLOY_VM.md](docs/DEPLOY_VM.md) (Azure) dan [docs/
 - [Test Cases](TEST_CASES.md)
 - [Privasi dan Dasar Klinis](PRIVASI_DAN_DASAR_KLINIS.md)
 - [Laporan Uji Anonimitas](docs/UJI_ANONIMITAS.md)
+- [Model AI: sentimen, emosi, refleksi](ml/README.md)
 
 ## Tim
 

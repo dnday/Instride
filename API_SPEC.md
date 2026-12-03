@@ -316,6 +316,12 @@ Data mood dan journal yang bersifat personal harus dikaitkan dengan pengguna yan
 | `POST` | `/rest/v1/conversations` | Memulai chat konselor (mahasiswa) |
 | `GET` | `/rest/v1/messages?conversation_id=eq.<id>` | Membaca pesan percakapan |
 | `POST` | `/rest/v1/messages` | Mengirim pesan chat |
+| `POST` | `/rest/v1/rpc/save_daily_entry` | Mood, jurnal, dan tag aktivitas (`p_activities`) dalam satu transaksi |
+| `POST` | `/functions/v1/reflect` | Refleksi AI untuk satu jurnal milik sendiri (`journal_id`); teks diredaksi, tidak disimpan |
+| `POST` / `GET` | `/rest/v1/who5_responses` | Mengisi dan membaca skor WHO-5 milik sendiri |
+| `GET` / `POST` / `PATCH` | `/rest/v1/safety_plans` | Rencana keselamatan milik sendiri (6 langkah) |
+| `POST` | `/rest/v1/rpc/campus_who5_stats` | Rata-rata WHO-5 dan persentase skor rendah per minggu (konselor/admin, k = 10) |
+| `POST` | `/rest/v1/rpc/campus_emotion_stats` | Distribusi emosi jurnal per minggu (konselor/admin, k = 10) |
 
 ---
 
