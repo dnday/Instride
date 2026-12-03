@@ -31,6 +31,9 @@ function todayRange(now: Date = new Date()): { startIso: string; endIso: string 
 export default function DashboardPage() {
   const router = useRouter();
   const [state, setState] = useState<State>({ status: "loading" });
+  // Tanggal dan sapaan bergantung jam perangkat: dihitung setelah mount agar cocok dengan HTML statis (hindari hydration error)
+  const [clock, setClock] = useState<{ date: string; hello: string } | null>(null);
+  useEffect(() => setClock({ date: today(), hello: greeting() }), []);
 
   useEffect(() => {
     let supabase: ReturnType<typeof getSupabaseClient>;
@@ -80,9 +83,9 @@ export default function DashboardPage() {
 
       <main className="max-w-2xl mx-auto px-4 sm:px-8 pt-8 pb-24 sm:pb-12 space-y-6">
         <div>
-          <p className="text-sm font-medium text-muted">{today()}</p>
+          <p className="min-h-5 text-sm font-medium text-muted">{clock?.date}</p>
           <h1 className="mt-1 font-serif text-3xl font-semibold text-ink">
-            {greeting()}{state.status === "ready" && state.name ? `, ${state.name}` : ""}
+            {clock?.hello ?? "Halo"}{state.status === "ready" && state.name ? `, ${state.name}` : ""}
           </h1>
         </div>
 
