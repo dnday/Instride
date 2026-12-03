@@ -45,7 +45,7 @@ export default function BantuanPage() {
       <header className="border-b border-brand-100 bg-brand-50">
         <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">
-            <Illustration name="header-calm" className="mb-4 h-12 w-44" />
+            <Illustration name="header-calm" className="mb-4 h-16 w-36 justify-start" />
             <h1 className="font-serif text-4xl font-semibold leading-tight text-ink text-balance sm:text-5xl">
               Ambil jeda sebentar. Kamu tidak sendirian.
             </h1>
