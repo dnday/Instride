@@ -1,7 +1,7 @@
 import type { DayEntry } from "@/lib/history";
 import type { IconName } from "@/components/Icon";
 
-/** Tag aktivitas harian; nilai harus sama dengan CHECK moods_activities_check di database. */
+/** Tag aktivitas harian (tidur: Triantafillou dkk. 2019; olahraga: Chekroud dkk. 2018); nilai harus sama dengan CHECK moods_activities_check di database. */
 export const ACTIVITIES: { id: string; label: string; icon: IconName }[] = [
   { id: "tidur", label: "Tidur cukup", icon: "moon" },
   { id: "olahraga", label: "Olahraga", icon: "flame" },

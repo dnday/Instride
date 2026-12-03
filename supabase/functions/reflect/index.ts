@@ -16,6 +16,8 @@ const json = (body: unknown, status = 200) =>
 const SPACE_URL = Deno.env.get("SENTIMENT_URL");
 const SPACE_KEY = Deno.env.get("SENTIMENT_KEY");
 
+// Format: reflective listening + satu pertanyaan terbuka (OARS, Miller & Rollnick 2013); tanpa diagnosis (WHO 2021).
+// Dasar lengkap: PRIVASI_DAN_DASAR_KLINIS.md bagian 5.
 const SYSTEM =
   "Kamu pendamping refleksi di aplikasi jurnal mahasiswa bernama Instride. Balas dalam bahasa Indonesia yang hangat, " +
   "santai, dan sederhana, paling banyak dua kalimat. Kalimat pertama mengakui perasaan penulis dengan menyebut satu hal " +

@@ -44,6 +44,17 @@ Jika jurnal yang baru disimpan mengandung ungkapan ingin menyakiti diri atau men
 - Bahasa pesan: tenang, tidak menghakimi, langsung berisi kontak.
 - Batasan: deteksi berbasis pola kata, bukan penilaian risiko klinis; salah deteksi hanya memunculkan kartu bantuan.
 
+## 5. Fitur AI dan pendukung refleksi
+
+| Keputusan | Dasar |
+| --- | --- |
+| Label **emosi** (sedih, marah, takut, senang, cinta) di samping sentimen. | Memberi nama pada perasaan (*affect labeling*) menurunkan respons amigdala terhadap stimulus emosional (Lieberman dkk., 2007). Model dilatih pada EmoT (Saputri dkk., 2018) dari benchmark IndoNLU (Wilie dkk., 2020); akurasi uji 0,750, macro-F1 0,757 (`ml/README.md`). |
+| **Refleksi** dua kalimat: mengakui perasaan dengan detail dari jurnal, lalu satu pertanyaan terbuka. | Pola *reflective listening* dan pertanyaan terbuka pada OARS dalam Motivational Interviewing (Miller & Rollnick, 2013). Menulis tentang pengalaman emosional sendiri berdampak baik bagi kesehatan (Pennebaker, 1997). |
+| Refleksi **tidak mendiagnosis, tidak memberi saran medis**, tidak dibuat untuk jurnal berisi ungkapan krisis; pengguna diarahkan ke layanan manusia (SEJIWA 119 ext. 8). | Prinsip keselamatan dan otonomi manusia pada pedoman WHO *Ethics and governance of artificial intelligence for health* (2021); rujukan krisis pada bagian 4. |
+| **Redaksi identitas** sebelum teks dikirim ke layanan AI (nama, email, nomor HP, NIM, tautan, akun, angka identitas, nama orang/tempat). | Daftar pengenal pada metode *Safe Harbor* HIPAA, 45 CFR §164.514(b)(2), dipakai sebagai acuan; UU 27/2022 mewajibkan pelindungan data kesehatan sebagai data pribadi spesifik. |
+| **Pertanyaan pemantik** jurnal (rasa syukur, hal yang membebani, belas kasih pada diri sendiri). | Menulis hal yang disyukuri meningkatkan kesejahteraan (Emmons & McCullough, 2003); pertanyaan "apa yang akan kamu katakan pada temanmu" mengikuti konsep *self-compassion* (Neff, 2003); menulis hal yang membebani mengikuti *expressive writing* (Pennebaker, 1997). |
+| **Tag aktivitas** (tidur, olahraga, dsb.) dan wawasan "yang memengaruhi mood-mu", disajikan sebagai pola, bukan sebab-akibat. | Kualitas tidur berkaitan dengan mood harian pada studi EMA (Triantafillou dkk., 2019); olahraga berkaitan dengan lebih sedikit hari kesehatan mental yang buruk (Chekroud dkk., 2018). |
+
 ## Sumber
 
 - [UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (JDIH Kemenkeu)](https://jdih.kemenkeu.go.id/download/46c17b53-4a45-411c-9b76-c6799e5769fc/UU_Nomor_27_Tahun_2022%20Perlindungan%20Data%20Pribadi.pdf)
@@ -57,3 +68,14 @@ Jika jurnal yang baru disimpan mengandung ungkapan ingin menyakiti diri atau men
 - [EMA masalah kesehatan mental mahasiswa: evaluasi kualitas data (JMIR, 2024)](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11668991/)
 - [WHO: laporan konten kesehatan mental untuk anak muda (2024)](https://www.who.int/news/item/06-02-2024-announcement--who-meeting-report-released-on-mental-health-content-that-supports-young-people)
 - [WHO: rekomendasi AI yang bertanggung jawab untuk kesehatan mental (HTN, 2026)](https://htn.co.uk/2026/03/23/who-issues-three-recommendations-for-responsible-ai-use-in-mental-health-and-wellbeing/)
+- Lieberman, M. D. dkk. (2007). Putting feelings into words: Affect labeling disrupts amygdala activity in response to affective stimuli. *Psychological Science*, 18(5), 421–428.
+- Saputri, M. S., Mahendra, R., & Adriani, M. (2018). Emotion classification on Indonesian Twitter dataset. *International Conference on Asian Language Processing (IALP)*.
+- Wilie, B. dkk. (2020). IndoNLU: Benchmark and resources for evaluating Indonesian natural language understanding. *AACL-IJCNLP*.
+- Miller, W. R., & Rollnick, S. (2013). *Motivational Interviewing: Helping People Change* (ed. ke-3). Guilford Press.
+- Pennebaker, J. W. (1997). Writing about emotional experiences as a therapeutic process. *Psychological Science*, 8(3), 162–166.
+- World Health Organization (2021). *Ethics and governance of artificial intelligence for health*.
+- U.S. HHS, 45 CFR §164.514(b)(2): metode *Safe Harbor* de-identifikasi.
+- Emmons, R. A., & McCullough, M. E. (2003). Counting blessings versus burdens. *Journal of Personality and Social Psychology*, 84(2), 377–389.
+- Neff, K. D. (2003). Self-compassion: An alternative conceptualization of a healthy attitude toward oneself. *Self and Identity*, 2(2), 85–101.
+- Triantafillou, S. dkk. (2019). Relationship between sleep quality and mood: Ecological momentary assessment study. *JMIR Mental Health*, 6(3), e12613.
+- Chekroud, S. R. dkk. (2018). Association between physical exercise and mental health in 1.2 million individuals in the USA. *The Lancet Psychiatry*, 5(9), 739–746.

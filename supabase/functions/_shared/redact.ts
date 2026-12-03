@@ -1,4 +1,5 @@
 // Redaksi identitas sebelum teks jurnal (data kesehatan, UU 27/2022) dikirim ke penyedia AI di luar infrastruktur Instride.
+// Acuan daftar pengenal: HIPAA Safe Harbor, 45 CFR §164.514(b)(2). Lihat PRIVASI_DAN_DASAR_KLINIS.md bagian 5.
 // Prinsip: lebih baik terlalu banyak yang disamarkan daripada ada identitas yang bocor. Teks asli tidak pernah dikirim.
 
 // Kata berhuruf kapital yang lazim dan tidak menunjuk orang atau tempat tertentu
