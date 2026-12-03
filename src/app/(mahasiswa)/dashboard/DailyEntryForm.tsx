@@ -254,10 +254,23 @@ export default function DailyEntryForm({
         )}
       </AnimatePresence>
 
-      <section className="card card-raised rounded-3xl">
+      {/* Bagian mood ikut berwarna sesuai pilihan, seperti Daylio dan How We Feel */}
+      <section
+        className="card card-raised rounded-3xl transition-[background-color] duration-500 ease-out"
+        style={mood ? { backgroundColor: `rgb(var(--mood-${mood}-tint))` } : undefined}
+      >
         <fieldset>
-          <legend className="font-serif text-2xl font-semibold text-brand-900">Bagaimana harimu?</legend>
-          <p className="mt-1 text-ink">Pilih yang paling mewakili suasana hatimu. Tidak ada jawaban yang salah.</p>
+          <Step n={1} label="Mood" />
+          <legend className="sr-only">Bagaimana harimu?</legend>
+          <p aria-hidden="true" className="mt-2 font-serif text-2xl font-semibold text-ink">
+            {mood ? (
+              <>Hari ini terasa{" "}
+                <m.span key={mood} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={springSoft}
+                  className="inline-block" style={{ color: MOOD_COLORS[mood].fill }}>{MOOD_LABELS[mood].toLowerCase()}</m.span>
+              </>
+            ) : "Bagaimana harimu?"}
+          </p>
+          <p className="mt-1 text-sm text-muted">Pilih yang paling mewakili suasana hatimu. Tidak ada jawaban yang salah.</p>
           <div
             role="radiogroup"
             aria-label="Pilih mood 1 sampai 5"
@@ -284,7 +297,7 @@ export default function DailyEntryForm({
                     animate={{ scale: active ? 1.08 : 1, boxShadow: active ? `0 0 0 3px ${color.fill}` : "0 0 0 0px rgba(0,0,0,0)" }}
                     transition={springSoft}
                   >
-                    <MoodFace value={v} className="h-12 w-12 sm:h-16 sm:w-16" />
+                    <MoodFace value={v} className="h-14 w-14 sm:h-[4.5rem] sm:w-[4.5rem]" />
                     <AnimatePresence>
                       {active && (
                         <m.span
@@ -294,7 +307,7 @@ export default function DailyEntryForm({
                           exit={{ scale: 0 }}
                           transition={springSoft}
                           aria-hidden="true"
-                          className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full text-white ring-2 ring-surface-raised"
+                          className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full text-white ring-2 ring-white/80"
                           style={{ background: color.fill }}
                         >
                           <Icon name="check" className="h-3 w-3" />
@@ -315,14 +328,12 @@ export default function DailyEntryForm({
         </fieldset>
       </section>
 
-      <fieldset className="card card-raised rounded-3xl">
+      <fieldset className="px-1 pt-4">
         <legend className="sr-only">Aktivitas hari ini</legend>
-        <div className="flex items-center justify-between gap-3">
-          <h2 aria-hidden="true" className="font-serif text-2xl font-semibold text-brand-900">Hari ini ada apa?</h2>
-          <span className="rounded-full bg-surface px-3 py-1 text-sm font-medium text-muted ring-1 ring-brand-100">Opsional</span>
-        </div>
-        <p className="mt-1 text-ink">Pilih yang terjadi. Dari sini kamu bisa melihat apa yang memengaruhi mood-mu.</p>
-        <div className="mt-4 grid grid-cols-4 gap-2">
+        <Step n={2} label="Aktivitas" optional />
+        <h2 aria-hidden="true" className="mt-2 font-serif text-2xl font-semibold text-ink">Hari ini ada apa?</h2>
+        <p className="mt-1 text-sm text-muted">Dari sini kamu bisa melihat apa yang memengaruhi mood-mu.</p>
+        <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
           {ACTIVITIES.map((a) => {
             const on = activities.includes(a.id);
             return (
@@ -332,8 +343,8 @@ export default function DailyEntryForm({
                   animate={{ scale: on ? [1, 1.18, 1] : 1, rotate: on ? [0, -8, 0] : 0 }}
                   whileTap={{ scale: 0.9 }}
                   transition={{ duration: 0.35, ease: "easeOut" }}
-                  className={`grid h-12 w-12 place-items-center rounded-full transition-colors duration-150 ${
-                    on ? "bg-brand-700 text-on-brand" : "bg-surface ring-1 ring-brand-100 group-hover:ring-brand-700"
+                  className={`grid h-14 w-14 place-items-center rounded-2xl transition-colors duration-150 ${
+                    on ? "bg-brand-700 text-on-brand" : "bg-surface-raised ring-1 ring-brand-100 group-hover:ring-brand-700"
                   }`}>
                   <Icon name={a.icon} className="h-5 w-5" />
                 </m.span>
@@ -344,15 +355,10 @@ export default function DailyEntryForm({
         </div>
       </fieldset>
 
-      <section className="card card-raised rounded-3xl">
-        <div className="flex items-center justify-between gap-3">
-          <label htmlFor="journal" className="flex items-center gap-2 font-serif text-2xl font-semibold text-brand-900">
-            <Icon name="notes" className="h-6 w-6 text-brand-700" />
-            Jurnal
-          </label>
-          <span className="rounded-full bg-surface px-3 py-1 text-sm font-medium text-muted ring-1 ring-brand-100">Opsional</span>
-        </div>
-        <p className="mt-1 text-ink">Tulis apa saja yang sedang kamu pikirkan. Tidak perlu rapi.</p>
+      <section className="px-1 pt-4">
+        <Step n={3} label="Jurnal" optional />
+        <label htmlFor="journal" className="mt-2 block font-serif text-2xl font-semibold text-ink"><span className="sr-only">Jurnal: </span>Ceritakan sedikit</label>
+        <p className="mt-1 text-sm text-muted">Tulis apa saja yang sedang kamu pikirkan. Tidak perlu rapi.</p>
 
         {/* Pertanyaan pemantik: hanya ditampilkan, tidak ikut tersimpan atau dianalisis */}
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -365,7 +371,7 @@ export default function DailyEntryForm({
           )}
         </div>
 
-        <div className={`mt-4 rounded-2xl bg-surface ring-1 transition-shadow focus-within:ring-2 focus-within:ring-brand-700 ${
+        <div className={`mt-4 rounded-2xl bg-surface-raised ring-1 transition-shadow focus-within:ring-2 focus-within:ring-brand-700 ${
           fieldErrors.content || over ? "ring-negative" : "ring-brand-100"
         }`}>
           <textarea
@@ -422,15 +428,34 @@ export default function DailyEntryForm({
         </div>
       </section>
 
-      <aside className="flex items-center gap-4 rounded-3xl bg-brand-50/70 px-5 py-4">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-raised text-brand-700"><Icon name="leaf" className="h-5 w-5" /></span>
-        <p className="font-serif text-lg italic leading-snug text-ink">“Tidak apa-apa jika hari ini belum semua hal berjalan sempurna.”</p>
-      </aside>
-
-      <button type="submit" disabled={submitting} className="btn min-h-14 w-full text-base">
-        <Icon name="checkCircle" className="h-5 w-5" />
-        {submitting ? "Menyimpan..." : "Simpan Catatan"}
-      </button>
+      {/* Bilah simpan menempel di bawah (di atas tab ponsel) agar tidak perlu menggulir ke akhir */}
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-1 sm:bottom-4">
+        <div className="flex items-center gap-3 rounded-full border border-brand-100 bg-surface-raised/95 p-2 pl-3 shadow-lg backdrop-blur">
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted">
+            {mood ? <MoodFace value={mood} className="h-8 w-8 shrink-0" /> : <span className="h-8 w-8 shrink-0 rounded-full border border-dashed border-brand-200" />}
+            <span className="truncate">
+              {mood ? MOOD_LABELS[mood] : "Pilih mood dulu"}
+              {activities.length > 0 && ` · ${activities.length} aktivitas`}
+              {content.trim() && " · jurnal"}
+            </span>
+          </span>
+          <button type="submit" disabled={submitting} className="btn min-h-12 px-6 text-base">
+            <Icon name="checkCircle" className="h-5 w-5" />
+            {submitting ? "Menyimpan..." : <>Simpan<span className="sr-only"> catatan</span></>}
+          </button>
+        </div>
+      </div>
     </form>
+  );
+}
+
+/** Penanda langkah bernomor (1 Mood, 2 Aktivitas, 3 Jurnal). */
+function Step({ n, label, optional }: { n: number; label: string; optional?: boolean }) {
+  return (
+    <p aria-hidden="true" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
+      <span className="tnum grid h-6 w-6 place-items-center rounded-full bg-brand-700 text-[11px] text-on-brand">{n}</span>
+      {label}
+      {optional && <span className="font-medium normal-case tracking-normal">· opsional</span>}
+    </p>
   );
 }
