@@ -12,8 +12,6 @@ import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { toast } from "@/components/Toast";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
-const CONSENT_REQUIRED = "Persetujuan pemrosesan data wajib dicentang untuk mendaftar";
-
 export default function RegisterPage() {
   const router = useRouter();
 
@@ -22,7 +20,6 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   // Persetujuan eksplisit: jurnal & mood termasuk data kesehatan (data pribadi spesifik, UU 27/2022)
   const [consent, setConsent] = useState(false);
-  const [consentError, setConsentError] = useState<string | null>(null);
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -37,7 +34,7 @@ export default function RegisterPage() {
     // 1. Validate
     const result = validateRegister({ name, email, password });
     setFieldErrors(result.errors);
-    setConsentError(consent ? null : CONSENT_REQUIRED);
+    // Tombol Daftar nonaktif tanpa persetujuan; pemeriksaan ini hanya pengaman tambahan
     if (!result.ok || !consent) return;
 
     // 2. Loading
@@ -132,13 +129,8 @@ export default function RegisterPage() {
             <input
               type="checkbox"
               checked={consent}
-              onChange={(e) => {
-                setConsent(e.target.checked);
-                if (e.target.checked) setConsentError(null);
-              }}
+              onChange={(e) => setConsent(e.target.checked)}
               className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700"
-              aria-invalid={consentError ? "true" : undefined}
-              aria-describedby={consentError ? "consent-error" : undefined}
             />
             <span>
               Saya menyetujui mood dan jurnal saya diproses untuk analisis sentimen dan statistik kampus yang anonim,
@@ -149,20 +141,9 @@ export default function RegisterPage() {
               .
             </span>
           </label>
-          {consentError && (
-            <p id="consent-error" className="mt-2 text-xs text-negative" role="alert">
-              {consentError}
-            </p>
-          )}
         </div>
 
-        {consent ? (
-          <GoogleSignInButton label="Daftar dengan Google" />
-        ) : (
-          <p className="rounded-xl border border-dashed border-brand-100 py-2.5 text-center text-sm text-muted">
-            Centang persetujuan di atas untuk daftar dengan Google
-          </p>
-        )}
+        <GoogleSignInButton label="Daftar dengan Google" disabled={!consent} />
         <div className="my-6 flex items-center gap-3 text-xs text-muted">
           <span className="h-px flex-1 bg-brand-100" />
           atau dengan email
@@ -178,6 +159,7 @@ export default function RegisterPage() {
             <input
               id="name"
               type="text"
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className={`field mt-1 ${fieldErrors.name ? "border-negative" : ""}`}
@@ -199,6 +181,8 @@ export default function RegisterPage() {
             <input
               id="email"
               type="email"
+              autoComplete="email"
+              inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={`field mt-1 ${fieldErrors.email ? "border-negative" : ""}`}
@@ -220,6 +204,7 @@ export default function RegisterPage() {
             <input
               id="password"
               type="password"
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={`field mt-1 ${fieldErrors.password ? "border-negative" : ""}`}
@@ -235,7 +220,7 @@ export default function RegisterPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !consent}
             className="btn w-full"
           >
             {loading ? "Memproses..." : "Daftar"}

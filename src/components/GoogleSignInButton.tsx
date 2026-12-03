@@ -51,14 +51,24 @@ function loadGsi(): Promise<GoogleId> {
   });
 }
 
-export default function GoogleSignInButton({ label = "Masuk dengan Google" }: { label?: string }) {
-  return CLIENT_ID ? <GisButton clientId={CLIENT_ID} signup={label.startsWith("Daftar")} /> : <RedirectButton label={label} />;
+/** `disabled`: tombol tidak bisa dipakai (mis. persetujuan belum dicentang). */
+export default function GoogleSignInButton({ label = "Masuk dengan Google", disabled = false }: { label?: string; disabled?: boolean }) {
+  return CLIENT_ID ? (
+    <GisButton clientId={CLIENT_ID} signup={label.startsWith("Daftar")} disabled={disabled} />
+  ) : (
+    <RedirectButton label={label} disabled={disabled} />
+  );
 }
 
-function GisButton({ clientId, signup }: { clientId: string; signup: boolean }) {
+function GisButton({ clientId, signup, disabled }: { clientId: string; signup: boolean; disabled: boolean }) {
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Tombol Google dirender di iframe Google; `inert` memblokir klik dan fokus keyboard selama dinonaktifkan
+  useEffect(() => {
+    if (box.current) box.current.inert = disabled;
+  }, [disabled]);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,7 +117,7 @@ function GisButton({ clientId, signup }: { clientId: string; signup: boolean }) 
 
   return (
     <div>
-      <div ref={box} className="flex justify-center min-h-[44px]" />
+      <div ref={box} aria-disabled={disabled || undefined} className={`flex justify-center min-h-[44px] transition-opacity ${disabled ? "opacity-50" : ""}`} />
       {error && (
         <p className="mt-2 text-xs text-negative" role="alert">
           {error}
@@ -117,7 +127,7 @@ function GisButton({ clientId, signup }: { clientId: string; signup: boolean }) 
   );
 }
 
-function RedirectButton({ label }: { label: string }) {
+function RedirectButton({ label, disabled }: { label: string; disabled: boolean }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -147,7 +157,7 @@ function RedirectButton({ label }: { label: string }) {
       <button
         type="button"
         onClick={handleClick}
-        disabled={loading}
+        disabled={loading || disabled}
         className="w-full flex items-center justify-center gap-3 rounded-md border border-brand-100 bg-surface-raised py-2.5 text-sm font-semibold text-ink hover:bg-brand-50 disabled:opacity-60 disabled:cursor-not-allowed"
       >
         <svg viewBox="0 0 48 48" className="w-5 h-5" aria-hidden="true">

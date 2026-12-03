@@ -203,7 +203,7 @@ function Thread({ supabase, user, conv, onNew }: { supabase: SupabaseClient; use
 
   return (
     <div className="space-y-4">
-      <ChatBanner />
+      <ChatBanner sticky />
 
       <section aria-label="Percakapan dengan konselor" className="card flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-100 pb-4">
@@ -217,7 +217,8 @@ function Thread({ supabase, user, conv, onNew }: { supabase: SupabaseClient; use
         </div>
 
         {chat.error && <ErrorNote message={chat.error} />}
-        <div className="max-h-[52vh] min-h-64 overflow-y-auto pr-1">
+        {/* Ponsel: halaman yang digulir (kotak tulis menempel di atas tab bawah). Layar lebar: daftar pesan menggulir sendiri. */}
+        <div className="min-h-64 sm:max-h-[52vh] sm:overflow-y-auto sm:pr-1">
           {chat.loading ? (
             <div aria-busy="true" aria-label="Memuat pesan" className="space-y-3">
               <Skeleton className="h-12 w-2/3" />
@@ -237,7 +238,9 @@ function Thread({ supabase, user, conv, onNew }: { supabase: SupabaseClient; use
 
         {status === "open" ? (
           <>
-            <Composer onSend={chat.send} onChange={setDraft} />
+            <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-5 border-t border-brand-100 bg-surface-raised px-5 pb-1 pt-3 sm:static sm:mx-0 sm:border-0 sm:p-0">
+              <Composer onSend={chat.send} onChange={setDraft} />
+            </div>
             <div className="border-t border-brand-100 pt-4">
               <EndConversation onConfirm={close} />
             </div>
