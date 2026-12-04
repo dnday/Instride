@@ -1,0 +1,79 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "vm": { "type": "String" }
+    },
+    "triggers": {
+      "tiap_10_menit": {
+        "type": "Recurrence",
+        "recurrence": { "frequency": "Minute", "interval": 10 }
+      }
+    },
+    "actions": {
+      "cek_space": {
+        "type": "Http",
+        "inputs": { "method": "GET", "uri": "https://huggingface.co/api/spaces/mnrsu/instride-sentiment/runtime" },
+        "runAfter": {}
+      },
+      "status_vm": {
+        "type": "Http",
+        "inputs": {
+          "method": "GET",
+          "uri": "https://management.azure.com@{parameters('vm')}/instanceView?api-version=2024-07-01",
+          "authentication": { "type": "ManagedServiceIdentity" }
+        },
+        "runAfter": { "cek_space": ["Succeeded", "Failed", "TimedOut"] }
+      },
+      "space_sehat": {
+        "type": "If",
+        "expression": {
+          "and": [
+            { "equals": ["@outputs('cek_space')?['statusCode']", 200] },
+            { "equals": ["@body('cek_space')?['stage']", "RUNNING"] }
+          ]
+        },
+        "actions": {
+          "matikan_bila_menyala": {
+            "type": "If",
+            "expression": { "and": [{ "equals": ["@last(body('status_vm')?['statuses'])?['code']", "PowerState/running"] }] },
+            "actions": {
+              "deallocate": {
+                "type": "Http",
+                "inputs": {
+                  "method": "POST",
+                  "uri": "https://management.azure.com@{parameters('vm')}/deallocate?api-version=2024-07-01",
+                  "authentication": { "type": "ManagedServiceIdentity" }
+                },
+                "runAfter": {}
+              }
+            },
+            "runAfter": {}
+          }
+        },
+        "else": {
+          "actions": {
+            "nyalakan_bila_mati": {
+              "type": "If",
+              "expression": { "and": [{ "equals": ["@last(body('status_vm')?['statuses'])?['code']", "PowerState/deallocated"] }] },
+              "actions": {
+                "start": {
+                  "type": "Http",
+                  "inputs": {
+                    "method": "POST",
+                    "uri": "https://management.azure.com@{parameters('vm')}/start?api-version=2024-07-01",
+                    "authentication": { "type": "ManagedServiceIdentity" }
+                  },
+                  "runAfter": {}
+                }
+              },
+              "runAfter": {}
+            }
+          }
+        },
+        "runAfter": { "status_vm": ["Succeeded"] }
+      }
+    }
+  }
+}
