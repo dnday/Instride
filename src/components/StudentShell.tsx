@@ -10,7 +10,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { CAMPUS_DESTINATION } from "@/lib/constants";
 import { Icon, type IconName } from "@/components/Icon";
 import { MoodFace } from "@/components/MoodFace";
-import { springSoft } from "@/components/Motion";
+import { enterEase, springSoft } from "@/components/Motion";
 import { Skeleton } from "@/components/Skeleton";
 import { toast } from "@/components/Toast";
 import { clearProfileCache, currentUser, loadProfile } from "@/lib/session";
@@ -31,9 +31,23 @@ const NAV: { href: string; label: string; short: string; icon: IconName; tint: s
 function Brand() {
   return (
     <Link href="/" className="group inline-flex min-h-11 shrink-0 items-center gap-2 font-serif text-xl font-semibold text-brand-900">
-      <MoodFace value={5} className="h-8 w-8 transition-transform duration-300 ease-out group-hover:-rotate-12 group-hover:scale-110 motion-reduce:transform-none" />
+      <m.span aria-hidden="true" className="inline-flex" animate={{ y: [0, -3, 0], rotate: [0, -5, 0] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}>
+        <MoodFace value={5} className="h-8 w-8 transition-transform duration-300 ease-out group-hover:-rotate-12 group-hover:scale-110 motion-reduce:transform-none" />
+      </m.span>
       Instride
     </Link>
+  );
+}
+
+/** Ikon menu: bergoyang sekali saat menu menjadi aktif. */
+function NavIcon({ name, on, tone, className }: { name: IconName; on: boolean; tone: string; className: string }) {
+  return (
+    <m.span key={on ? "on" : "off"} aria-hidden="true" className={`inline-flex ${className}`}
+      animate={on ? { rotate: [0, -14, 10, -4, 0], scale: [1, 1.25, 1] } : undefined}
+      transition={{ duration: 0.55, ease: "easeOut" }}>
+      <Icon name={name} className={`h-full w-full ${on ? tone : ""}`} strokeWidth={on ? 2.4 : 1.9} />
+    </m.span>
   );
 }
 
@@ -105,14 +119,15 @@ export function StudentNav() {
   return (
     <>
       <header className={BAR_WRAP}>
-        <div className={BAR}>
+        <m.div className={BAR} initial={{ y: -28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: enterEase }}>
           <Brand />
           <nav aria-label="Navigasi mahasiswa" className="hidden sm:block flex-1">
             <ul className="isolate flex justify-center gap-0.5">
-              {NAV.map((n) => {
+              {NAV.map((n, i) => {
                 const on = isActive(n.href);
                 return (
-                  <li key={n.href}>
+                  <m.li key={n.href} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15 + i * 0.05, duration: 0.4, ease: enterEase }}>
                     <Link
                       href={n.href}
                       aria-current={on ? "page" : undefined}
@@ -123,10 +138,10 @@ export function StudentNav() {
                       {on && (
                         <m.span layoutId="nav-pill" transition={springSoft} aria-hidden="true" className={`absolute inset-0 -z-10 rounded-full ${n.tint}`} />
                       )}
-                      <Icon name={n.icon} className={`hidden h-4 w-4 lg:block transition-transform duration-150 group-hover:-translate-y-px ${on ? n.tone : ""}`} strokeWidth={on ? 2.4 : 1.9} />
+                      <NavIcon name={n.icon} on={on} tone={n.tone} className="hidden h-4 w-4 lg:inline-flex transition-transform duration-150 group-hover:-translate-y-0.5" />
                       {n.label}
                     </Link>
-                  </li>
+                  </m.li>
                 );
               })}
             </ul>
@@ -138,7 +153,7 @@ export function StudentNav() {
               {loggingOut ? "Keluar..." : "Keluar"}
             </button>
           </div>
-        </div>
+        </m.div>
       </header>
 
       {/* Ponsel: tab bawah seperti aplikasi, mudah dijangkau jempol */}
@@ -156,7 +171,7 @@ export function StudentNav() {
                 {isActiveTab(n.href) && (
                   <m.span layoutId="tab-pill" transition={springSoft} aria-hidden="true" className={`absolute inset-x-2 top-1.5 bottom-1.5 -z-10 rounded-2xl ${n.tint}`} />
                 )}
-                <Icon name={n.icon} className={`h-5 w-5 ${isActiveTab(n.href) ? n.tone : ""}`} strokeWidth={isActiveTab(n.href) ? 2.2 : 1.8} />
+                <NavIcon name={n.icon} on={isActiveTab(n.href)} tone={n.tone} className="h-5 w-5" />
                 {n.short}
               </Link>
             </li>
