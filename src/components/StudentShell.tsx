@@ -9,6 +9,7 @@ import { type ReactNode, useEffect, useState } from "react";
 
 import { CAMPUS_DESTINATION } from "@/lib/constants";
 import { Icon, type IconName } from "@/components/Icon";
+import { MoodFace } from "@/components/MoodFace";
 import { springSoft } from "@/components/Motion";
 import { Skeleton } from "@/components/Skeleton";
 import { toast } from "@/components/Toast";
@@ -16,14 +17,29 @@ import { clearProfileCache, currentUser, loadProfile } from "@/lib/session";
 import { getSupabaseClient, SupabaseConfigError } from "@/lib/supabaseClient";
 
 // mobile:false = tidak muncul di tab bawah ponsel (Riwayat dibuka dari Tren supaya tab tidak sesak)
-const NAV: { href: string; label: string; short: string; icon: IconName; mobile?: false }[] = [
-  { href: "/dashboard", label: "Catatan", short: "Catatan", icon: "pen" },
-  { href: "/ringkasan", label: "Dashboard Saya", short: "Tren", icon: "chart" },
-  { href: "/riwayat", label: "Riwayat", short: "Riwayat", icon: "history", mobile: false },
-  { href: "/chat", label: "Chat Konselor", short: "Chat", icon: "chat" },
-  { href: "/bantuan", label: "Bantuan", short: "Bantuan", icon: "heart" },
-  { href: "/profil", label: "Profil", short: "Profil", icon: "user" },
+// tint/tone: warna mood untuk item aktif (kelas ditulis utuh supaya terbaca Tailwind)
+const NAV: { href: string; label: string; short: string; icon: IconName; tint: string; tone: string; mobile?: false }[] = [
+  { href: "/dashboard", label: "Catatan", short: "Catatan", icon: "pen", tint: "bg-[rgb(var(--mood-5-tint))]", tone: "text-[rgb(var(--mood-5))]" },
+  { href: "/ringkasan", label: "Dashboard Saya", short: "Tren", icon: "chart", tint: "bg-[rgb(var(--mood-4-tint))]", tone: "text-[rgb(var(--mood-4))]" },
+  { href: "/riwayat", label: "Riwayat", short: "Riwayat", icon: "history", tint: "bg-[rgb(var(--mood-3-tint))]", tone: "text-[rgb(var(--mood-3))]", mobile: false },
+  { href: "/chat", label: "Chat Konselor", short: "Chat", icon: "chat", tint: "bg-[rgb(var(--mood-2-tint))]", tone: "text-[rgb(var(--mood-2))]" },
+  { href: "/bantuan", label: "Bantuan", short: "Bantuan", icon: "heart", tint: "bg-[rgb(var(--mood-1-tint))]", tone: "text-[rgb(var(--mood-1))]" },
+  { href: "/profil", label: "Profil", short: "Profil", icon: "user", tint: "bg-brand-50", tone: "text-brand-900" },
 ];
+
+/** Logo: karakter mood + nama, dipakai header mahasiswa dan publik. */
+function Brand() {
+  return (
+    <Link href="/" className="group inline-flex min-h-11 shrink-0 items-center gap-2 font-serif text-xl font-semibold text-brand-900">
+      <MoodFace value={5} className="h-8 w-8 transition-transform duration-300 ease-out group-hover:-rotate-12 group-hover:scale-110 motion-reduce:transform-none" />
+      Instride
+    </Link>
+  );
+}
+
+/** Kapsul mengambang dengan kaca buram, menempel di atas saat digulir. */
+const BAR_WRAP = "sticky top-0 z-30 px-3 pt-3 sm:px-6 print:hidden";
+const BAR = "mx-auto flex h-16 max-w-5xl items-center gap-4 rounded-full border border-brand-100 bg-surface-raised/85 pl-4 pr-2 shadow-[0_8px_30px_-12px_rgba(0,0,0,0.25)] backdrop-blur-md sm:pl-5";
 
 export type Session = { supabase: SupabaseClient; user: User };
 type AuthState = { status: "loading" } | { status: "error"; message: string } | ({ status: "ready" } & Session);
@@ -88,35 +104,39 @@ export function StudentNav() {
   if (viewer !== "mahasiswa") return <PublicHeader viewer={viewer} />;
   return (
     <>
-      <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-6">
-          <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
+      <header className={BAR_WRAP}>
+        <div className={BAR}>
+          <Brand />
           <nav aria-label="Navigasi mahasiswa" className="hidden sm:block flex-1">
-            <ul className="isolate flex gap-1">
-              {NAV.map((n) => (
-                <li key={n.href}>
-                  <Link
-                    href={n.href}
-                    aria-current={isActive(n.href) ? "page" : undefined}
-                    className={`relative inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors duration-150 ${
-                      isActive(n.href) ? "text-brand-900" : "text-ink hover:text-brand-700"
-                    }`}
-                  >
-                    {isActive(n.href) && (
-                      <m.span layoutId="nav-pill" transition={springSoft} aria-hidden="true" className="absolute inset-0 -z-10 rounded-full bg-brand-50" />
-                    )}
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
+            <ul className="isolate flex justify-center gap-0.5">
+              {NAV.map((n) => {
+                const on = isActive(n.href);
+                return (
+                  <li key={n.href}>
+                    <Link
+                      href={n.href}
+                      aria-current={on ? "page" : undefined}
+                      className={`group relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors duration-150 ${
+                        on ? "text-ink" : "text-muted hover:text-ink"
+                      }`}
+                    >
+                      {on && (
+                        <m.span layoutId="nav-pill" transition={springSoft} aria-hidden="true" className={`absolute inset-0 -z-10 rounded-full ${n.tint}`} />
+                      )}
+                      <Icon name={n.icon} className={`hidden h-4 w-4 lg:block transition-transform duration-150 group-hover:-translate-y-px ${on ? n.tone : ""}`} strokeWidth={on ? 2.4 : 1.9} />
+                      {n.label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
-          <div className="ml-auto flex items-center sm:ml-0">
-          <ThemeToggle />
-          <button type="button" onClick={logout} disabled={loggingOut}
-            className="min-h-11 px-3 text-sm font-medium text-ink transition-[transform,color] duration-150 ease-out hover:text-brand-700 enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:text-muted motion-reduce:enabled:active:scale-100">
-            {loggingOut ? "Keluar..." : "Keluar"}
-          </button>
+          <div className="ml-auto flex items-center gap-1 sm:ml-0">
+            <ThemeToggle />
+            <button type="button" onClick={logout} disabled={loggingOut}
+              className="min-h-10 rounded-full border border-brand-100 px-4 text-sm font-semibold text-ink transition-[transform,background-color] duration-150 ease-out hover:bg-brand-50 enabled:active:scale-[0.96] disabled:cursor-not-allowed disabled:text-muted motion-reduce:enabled:active:scale-100">
+              {loggingOut ? "Keluar..." : "Keluar"}
+            </button>
           </div>
         </div>
       </header>
@@ -129,14 +149,14 @@ export function StudentNav() {
               <Link
                 href={n.href}
                 aria-current={isActiveTab(n.href) ? "page" : undefined}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors duration-150 ${
-                  isActiveTab(n.href) ? "text-brand-900" : "text-muted"
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors duration-150 ${
+                  isActiveTab(n.href) ? "text-ink" : "text-muted"
                 }`}
               >
                 {isActiveTab(n.href) && (
-                  <m.span layoutId="tab-pill" transition={springSoft} aria-hidden="true" className="absolute inset-x-2 top-1.5 bottom-1.5 -z-10 rounded-2xl bg-brand-50" />
+                  <m.span layoutId="tab-pill" transition={springSoft} aria-hidden="true" className={`absolute inset-x-2 top-1.5 bottom-1.5 -z-10 rounded-2xl ${n.tint}`} />
                 )}
-                <Icon name={n.icon} className="h-5 w-5" strokeWidth={isActiveTab(n.href) ? 2.2 : 1.8} />
+                <Icon name={n.icon} className={`h-5 w-5 ${isActiveTab(n.href) ? n.tone : ""}`} strokeWidth={isActiveTab(n.href) ? 2.2 : 1.8} />
                 {n.short}
               </Link>
             </li>
@@ -175,9 +195,9 @@ export function PublicHeader({ viewer: given }: { viewer?: Viewer }) {
   const own = useViewer();
   const viewer = given !== undefined ? given : own;
   return (
-    <header className="sticky top-0 z-30 bg-surface-raised/95 backdrop-blur border-b border-brand-100 print:hidden">
-      <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center gap-2">
-        <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-brand-900">Instride</Link>
+    <header className={BAR_WRAP}>
+      <div className={BAR}>
+        <Brand />
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
           {viewer === "tamu" && (
